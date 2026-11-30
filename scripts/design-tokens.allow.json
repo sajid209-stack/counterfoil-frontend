@@ -126,6 +126,13 @@
         "*"
       ],
       "reason": "The style resolver computes operator-chosen colours in hex and maps them to CSS variables; its literals are the old page grounds, kept exactly."
+    },
+    {
+      "path": "src/lib/emailHtml.ts",
+      "rules": [
+        "*"
+      ],
+      "reason": "HTML e-mail is rendered for inboxes, not this app: colours must be literal inline hex (no CSS variables in Gmail/Outlook), defaults and per-operator brand colours"
     }
   ],
   "exemptMatches": [

@@ -9,6 +9,7 @@ import {
   LandPlot,
   LockKeyhole,
   MapPin,
+  Mail,
   MessageSquare,
   MonitorSmartphone,
   HandCoins,
@@ -48,6 +49,7 @@ export type SettingsItemKey =
   | "signIn"
   | "devices"
   | "notifications"
+  | "emails"
   | "profile"
   | "assignments"
   | "security"
@@ -117,7 +119,10 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   },
   {
     key: "messages",
-    items: [{ key: "notifications", href: "/settings/notifications", icon: MessageSquare }],
+    items: [
+      { key: "notifications", href: "/settings/notifications", icon: MessageSquare },
+      { key: "emails", href: "/settings/emails", icon: Mail },
+    ],
   },
   {
     key: "account",

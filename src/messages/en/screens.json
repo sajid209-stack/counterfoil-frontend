@@ -251,6 +251,11 @@
       "body": "Choose which messages customers and staff receive.",
       "action": "Set up messages"
     },
+    "settings-emails": {
+      "title": "No e-mails set up",
+      "body": "Design the e-mails customers receive after they book.",
+      "action": "Set up e-mails"
+    },
     "settings-payments": {
       "title": "No payment accounts yet",
       "body": "Connect bKash or a card account to take payments online.",

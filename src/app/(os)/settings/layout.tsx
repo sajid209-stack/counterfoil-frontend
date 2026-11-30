@@ -37,7 +37,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   const parent = SETTINGS_GROUPS.flatMap((g) => g.items).find((item) => pathname.startsWith(`${item.href}/`));
   const back = parent && { href: parent.href, label: parent.key === "resources" && noun ? noun : t(`nav.items.${parent.key}.title`) };
-  const wide = /^\/settings\/storefront\/[^/]+/.test(pathname);
+  const wide = /^\/settings\/storefront\/[^/]+/.test(pathname) || pathname === "/settings/emails";
   /* On a phone the way back is the top bar's arrow, to the same list; the link
      in the page is for md and up, where the bar has no arrow. */
   const backInBar = useBackInBar();

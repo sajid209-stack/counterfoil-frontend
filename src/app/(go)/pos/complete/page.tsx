@@ -20,7 +20,7 @@ import { T } from "../../_components/type";
 import { usePrefs, type Prefs } from "@/lib/prefs";
 import { DEMO_TODAY } from "@/lib/schedule";
 import { DEFAULT_SMS_TEMPLATE, renderSms } from "@/lib/sms";
-import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from "@/lib/email";
+import { emailTemplateOf } from "@/lib/emailHtml";
 import type { CompleteInfo, CompleteTicket } from "../_lib/handover";
 import { takeReturnTo, takeUndoSnapshot, writeLiveSale } from "../_lib/liveSale";
 
@@ -224,9 +224,15 @@ function CompleteView({ info, onUndoing }: { info: CompleteInfo; onUndoing: () =
     date: ticketDay,
     count: String(Math.max(tickets.length, 1)),
     total: formatMoney(total),
+    name: info.customer?.name ?? "",
+    firstName: info.customer?.name?.split(/\s+/)[0] ?? "",
+    time: tickets[0]?.startTime ? formatClock(tickets[0].startTime) : "",
   };
-  const emailSubject = renderSms(operatorQ.data?.emailSubject || DEFAULT_EMAIL_SUBJECT, mailVars);
-  const emailBody = renderSms(operatorQ.data?.emailTemplate || DEFAULT_EMAIL_BODY, mailVars);
+  /* The same subject and preview line Settings → E-mails edits, so the till and
+     the settings page cannot describe two different e-mails. */
+  const confirmation = emailTemplateOf(operatorQ.data, "confirmation");
+  const emailSubject = renderSms(confirmation.subject, mailVars);
+  const emailBody = renderSms(confirmation.preheader, mailVars);
 
   const openSend = (channel: Channel) => {
     setPhone((current) => current || knownPhone || "");

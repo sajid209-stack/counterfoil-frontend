@@ -904,6 +904,11 @@
         "desc": "গ্রাহকের কাছে SMS ও ইমেইল, রিমাইন্ডার, আর টিমের কাছে সতর্কবার্তা।",
         "keywords": "নোটিফিকেশন এসএমএস ইমেইল বার্তা টিকিট লেখা রিমাইন্ডার ধন্যবাদ নীরব সময় প্রেরক সতর্কবার্তা দিনের হিসাব sms email message template reminder quiet alerts summary"
       },
+      "emails": {
+        "title": "ইমেইল",
+        "desc": "গ্রাহকরা যে ইমেইল পান তার চেহারা ও লেখা।",
+        "keywords": "ইমেইল এইচটিএমএল টেমপ্লেট ডিজাইন ব্র্যান্ড লোগো রং ফন্ট ফুটার বিষয় নিশ্চিতকরণ রিমাইন্ডার রিফান্ড বাতিল ব্লক এডিটর টেস্ট email html template design brand logo footer subject confirmation reminder refund cancellation"
+      },
       "security": {
         "title": "নিরাপত্তা",
         "desc": "আপনার পাসওয়ার্ড, দুই-ধাপে সাইন-ইন, আর কোথায় সাইন-ইন করা আছে।",
@@ -1117,7 +1122,10 @@
     "reminderHoursNow": "{hours, plural, other {আসার # ঘণ্টা আগে যায়।}}",
     "followUpHoursNow": "{hours, plural, other {আসা শেষ হওয়ার # ঘণ্টা পরে যায়।}}",
     "senderPlaceholder": "যেমন LALBAGH",
-    "replyToPlaceholder": "যেমন bookings@yourvenue.com"
+    "replyToPlaceholder": "যেমন bookings@yourvenue.com",
+    "emailMovedTitle": "ইমেইলের ডিজাইন ও লেখা",
+    "emailMovedDesc": "গ্রাহকের প্রতিটি ইমেইলের চেহারা, বিষয় ও লেখা এখন সেটিংস → ইমেইলে, লাইভ প্রিভিউসহ।",
+    "emailMovedLink": "ইমেইল খুলুন"
   },
   "preferences": {
     "title": "পছন্দসমূহ",

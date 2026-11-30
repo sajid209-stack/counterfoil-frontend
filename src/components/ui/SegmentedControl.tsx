@@ -32,6 +32,7 @@ export function SegmentedControl({
   value,
   onChange,
   size = "md",
+  tone = "primary",
   fullWidth = false,
   className,
   "aria-label": ariaLabel,
@@ -42,6 +43,10 @@ export function SegmentedControl({
   onChange: (value: string) => void;
   /** `sm` is 44px on touch and 36px from md; `md` is 44px everywhere. */
   size?: "sm" | "md";
+  /** `neutral` selects with a raised card instead of the brand fill — for
+   *  view switches (desktop/phone, light/dark) that sit beside each other,
+   *  where three orange fills would shout over the content they frame. */
+  tone?: "primary" | "neutral";
   fullWidth?: boolean;
   className?: string;
   /** A radio group needs a name: pass one of these. */
@@ -105,7 +110,11 @@ export function SegmentedControl({
               // The option is the target, not the track: 44px on touch, denser from md.
               size === "sm" ? "h-11 text-sm md:h-8" : "h-11 text-base md:h-10",
               fullWidth && "flex-1",
-              on ? "bg-ember-solid text-on-solid shadow-sm" : "text-fg-secondary hover:bg-secondary-hover hover:text-fg",
+              on
+                ? tone === "neutral"
+                  ? "bg-card text-fg shadow-sm ring-1 ring-inset ring-line"
+                  : "bg-ember-solid text-on-solid shadow-sm"
+                : "text-fg-secondary hover:bg-secondary-hover hover:text-fg",
               "disabled:cursor-not-allowed disabled:opacity-50",
             )}
           >

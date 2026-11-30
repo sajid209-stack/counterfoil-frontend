@@ -904,6 +904,11 @@
         "desc": "SMS and email to customers, reminders, and alerts to staff.",
         "keywords": "notifications sms email text message ticket template wording reminder thank you follow-up quiet hours sender alerts daily summary"
       },
+      "emails": {
+        "title": "E-mails",
+        "desc": "The look and wording of the e-mails customers get.",
+        "keywords": "email e-mail html template design brand logo colour color font footer subject preheader confirmation reminder refund cancellation block editor test"
+      },
       "security": {
         "title": "Security",
         "desc": "Your password, two-step sign-in, and where you're signed in.",
@@ -1117,7 +1122,10 @@
     "reminderHoursNow": "{hours, plural, other {Sent # hr before the visit.}}",
     "followUpHoursNow": "{hours, plural, other {Sent # hr after the visit ends.}}",
     "senderPlaceholder": "e.g. LALBAGH",
-    "replyToPlaceholder": "e.g. bookings@yourvenue.com"
+    "replyToPlaceholder": "e.g. bookings@yourvenue.com",
+    "emailMovedTitle": "E-mail design and wording",
+    "emailMovedDesc": "The look, the subject and the words of every customer e-mail now live in Settings → E-mails, with a live preview.",
+    "emailMovedLink": "Open E-mails"
   },
   "preferences": {
     "title": "Preferences",

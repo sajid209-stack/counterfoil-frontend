@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Eye, Mail, MessageSquareText, Plus, RotateCcw, UserRound } from "lucide-react";
-import { Button, Chip, PageShell, controlClass, useToast } from "@/components/ui";
+import { Button, ButtonLink, Chip, PageShell, controlClass, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useApiQuery } from "@/lib/useApi";
 import {
@@ -18,9 +18,9 @@ import {
   type StaffNotificationEvent,
 } from "@/lib/api";
 import { DEFAULT_SMS_TEMPLATE, SMS_PLACEHOLDERS, renderSms } from "@/lib/sms";
-import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, EMAIL_PLACEHOLDERS, SUBJECT_VISIBLE } from "@/lib/email";
+import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from "@/lib/email";
 import { DEMO_TODAY } from "@/lib/schedule";
-import { formatClock, formatDay, formatMoney } from "@/lib/format";
+import { formatClock, formatDay } from "@/lib/format";
 import {
   SaveBar,
   SectionSkeleton,
@@ -64,8 +64,6 @@ function smsCost(text: string): { chars: number; segments: number; unicode: bool
 
 /** A sample code, so the preview's length is the length a real message has. */
 const SAMPLE_CODE = "CF-2026-000123-01";
-/** And the order it belongs to, for the e-mail's subject line. */
-const SAMPLE_REFERENCE = "CF-2026-000123";
 
 const CUSTOMER_EVENTS: CustomerNotificationEvent[] = ["confirmation", "reminder", "rescheduled", "cancelled", "refunded", "followUp"];
 const CHANNELS: NotificationChannel[] = ["sms", "email"];
@@ -185,8 +183,6 @@ export default function NotificationsPage() {
   const setQ = useApiQuery(() => getNotificationSettings(), []);
   const roleQ = useApiQuery(() => listRoles({ pageSize: 100 }), []);
   const field = useRef<HTMLTextAreaElement>(null);
-  const subjectField = useRef<HTMLInputElement>(null);
-  const bodyField = useRef<HTMLTextAreaElement>(null);
 
   const [base, setBase] = useState<Form | null>(null);
   const [draft, setDraft] = useState<Form | null>(null);
@@ -221,8 +217,6 @@ export default function NotificationsPage() {
     sender: SENDER.test(form.senderName.trim()) ? undefined : t("notifications.senderInvalid"),
     replyTo: form.replyToEmail.trim() && !EMAIL.test(form.replyToEmail.trim()) ? t("notifications.replyInvalid") : undefined,
     template: form.template.trim() ? undefined : t("notifications.empty"),
-    emailSubject: form.emailSubject.trim() ? undefined : t("notifications.empty"),
-    emailBody: form.emailBody.trim() ? undefined : t("notifications.empty"),
   };
   // An alert switched on with nobody to send it to is an alert that is off
   // while claiming to be on.
@@ -299,20 +293,6 @@ export default function NotificationsPage() {
     date: formatDay(DEMO_TODAY, { weekday: true }),
   });
   const cost = smsCost(preview);
-
-  /* The e-mail, rendered with the same sample a cashier would send: one
-     ticket, today, for a real-looking amount. */
-  const mailVars = {
-    business: opQ.data?.name ?? "",
-    reference: SAMPLE_REFERENCE,
-    code: SAMPLE_CODE,
-    date: formatDay(DEMO_TODAY, { weekday: true }),
-    count: "2",
-    total: formatMoney(115000, opQ.data?.currency ?? "BDT"),
-  };
-  const subjectPreview = renderSms(form.emailSubject, mailVars);
-  const bodyPreview = renderSms(form.emailBody, mailVars);
-  const emailDefault = form.emailSubject === DEFAULT_EMAIL_SUBJECT && form.emailBody === DEFAULT_EMAIL_BODY;
 
   return (
     <PageShell title={t("notifications.title")} description={t("notifications.description")}>
@@ -529,96 +509,15 @@ export default function NotificationsPage() {
         </SettingsSection>
 
         {/* ── the e-mail ──────────────────────────────────────────────────
-            The same ticket, in the other channel. It used to be the only
-            message the operator could NOT write: the SMS was theirs and the
-            e-mail was the product's own copy, so one sale arrived in two
-            voices. Subject and body are edited apart because an inbox shows
-            them apart — and the subject is the half that gets cut. */}
-        <SettingsSection
-          title={t("notifications.emailTitle")}
-          description={t("notifications.emailDesc")}
-          aside={
-            !emailDefault ? (
-              <Button
-                variant="tertiary"
-                size="sm"
-                icon={<RotateCcw size={14} strokeWidth={1.5} aria-hidden />}
-                onClick={() => set({ emailSubject: DEFAULT_EMAIL_SUBJECT, emailBody: DEFAULT_EMAIL_BODY })}
-              >
-                {t("notifications.reset")}
-              </Button>
-            ) : undefined
-          }
-        >
-          <SettingRow
-            label={t("notifications.emailSubject")}
-            description={t("notifications.emailSubjectDesc", { visible: SUBJECT_VISIBLE })}
-            layout="stack"
-            error={errors.emailSubject}
-          >
-            {({ id, describedBy }) => (
-              <div className="flex flex-col gap-tight">
-                <input
-                  ref={subjectField}
-                  id={id}
-                  type="text"
-                  value={form.emailSubject}
-                  onChange={(e) => set({ emailSubject: e.target.value })}
-                  aria-describedby={describedBy}
-                  aria-invalid={!!errors.emailSubject || undefined}
-                  className={controlClass(!!errors.emailSubject)}
-                />
-                <PlaceholderChips items={EMAIL_PLACEHOLDERS} field={t("notifications.targetSubject")} onInsert={(token) => insertInto(subjectField, "emailSubject", token)} />
-              </div>
-            )}
-          </SettingRow>
-
-          <SettingRow icon={Mail} label={t("notifications.emailBody")} description={t("notifications.emailBodyDesc")} layout="stack" error={errors.emailBody}>
-            {({ id, describedBy }) => (
-              <div className="flex flex-col gap-tight">
-                <textarea
-                  ref={bodyField}
-                  id={id}
-                  rows={8}
-                  value={form.emailBody}
-                  onChange={(e) => set({ emailBody: e.target.value })}
-                  aria-describedby={describedBy}
-                  aria-invalid={!!errors.emailBody || undefined}
-                  className={cn(controlClass(!!errors.emailBody, true), "resize-y leading-relaxed")}
-                />
-                <PlaceholderChips items={EMAIL_PLACEHOLDERS} field={t("notifications.targetBody")} onInsert={(token) => insertInto(bodyField, "emailBody", token)} />
-              </div>
-            )}
-          </SettingRow>
-
-          <SettingRow icon={Eye} label={t("notifications.emailPreview")} description={t("notifications.emailPreviewDesc")} layout="stack" labelFor={false}>
-            {() => (
-              <div className="flex flex-col gap-tight">
-                {/* Drawn the way an inbox draws it: who it is from, then the
-                    subject, then the first line — which is the whole of what
-                    somebody decides on before they open anything. */}
-                <div className="max-w-prose rounded-sm bg-muted-wash px-section py-comfortable">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-tight gap-y-inline">
-                    <span className="text-sm font-medium text-fg">{form.senderName.trim() || "—"}</span>
-                    <span className="text-xs text-muted">{form.replyToEmail.trim() || t("notifications.noReplyTo")}</span>
-                  </div>
-                  <p className="mt-comfortable break-words text-base font-semibold text-fg">
-                    {subjectPreview.slice(0, SUBJECT_VISIBLE)}
-                    {subjectPreview.length > SUBJECT_VISIBLE && (
-                      /* What a phone stops showing. Drawn rather than
-                         described, because "about 45 characters" means
-                         nothing until you see where your own subject ends. */
-                      <span className="text-muted">{subjectPreview.slice(SUBJECT_VISIBLE)}</span>
-                    )}
-                  </p>
-                  <p className="mt-tight whitespace-pre-wrap break-words text-base leading-relaxed text-fg">{bodyPreview}</p>
-                </div>
-                <p className="text-xs text-muted">
-                  {t("notifications.subjectLength", { count: subjectPreview.length, visible: SUBJECT_VISIBLE })}
-                </p>
-              </div>
-            )}
-          </SettingRow>
+            The e-mail's design and wording moved to Settings → E-mails, where
+            it has a block editor and a live preview. The legacy subject and
+            body stay in the operator's data, untouched. */}
+        <SettingsSection title={t("notifications.emailTitle")} description={t("notifications.emailMovedDesc")}>
+          <div className="px-card pb-card">
+            <ButtonLink href="/settings/emails" variant="secondary" icon={<Mail size={16} strokeWidth={1.5} aria-hidden />}>
+              {t("notifications.emailMovedLink")}
+            </ButtonLink>
+          </div>
         </SettingsSection>
 
         <SettingsSection title={t("notifications.staffTitle")} description={t("notifications.staffDesc")} divided>

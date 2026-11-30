@@ -108,12 +108,77 @@ export interface Operator {
   logo?: string | null;
   /** How receipts print. Absent = `DEFAULT_RECEIPT_SETTINGS` (lib/receipt). */
   receipt?: ReceiptSettings;
+  /** The look every customer e-mail shares. Absent = `DEFAULT_EMAIL_BRAND` (lib/emailHtml). */
+  emailBrand?: EmailBrand;
+  /** The operator's own wording per customer e-mail. A kind left out uses
+   *  `defaultEmailTemplate(kind)`. */
+  emailTemplates?: Partial<Record<EmailKind, EmailTemplate>>;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
 export type OperatorPatch = Partial<
-  Pick<Operator, "name" | "currency" | "defaultTimezone" | "taxRatePct" | "reducedRatePct" | "smsTemplate" | "emailSubject" | "emailTemplate" | "pastEditLockDays" | "contactPhone" | "contactEmail" | "website" | "receiptFooter" | "logo" | "receipt">
+  Pick<Operator, "name" | "currency" | "defaultTimezone" | "taxRatePct" | "reducedRatePct" | "smsTemplate" | "emailSubject" | "emailTemplate" | "pastEditLockDays" | "contactPhone" | "contactEmail" | "website" | "receiptFooter" | "logo" | "receipt" | "emailBrand" | "emailTemplates">
 >;
+
+/* ── Customer e-mail (HTML) ───────────────────────────────────────────────
+ *
+ * Two layers, the way every serious e-mail tool splits them (Mailchimp,
+ * Postmark, Shopify Notifications): ONE brand layout every message is wrapped
+ * in, and per-message content made of blocks. The operator changes the look
+ * once and every e-mail follows; they reword a reminder without touching the
+ * cancellation. Rendering is `renderEmail` in lib/emailHtml.ts — table-based,
+ * inline-styled HTML that survives Gmail, Outlook and Apple Mail, plus a
+ * plain-text twin. */
+export type EmailKind = "confirmation" | "reminder" | "rescheduled" | "cancelled" | "refunded" | "followUp";
+
+export interface EmailBrand {
+  showLogo: boolean;
+  logoAlign: "left" | "center";
+  /** Logo height in px on a 600px e-mail, 24–80. */
+  logoHeight: number;
+  /** Buttons and links. A hex colour. */
+  accent: string;
+  /** The page around the card. */
+  background: string;
+  /** The card the message sits on. */
+  surface: string;
+  /** Body text. */
+  text: string;
+  font: "system" | "serif" | "rounded";
+  corners: "square" | "soft" | "round";
+  buttonStyle: "solid" | "outline";
+  /** Under every message, placeholders allowed. */
+  footer: string;
+  showAddress: boolean;
+  showContact: boolean;
+  social: { label: string; url: string }[];
+  /** Ship dark-mode styles for the clients that honour them (Apple Mail, Outlook app). */
+  darkMode: boolean;
+}
+
+export type EmailButtonAction = "tickets" | "manage" | "review" | "directions" | "url";
+export type EmailBlock =
+  | { id: string; type: "heading"; text: string; align?: "left" | "center" }
+  | { id: string; type: "text"; text: string }
+  | { id: string; type: "button"; label: string; action: EmailButtonAction; url?: string }
+  /** The booking card: what, when, where, how many — filled in from the order. */
+  | { id: string; type: "booking" }
+  /** The ticket QR codes, one per ticket. */
+  | { id: string; type: "tickets" }
+  /** The order lines and the total — the receipt. */
+  | { id: string; type: "summary" }
+  | { id: string; type: "image"; src: string; alt: string; href?: string }
+  | { id: string; type: "divider" }
+  | { id: string; type: "spacer"; size: "sm" | "md" | "lg" }
+  /** Raw HTML for what blocks cannot say. Sanitised of scripts on render. */
+  | { id: string; type: "html"; html: string };
+
+export interface EmailTemplate {
+  subject: string;
+  /** The grey line an inbox shows after the subject. */
+  preheader: string;
+  blocks: EmailBlock[];
+}
 
 /** The receipt's own options, set once in Settings → Business profile. The
  *  print screen can switch the logo off for one print without changing these. */
