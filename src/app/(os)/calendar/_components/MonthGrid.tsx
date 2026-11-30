@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Lock, Plus } from "lucide-react";
 import { MarketBadge } from "@/components/ui";
+import { OffMarketBadges } from "./OffMarketBadges";
+
 import { cn } from "@/lib/cn";
 import { formatClockMin } from "@/lib/format";
 import {
@@ -14,6 +16,7 @@ import {
   type CalEvent,
   type EventTone,
   type Ghost,
+  OFFMARKET_CLASS,
 } from "./model";
 import { AgendaCard } from "./AgendaCard";
 
@@ -297,6 +300,7 @@ export function MonthGrid({
                         {/* Cells between md and lg are ~80px: no room for a
                             badge there, and the chip is info blue anyway. */}
                         {e.source && <MarketBadge id={e.source.id} className="max-lg:hidden" />}
+                        {e.offMarket && <span className="flex gap-0.5 max-lg:hidden"><OffMarketBadges ids={e.offMarket} max={1} /></span>}
                         {e.locked && <Lock size={8} strokeWidth={2.5} className="shrink-0" />}
                         {!e.allDay && (
                           <span className="shrink-0 tabular-nums opacity-70">{clockOf(e.start, true)}</span>
@@ -308,10 +312,11 @@ export function MonthGrid({
                       <span
                         data-ghost
                         aria-hidden
-                        className="flex w-full items-center gap-0.5 overflow-hidden rounded-control bg-ember-solid px-1 py-0.5 text-xs font-semibold leading-tight text-on-solid shadow-md"
+                        className={cn("flex w-full items-center gap-0.5 overflow-hidden rounded-control px-1 py-0.5 text-xs font-semibold leading-tight shadow-md", draftHere.offMarket ? OFFMARKET_CLASS : "bg-ember-solid text-on-solid")}
                       >
                         {!draftHere.allDay && <span className="shrink-0 font-normal tabular-nums text-on-solid">{formatClockMin(draftHere.start, { short: true })}</span>}
                         <span className="truncate">{draftHere.title ?? ghostLabel}</span>
+                        {draftHere.offMarket ? <OffMarketBadges ids={draftHere.offMarket} max={1} /> : draftHere.market ? <MarketBadge id={draftHere.market} /> : null}
                       </span>
                     )}
                     {rest > 0 && (

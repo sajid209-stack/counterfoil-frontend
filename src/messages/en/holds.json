@@ -23,5 +23,17 @@
   "someoneShort": "someone",
   "eyebrow": "Hold places",
   "chooseWhat": "Choose what to hold",
-  "expiryOn": "Goes back on sale on {date}."
+  "expiryOn": "Goes back on sale on {date}.",
+  "keepOff": "Keep it off",
+  "scopeAll": "Everywhere",
+  "scopeMarkets": "Marketplaces only",
+  "noMarkets": "No marketplace is connected.",
+  "noMarketsLink": "Connect one",
+  "needMarket": "Choose at least one marketplace.",
+  "scopeAllHelp": "Nobody can sell these places (the counter, your storefront or any marketplace) until they are back on sale.",
+  "scopeMarketsHelp": "{count, plural, one {{names} stops} other {{names} stop}} selling {product} at {time} on {day}. Your counter and storefront keep selling it.",
+  "scopeMarketsHelpDay": "{count, plural, one {{names} stops} other {{names} stop}} selling {product} on {day}. Your counter and storefront keep selling it.",
+  "scopeMarketsGeneric": "The marketplaces you pick stop selling these places. Your counter and storefront keep selling them.",
+  "scopeMarketsNone": "Choose at least one marketplace to stop.",
+  "previewMarkets": "Kept off {names} for {heldFor}: {product}, {when}. The counter and storefront still sell it."
 }

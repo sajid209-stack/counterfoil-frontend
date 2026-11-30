@@ -5,7 +5,7 @@ import { seatsTaken } from "./layouts";
 import { eventTicketWhen } from "./eventTickets";
 import { issueTicket, peekTickets, redeemCredits, voidOrderTickets, voidTickets } from "./tickets";
 import { buildOrderLines, type LineInput } from "@/lib/orderMath";
-import type { ApiResult, Channel, ListParams, ListResponse, Minor, Order, OrderStatus, PaymentMethod, Ticket, WriteOffCategory } from "./types";
+import type { ApiResult, Channel, ListParams, ListResponse, Minor, Order, OrderSource, OrderStatus, PaymentMethod, Ticket, WriteOffCategory } from "./types";
 
 const resource = createResource<Order>("orders", "Order", {
   search: (o, q) =>
@@ -326,6 +326,10 @@ export interface CheckoutInput {
   payNow?: Minor;
   /** Credits pass to spend against eligible lines (BT-12 redemption). */
   credits?: { ticketId: string; count: number } | null;
+  /** Booked through a marketplace (Viator, GetYourGuide…): its name, its own
+   *  reference and the commission snapshot. The guest paid the marketplace,
+   *  so the caller records the payment as the marketplace's voucher. */
+  source?: OrderSource;
 }
 
 /** Complete a sale: creates a paid order AND its tickets in the store, so the
@@ -410,6 +414,7 @@ export async function checkout(
     reference,
     status: reserveOnly ? "pending" : payNow < total ? "partial" : "paid",
     channel: input.channel,
+    ...(input.source ? { source: input.source } : {}),
     locationId: input.locationId,
     counterId: input.counterId,
     staffId: input.staffId,

@@ -3,6 +3,8 @@
 import { Modal, StatusPill } from "@/components/ui";
 import type { HoldView } from "@/lib/api";
 import { formatClock } from "@/lib/format";
+import { MarketBadge } from "@/components/ui";
+import { MARKETPLACES, marketplaceById } from "@/lib/marketplaces";
 
 /**
  * Everything currently held, in one list.
@@ -43,6 +45,13 @@ export function HoldList({
           ? t("holdListSeats", { count: h.seatLabels?.length ?? 0 })
           : t("holdListPlaces", { count: h.quantity });
 
+  /** Where it keeps the places off: everywhere, or named marketplaces only. */
+  const scope = (h: HoldView) => {
+    if ((h.scope ?? "all") !== "marketplaces") return t("holdListEverywhere");
+    const ids = h.marketplaceIds && h.marketplaceIds.length ? h.marketplaceIds : MARKETPLACES.map((m) => m.id);
+    return t("holdListMarkets", { names: ids.map((id) => marketplaceById(id).name).join(", ") });
+  };
+
   /** When it gives the capacity back — the question a stale hold answers badly. */
   const when = (h: HoldView) => {
     if (h.expiresAt == null) return t("holdListUntilReleased");
@@ -72,10 +81,12 @@ export function HoldList({
                       "Private event" to "Priv…". */}
                   <span className="block truncate text-sm font-medium">{h.heldFor}</span>
                   <span className="flex min-w-0 items-center gap-tight">
-                    {h.kind === "session" && <StatusPill tone="danger">{t("holdListWhole")}</StatusPill>}
+                    {h.kind === "session" && (h.scope ?? "all") !== "marketplaces" && <StatusPill tone="danger">{t("holdListWhole")}</StatusPill>}
+                    {(h.scope ?? "all") === "marketplaces" && (h.marketplaceIds ?? []).slice(0, 3).map((id) => <MarketBadge key={id} id={id} />)}
                     <span className="min-w-0 truncate text-xs text-muted">
                       {h.kind === "session" ? h.productName : `${what(h)} · ${h.productName}`}
                       {h.slotStart ? ` · ${formatClock(h.slotStart.slice(11, 16))}` : ` · ${t("holdListAllDay")}`}
+                      {` · ${scope(h)}`}
                     </span>
                   </span>
                 </span>

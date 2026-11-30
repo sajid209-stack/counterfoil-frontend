@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, Hourglass, Lock, Plus } from "lucide-react";
 import { MarketBadge } from "@/components/ui";
+import { DraftBadges, OffMarketBadges } from "./OffMarketBadges";
+
 import { cn } from "@/lib/cn";
 import { formatClock, formatClockMin } from "@/lib/format";
 import { marketInitials } from "@/lib/marketplaces";
@@ -16,6 +18,7 @@ import {
   sameDay,
   shortClockRange,
   TONE_CLASS,
+  OFFMARKET_CLASS,
   type CalEvent,
   type Ghost,
 } from "./model";
@@ -731,7 +734,8 @@ function DayTrack({
                         {event.source && wide >= 48 + (marketInitials(event.source.id).length - 1) * 14 && (
                           <MarketBadge id={event.source.id} />
                         )}
-                        {wide > 60 && event.locked && (
+                        {event.offMarket && wide >= 48 && <OffMarketBadges ids={event.offMarket} max={wide >= 120 ? 2 : 1} />}
+                        {wide > 60 && event.locked && !event.offMarket && (
                           <Lock size={9} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                         )}
                         {wide > 60 && event.tone === "arrived" && (
@@ -792,7 +796,7 @@ function DayTrack({
                         /* A held draft is hatched warning, the same as every hold
                            already on this grid: an ember block would say the slot
                            is being sold. */
-                        draftHere.hold ? TONE_CLASS.held : "bg-ember-solid text-on-solid",
+                        draftHere.offMarket ? OFFMARKET_CLASS : draftHere.hold ? TONE_CLASS.held : "bg-ember-solid text-on-solid",
                       )}
                     style={{
                       left: `${pct(Math.max(openMin, draftHere.start))}%`,
@@ -801,6 +805,7 @@ function DayTrack({
                       height: isSession ? sessionBand - 6 : rowHeight - 10,
                     }}
                   >
+                    <DraftBadges offMarket={draftHere.offMarket} market={draftHere.market} />
                     {/* An hour here is 60px. "New booking / 14:00 – 15:00"
                         does not fit it, and "New … / 14:0…" says nothing, so
                         a one-hour draft states its start and lets the panel
@@ -966,7 +971,8 @@ function CompactDay({
                   >
                     <span className="flex items-center gap-0.5 truncate text-xs font-medium leading-tight">
                       {across < 3 && tall > 24 && event.source && <MarketBadge id={event.source.id} />}
-                      {event.locked && <Lock size={9} strokeWidth={2.5} className="shrink-0" />}
+                      {across < 3 && tall > 24 && event.offMarket && <OffMarketBadges ids={event.offMarket} max={1} />}
+                      {event.locked && !event.offMarket && <Lock size={9} strokeWidth={2.5} className="shrink-0" />}
                       {event.tone === "arrived" && (
                         <Check size={9} strokeWidth={3} className="shrink-0 text-success" />
                       )}

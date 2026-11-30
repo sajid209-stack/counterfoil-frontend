@@ -2,6 +2,8 @@
 
 import { Check, Lock } from "lucide-react";
 import { MarketBadge } from "@/components/ui";
+import { OffMarketBadges } from "./OffMarketBadges";
+
 import { cn } from "@/lib/cn";
 import { SM, useMediaQuery } from "@/lib/useMedia";
 import { toneDotClass, type CalEvent, type EventTone } from "./model";
@@ -15,8 +17,8 @@ const TONE_BAR: Record<EventTone, string> = {
   held: "border-l-warning",
   locked: "border-l-danger-solid",
 };
-const barClass = (e: Pick<CalEvent, "tone" | "source">) =>
-  e.source && e.tone === "booked" ? "border-l-market" : TONE_BAR[e.tone];
+const barClass = (e: Pick<CalEvent, "tone" | "source" | "offMarket">) =>
+  e.offMarket || (e.source && e.tone === "booked") ? "border-l-market" : TONE_BAR[e.tone];
 
 /**
  * One booking in the phone's day list (week and month views below md).
@@ -63,6 +65,7 @@ export function AgendaCard({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1 text-base font-medium leading-snug text-fg">
             {e.source && <MarketBadge id={e.source.id} />}
+            {e.offMarket && <OffMarketBadges ids={e.offMarket} />}
             {e.locked && <Lock size={12} strokeWidth={2.5} className="shrink-0 text-muted" />}
             <span className={cn("min-w-0 break-words", e.tone === "noshow" && "line-through")}>{e.title}</span>
             {e.sourceLabel && <span className="sr-only">, {e.sourceLabel}</span>}
@@ -90,6 +93,7 @@ export function AgendaCard({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-0.5 text-sm font-medium leading-tight">
           {e.source && <MarketBadge id={e.source.id} />}
+            {e.offMarket && <OffMarketBadges ids={e.offMarket} />}
           {e.locked && <Lock size={11} strokeWidth={2.5} className="shrink-0" />}
           {check && e.tone === "arrived" && <Check size={11} strokeWidth={3} className="shrink-0 text-success" />}
           {/* break-words, not truncate: this is the list that exists so the name does not have to be guessed. */}

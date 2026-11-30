@@ -147,7 +147,19 @@
     "modeHold": "হোল্ড",
     "leftOf": "{count}টি বাকি",
     "whatBetween": "{from} – {to} সময়ে {count}টি খালি",
-    "nothingBetween": "{from} থেকে {to} পর্যন্ত কিছুই খালি নেই।"
+    "nothingBetween": "{from} থেকে {to} পর্যন্ত কিছুই খালি নেই।",
+    "through": "যেভাবে বুক হয়েছে",
+    "direct": "সরাসরি",
+    "theirRef": "তাদের রেফারেন্স ({name})",
+    "needRef": "{name}-এর রেফারেন্স দিন, যাতে তাদের স্টেটমেন্টের সঙ্গে বুকিং মেলানো যায়।",
+    "priceOn": "{name}-এ দাম",
+    "listingStatus": "{status, select, live {{name}-এ তালিকাভুক্ত} submitted {{name}-এ জমা দেওয়া হয়েছে, এখনও চালু হয়নি} paused {{name}-এ বিরতিতে} rejected {{name} গ্রহণ করেনি} other {{name}-এ খসড়া, জমা দেওয়া হয়নি}}",
+    "notListed": "{name}-এ তালিকাভুক্ত নয়। অন্যভাবে আসা বুকিংও আপনি রেকর্ড করতে পারবেন।",
+    "split": "{name} রাখে {commission} ({percent}%) · আপনি পান {net}",
+    "paidTo": "{name}-কে পরিশোধিত। এখানে কিছু নিতে হবে না।",
+    "recordVia": "{name}-এর বুকিং রেকর্ড করুন",
+    "guestVia": "প্রধান ভ্রমণকারী",
+    "guestViaPlaceholder": "{name}-এর প্রধান ভ্রমণকারীর নাম"
   },
   "groupBy": "দিনটি যেভাবে সাজানো",
   "unassigned": "স্থান ঠিক করা নেই",
@@ -204,5 +216,13 @@
   "detailPlace": "জায়গা",
   "detailPayment": "পেমেন্ট",
   "stillOwes": "বাকি {amount}",
-  "partyIn": "{total} জনের {in} জন ঢুকেছে"
+  "partyIn": "{total} জনের {in} জন ঢুকেছে",
+  "offMarketplaces": "মার্কেটপ্লেসে বন্ধ",
+  "detailScope": "যেখানে বন্ধ",
+  "detailScopeAll": "সব জায়গায়: কাউন্টার, আপনার স্টোরফ্রন্ট ও প্রতিটি মার্কেটপ্লেস",
+  "detailOffMarket": "{names}-এ বন্ধ · কাউন্টারে এখনও বিক্রি হবে",
+  "statHoldsOff": "{count}টি মার্কেটপ্লেসে বন্ধ",
+  "heldToastOff": "{heldFor}-এর জন্য জায়গা হোল্ড করা হলো, {names}-এ বন্ধ। কাউন্টারে এখনও বিক্রি হবে।",
+  "holdListEverywhere": "সব জায়গায়",
+  "holdListMarkets": "মার্কেটপ্লেস: {names}"
 }

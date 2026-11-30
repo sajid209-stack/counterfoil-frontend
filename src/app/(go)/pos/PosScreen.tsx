@@ -8,7 +8,7 @@ import { useEnumLabels } from "@/lib/labels";
 import { Banknote, Check, CupSoda, Sparkles, ShoppingBag, Wrench, ChevronLeft, ChevronRight, CreditCard, Pause, QrCode, Send, Percent, Plus, Search, Ticket, Trash2, Wallet, X, type LucideIcon } from "lucide-react";
 import { ActionMenu, BlockedNotice, Button, DiscountInput, FormField, Modal, Notice, SkeletonText, useToast, type DiscountMode } from "@/components/ui";
 import { useApiQuery } from "@/lib/useApi";
-import { counterEvents, counterItems, eventDays, inventoryItem, inventoryLineId, levelOf, peekTicketCodeSettings, tillMethods, checkout, getPayNowSettings, earnPoints, getLoyaltyAccount, getLoyaltyProgram, getManualDiscountPolicy, getMemberBenefit, getOperator, isOpenOn, isResourceFreeFor, listLocations, listPaymentAccounts, listProducts, listResources, listRoles, listStaff, logOrderAction, placeCheckoutHold, placeHold, releaseHold, activeHolds, HOLDS_EVENT, CHECKOUT_HELD_FOR, quoteCart, releaseCheckoutHolds, spendPoints, issueMembership, type AppliedPromotion, type CheckoutLine, type MembershipTier, type PaymentMethod, type Product, type QuoteLine, type InventoryItemView, type EventRecord, type HoldView } from "@/lib/api";
+import { counterEvents, counterItems, eventDays, inventoryItem, inventoryLineId, levelOf, peekTicketCodeSettings, tillMethods, checkout, getPayNowSettings, earnPoints, getLoyaltyAccount, getLoyaltyProgram, getManualDiscountPolicy, getMemberBenefit, getOperator, isOpenOn, isResourceFreeFor, listLocations, listPaymentAccounts, listProducts, listResources, listRoles, listStaff, logOrderAction, placeCheckoutHold, placeHold, releaseHold, activeHolds, holdCovers, HOLDS_EVENT, CHECKOUT_HELD_FOR, quoteCart, releaseCheckoutHolds, spendPoints, issueMembership, type AppliedPromotion, type CheckoutLine, type MembershipTier, type PaymentMethod, type Product, type QuoteLine, type InventoryItemView, type EventRecord, type HoldView } from "@/lib/api";
 import { eventFromPrice as sharedEventFromPrice } from "@/lib/api/eventModel";
 import { buildOrderLines } from "@/lib/orderMath";
 import { DEMO_TILL_ID, DEMO_STAFF_ID } from "@/lib/session";
@@ -442,7 +442,7 @@ const GENERIC_UNITS = new Set(["each", "unit", "units", "item", "items", "pc", "
     () => {
       void heldSig;
       return activeHolds().filter(
-        (h) => h.heldFor !== CHECKOUT_HELD_FOR && (h.locationId === tillLocationId || (productsQ.data?.data ?? []).find((p) => p.id === h.productId)?.locationIds.includes(tillLocationId)),
+        (h) => h.heldFor !== CHECKOUT_HELD_FOR && holdCovers(h, "direct") && (h.locationId === tillLocationId || (productsQ.data?.data ?? []).find((p) => p.id === h.productId)?.locationIds.includes(tillLocationId)),
       );
     },
     [heldSig, tillLocationId, productsQ.data],

@@ -5,6 +5,7 @@
    bookings, products or holds; they position rectangles. That is what keeps
    day, week and month from drifting apart. */
 import type { Booking, HoldView, MarketplaceId, OrderSource, Product, Resource, Staff } from "@/lib/api";
+import { MARKETPLACES, marketplaceById } from "@/lib/marketplaces";
 import { formatClockMin, formatClockRange } from "@/lib/format";
 
 /** The visual language a slot can be in. These reuse patterns the app already
@@ -51,7 +52,11 @@ export interface CalEvent {
   /** Holds only: what the detail panel needs to answer "is this court still
    *  ours next Tuesday, and who blocked it?" without going back to the store.
    *  All three are on the record already; nothing was drawing them. */
-  hold?: { what: string; product: string; releases: string | null; placedBy: string };
+  hold?: { what: string; product: string; releases: string | null; placedBy: string; offMarketNames?: string[] };
+  /** Holds only: a marketplaces-only hold (a stop-sell). It keeps places off
+   *  these marketplaces and nothing else, so it is drawn lighter than a hold
+   *  that blocks the counter. */
+  offMarket?: MarketplaceId[];
   tone: EventTone;
   locked: boolean;
 }
@@ -84,6 +89,10 @@ export interface Ghost {
   /** A draft hold rather than a draft booking. Drawn hatched, like the holds
    *  already on the grid — an ember block would promise a sale. */
   hold?: boolean;
+  /** A draft stop-sell: which marketplaces it keeps the places off. */
+  offMarket?: MarketplaceId[];
+  /** A draft booking recorded from a marketplace. */
+  market?: MarketplaceId;
 }
 
 export const MINUTES_IN_DAY = 1440;
@@ -178,6 +187,8 @@ export interface EventWords {
   holdPlace: string;
   holdSeats: (count: number) => string;
   holdSpaces: (count: number) => string;
+  /** A marketplaces-only hold, as the block's first line of detail. */
+  offMarketplaces: string;
   /** "Booked on Viator" — the channel, in words. */
   bookedOn: (name: string) => string;
 }
@@ -189,6 +200,7 @@ const ENGLISH_WORDS: EventWords = {
   holdSeats: (n) => `${n} ${n === 1 ? "seat" : "seats"} on hold`,
   holdSpaces: (n) => `${n} ${n === 1 ? "space" : "spaces"} on hold`,
   bookedOn: (name) => `Booked on ${name}`,
+  offMarketplaces: "Off marketplaces",
 };
 
 export function bookingsToEvents(
@@ -269,11 +281,13 @@ export function holdsToEvents(holds: HoldView[], words: EventWords = ENGLISH_WOR
             : h.kind === "seats"
               ? words.holdSeats(h.seatLabels?.length ?? 0)
               : words.holdSpaces(h.quantity);
+      const off = (h.scope ?? "all") === "marketplaces";
+      const offIds: MarketplaceId[] = (h.marketplaceIds && h.marketplaceIds.length ? h.marketplaceIds : MARKETPLACES.map((m) => m.id));
       return {
         id: h.id,
         kind: "hold" as const,
         title: h.heldFor,
-        subtitle: `${what} · ${h.productName}`,
+        subtitle: off ? `${words.offMarketplaces} · ${what} · ${h.productName}` : `${what} · ${h.productName}`,
         start,
         end,
         allDay: !h.slotStart,
@@ -281,6 +295,7 @@ export function holdsToEvents(holds: HoldView[], words: EventWords = ENGLISH_WOR
         productId: h.productId,
         tone: h.kind === "session" ? ("locked" as const) : ("held" as const),
         locked: true,
+        ...(off ? { offMarket: offIds } : {}),
         hold: {
           what,
           product: h.productName,
@@ -291,6 +306,7 @@ export function holdsToEvents(holds: HoldView[], words: EventWords = ENGLISH_WOR
               ? null
               : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(h.expiresAt)),
           placedBy: h.placedBy,
+          ...(off ? { offMarketNames: offIds.map((id) => marketplaceById(id).name) } : {}),
         },
       };
     });
@@ -462,13 +478,19 @@ export const TONE_CLASS: Record<EventTone, string> = {
  * under the 3:1 a mark needs, and `market` is the lifted info blue that clears it
  * (5.9:1). The solid is for the badge, where white text sits on it.
  */
+/** A stop-sell on marketplaces only: the counter and storefront still sell
+ *  these places, so it is NOT hatched (hatching means "you cannot have this").
+ *  A dashed info-blue outline on the plain card says "a rule applies" without
+ *  shouting "blocked". */
+export const OFFMARKET_CLASS = "bg-card border border-dashed border-market border-l-[3px] border-l-market text-fg";
+
 export const MARKET_CLASS =
   "bg-market-wash border-transparent border-l-[3px] border-l-market text-fg";
 
 /** What a block wears: its status, unless it is a plain booking sold on a
  *  marketplace — then the marketplace's info blue. */
-export const toneClass = (e: Pick<CalEvent, "tone" | "source">): string =>
-  e.source && e.tone === "booked" ? MARKET_CLASS : TONE_CLASS[e.tone];
+export const toneClass = (e: Pick<CalEvent, "tone" | "source" | "offMarket">): string =>
+  e.offMarket ? OFFMARKET_CLASS : e.source && e.tone === "booked" ? MARKET_CLASS : TONE_CLASS[e.tone];
 
 /** Tone → a single dot. The month view on a phone has no room for chips, so a
  *  day states how much is on and in what state with dots, the way every phone
@@ -483,8 +505,8 @@ export const TONE_DOT: Record<EventTone, string> = {
 };
 
 /** The same rule for the phone's dots. */
-export const toneDotClass = (e: Pick<CalEvent, "tone" | "source">): string =>
-  e.source && e.tone === "booked" ? "bg-market" : TONE_DOT[e.tone];
+export const toneDotClass = (e: Pick<CalEvent, "tone" | "source" | "offMarket">): string =>
+  e.offMarket ? "bg-market" : e.source && e.tone === "booked" ? "bg-market" : TONE_DOT[e.tone];
 
 /** Percentage change, or null when the previous period had nothing to compare
  *  against — "+100%" against a week that did not trade is not a fact. */

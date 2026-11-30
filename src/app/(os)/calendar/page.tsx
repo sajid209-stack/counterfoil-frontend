@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button, Checkbox, DateField, Notice, PhoneActionsSlot, SegmentedControl, Select, Skeleton, Tabs, useToast } from "@/components/ui";
 import { PagePrimaryButton, PageShell, type PagePrimary } from "@/components/ui/PageShell";
@@ -35,6 +35,7 @@ import { WeekGrid } from "./_components/WeekGrid";
 import { MonthGrid } from "./_components/MonthGrid";
 import { EventDetail } from "./_components/EventDetail";
 import { HoldList } from "./_components/HoldList";
+import { marketplaceById } from "@/lib/marketplaces";
 import { EventPeek } from "./_components/EventPeek";
 import { FilterPanel } from "./_components/FilterPanel";
 import { BookingPanel, type BookingRequest, type Carry } from "./_components/BookingPanel";
@@ -97,6 +98,7 @@ const ACTOR = "Nadia Islam";
 export default function CalendarPage() {
   const t = useTranslations("calendar");
   const toast = useToast();
+  const locale = useLocale();
   const tc = useTranslations("common");
   /* The hold vocabulary is shared with the till, so it keeps its own
      namespace — what moved was the page, not the mechanism. */
@@ -219,6 +221,7 @@ export default function CalendarPage() {
       holdSeats: (count) => t("holdSeatsHeld", { count }),
       holdSpaces: (count) => t("holdSpacesHeld", { count }),
       bookedOn: (name) => t("bookedOn", { name }),
+      offMarketplaces: t("offMarketplaces"),
     }),
     [t],
   );
@@ -546,6 +549,9 @@ export default function CalendarPage() {
     () => (holdsQ.data?.data ?? []).filter((h) => h.active).sort((a, b) => `${a.date}${a.slotStart ?? ""}`.localeCompare(`${b.date}${b.slotStart ?? ""}`)),
     [holdsQ.data],
   );
+
+  /** How many of them only keep places off marketplaces. */
+  const offMarketCount = useMemo(() => activeHolds.filter((h) => (h.scope ?? "all") === "marketplaces").length, [activeHolds]);
 
   /* Holds outside the window on screen.
      The register that listed every hold is gone, and a grid only shows the
@@ -937,7 +943,10 @@ export default function CalendarPage() {
           className="flex min-h-11 w-full items-center justify-between gap-tight px-comfortable text-left text-sm font-medium text-fg transition-colors duration-quick hover:bg-muted-wash"
         >
           {t("statHolds")}
-          <span className="tabular-nums text-muted">{activeHolds.length}</span>
+          <span className="tabular-nums text-muted">
+            {activeHolds.length}
+            {offMarketCount > 0 ? ` · ${t("statHoldsOff", { count: offMarketCount })}` : ""}
+          </span>
         </button>
       )}
     </div>
@@ -1041,6 +1050,7 @@ export default function CalendarPage() {
               >
                 {t("statHolds")}
                 <span className="tabular-nums text-muted">{activeHolds.length}</span>
+                {offMarketCount > 0 && <span className="text-muted">{t("statHoldsOff", { count: offMarketCount })}</span>}
               </Button>
             )}
             <FilterPanel
@@ -1331,14 +1341,25 @@ export default function CalendarPage() {
             setRequest(null);
             setGhost(null);
             holdsQ.reload();
-            toast.success(t("heldToast", { heldFor: h.heldFor }), {
+            const stopped = (h.scope ?? "all") === "marketplaces";
+            toast.success(
+              stopped
+                ? t("heldToastOff", {
+                    heldFor: h.heldFor,
+                    names: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+                      (h.marketplaceIds ?? []).map((id) => marketplaceById(id).name),
+                    ),
+                  })
+                : t("heldToast", { heldFor: h.heldFor }),
+              {
               label: t("holdAgain"),
               run: async () => {
                 const res = await releaseHold(h.id);
                 if (res.ok) holdsQ.reload();
                 else toast.error(res.error.message);
               },
-            });
+            },
+            );
           }}
           onBooked={(order, name) => {
             setRequest(null);

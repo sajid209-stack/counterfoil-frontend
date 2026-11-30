@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
 import { Lock, LockOpen, UserCheck } from "lucide-react";
 import { Button, MarketBadge, Modal, StatusPill, type PillTone } from "@/components/ui";
 import { orderOutstanding, peekCustomers, peekOrders } from "@/lib/api";
@@ -74,6 +75,7 @@ export function EventDetail({
   blockedReason?: string | null;
   busy?: boolean;
 }) {
+  const locale = useLocale();
   const [asking, setAsking] = useState<null | "release">(null);
 
   if (!event) return null;
@@ -129,7 +131,7 @@ export function EventDetail({
     >
       <div className="flex flex-col gap-comfortable">
         <div className="flex flex-wrap items-center gap-tight">
-          <StatusPill tone={TONE_PILL[event.tone]}>{t(TONE_KEY[event.tone])}</StatusPill>
+          <StatusPill tone={event.offMarket ? "info" : TONE_PILL[event.tone]}>{t(event.offMarket ? "offMarketplaces" : TONE_KEY[event.tone])}</StatusPill>
           {event.locked && !event.hold && (
             <span className="flex items-center gap-inline text-xs text-muted">
               <Lock size={12} strokeWidth={2} aria-hidden />
@@ -198,6 +200,17 @@ export function EventDetail({
               <div className="flex flex-wrap items-baseline gap-tight">
                 <dt className="w-16 shrink-0 text-xs font-medium text-muted">{t("detailHolds")}</dt>
                 <dd className="min-w-0 text-sm">{event.hold.what}</dd>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-tight">
+                <dt className="w-16 shrink-0 text-xs font-medium text-muted">{t("detailScope")}</dt>
+                <dd className="flex min-w-0 items-start gap-tight break-words text-sm">
+                  {event.offMarket && <span className="flex shrink-0 gap-0.5 pt-0.5">{event.offMarket.slice(0, 3).map((id) => <MarketBadge key={id} id={id} />)}</span>}
+                  <span className="min-w-0">
+                    {event.hold.offMarketNames
+                      ? t("detailOffMarket", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(event.hold.offMarketNames) })
+                      : t("detailScopeAll")}
+                  </span>
+                </dd>
               </div>
               <div className="flex flex-wrap items-baseline gap-tight">
                 <dt className="w-16 shrink-0 text-xs font-medium text-muted">{t("detailReleases")}</dt>

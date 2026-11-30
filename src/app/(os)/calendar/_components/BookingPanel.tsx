@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Check, Clock3, Minus, Plus, Search, Ticket, TriangleAlert, UserRound, Wallet, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { Check, Clock3, Info, Minus, Plus, Search, Store, Ticket, TriangleAlert, UserRound, Wallet, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
-import { AffixInput, Button, Checkbox, DateField, Notice, SegmentedControl, Select, controlClass, controlShellClass } from "@/components/ui";
+import { AffixInput, Button, Checkbox, DateField, MarketBadge, Notice, SegmentedControl, Select, controlClass, controlShellClass } from "@/components/ui";
 import { useApiQuery } from "@/lib/useApi";
 import { useEnumLabels } from "@/lib/labels";
 import { formatClock, formatClockMin, formatClockRange, formatMoney, formatPriceShort } from "@/lib/format";
 import {
   canTakeNonCash,
   checkout,
+  listingsFor,
+  peekConnections,
+  type MarketplaceId,
   getPayNowSettings,
   freeGuides,
   peekBookings,
@@ -40,6 +44,7 @@ import { itemSeats, itemSlotISO, priceSale, salePayNowLines, type SaleItem } fro
 import { payNowChoices } from "@/lib/payNow";
 import { amountText, checkCustomAmount } from "@/app/(go)/pos/CheckoutParts";
 import { currencySymbol } from "@/lib/region";
+import { marketplaceById, split } from "@/lib/marketplaces";
 import { DEMO_STAFF_ID } from "@/lib/session";
 import { slotISO, toMinutes, toTime } from "@/lib/schedule";
 import {
@@ -208,6 +213,30 @@ function Panel({
      above the draft, because the draft drawn on the grid has to say which
      one it is. */
   const [mode, setMode] = useState<"book" | "hold">("book");
+  const locale = useLocale();
+
+  /* ── marketplaces ─────────────────────────────────────────────────────
+     A connection that is connected, or connected with something to look at,
+     can still take a booking or be stopped. Read once: the panel is keyed on
+     the click, so it is rebuilt for every new booking. */
+  const mkts = useMemo(
+    () =>
+      peekConnections()
+        .filter((c) => c.status === "connected" || c.status === "attention")
+        .map((c) => ({ id: c.marketplaceId, connectionId: c.id, bps: c.commissionBps, name: marketplaceById(c.marketplaceId).name })),
+    [],
+  );
+  /** Book mode: which marketplace the booking came through. Null is direct. */
+  const [via, setVia] = useState<MarketplaceId | null>(null);
+  const [refText, setRefText] = useState("");
+  const refRef = useRef<HTMLInputElement>(null);
+  /** Hold mode: keep the places off everywhere, or off marketplaces only. */
+  const [holdScope, setHoldScope] = useState<"all" | "marketplaces">("all");
+  /** Null means every connected marketplace, the default. */
+  const [holdPick, setHoldPick] = useState<MarketplaceId[] | null>(null);
+  const holdMarkets = (holdPick ?? mkts.map((m) => m.id)).filter((id) => mkts.some((m) => m.id === id));
+  const stopSell = mode === "hold" && holdScope === "marketplaces";
+  const viaConn = mode === "book" && via ? (mkts.find((m) => m.id === via) ?? null) : null;
 
   const [date, setDate] = useState(request.date);
   const [hour, setHour] = useState<number | null>(request.hour);
@@ -561,7 +590,14 @@ function Panel({
   })();
   /* Marked as a hold before it leaves the panel, so the block on the grid is
      hatched the moment the mode changes rather than at the moment it lands. */
-  const ghost: Ghost | null = rawGhost && mode === "hold" ? { ...rawGhost, hold: true } : rawGhost;
+  const ghost: Ghost | null =
+    rawGhost && mode === "hold"
+      ? stopSell
+        ? { ...rawGhost, hold: true, offMarket: holdMarkets, sub: rawGhost.title, title: rawGhost.title ? t("offMarketplaces") : null }
+        : { ...rawGhost, hold: true }
+      : rawGhost && viaConn
+        ? { ...rawGhost, market: viaConn.id }
+        : rawGhost;
   const ghostKey = ghost ? JSON.stringify(ghost) : "";
 
   /* A booking of this product with no lane is using one — the availability
@@ -591,7 +627,8 @@ function Panel({
   const [customText, setCustomText] = useState(carry?.custom ?? "");
   const payOptions: Pay[] = ["full", ...(choices.minimum != null ? (["minimum"] as const) : []), ...(choices.customMin != null ? (["custom"] as const) : []), "later"];
   // A choice carried over to a booking that does not offer it is paid in full.
-  const pay: Pay = payOptions.includes(payPick) ? payPick : "full";
+  // A marketplace booking is paid to the marketplace in full: nothing to collect.
+  const pay: Pay = viaConn ? "full" : payOptions.includes(payPick) ? payPick : "full";
   const customCheck = checkCustomAmount(customText, choices.customMin ?? totals.total, totals.total);
   const tpay = useTranslations("pos");
   const methods = useMemo<TillMethod[]>(() => tillMethods(canTakeNonCash()), []);
@@ -624,7 +661,7 @@ function Panel({
   const customPending = pay === "custom" && customCheck.amount == null;
   const customRange = { min: formatMoney(choices.customMin ?? totals.total, operator?.currency), max: formatMoney(totals.total, operator?.currency) };
 
-  const missing: "what" | "tickets" | "more" | "room" | "name" | null = !chosen
+  const missing: "what" | "tickets" | "more" | "room" | "name" | "ref" | null = !chosen
     ? "what"
     : noRoom || (chosen.lanes && !lane)
       ? "room"
@@ -632,9 +669,19 @@ function Panel({
       ? "tickets"
       : resolved?.missing
         ? "more"
-        : pay === "later" && !guestName
-          ? "name"
-          : null;
+        : viaConn && !refText.trim()
+          ? "ref"
+          : viaConn && !guestName
+            ? "name"
+            : pay === "later" && !guestName
+              ? "name"
+              : null;
+  const needRef = tried && !!viaConn && !refText.trim();
+
+  /* What the marketplace keeps and what reaches the operator, in money. */
+  const viaSplit = viaConn ? split(totals.total, viaConn.bps) : null;
+  const viaListing = viaConn && chosen ? (listingsFor(viaConn.connectionId).find((l) => l.productId === chosen.product.id) ?? null) : null;
+  const names = (ids: MarketplaceId[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(ids.map((id) => marketplaceById(id).name));
 
   const carryNow = (): Carry | null =>
     guest || query.trim() || phone.trim() || pay !== "full" ? { guest, query, phone, pay, custom: customText } : null;
@@ -647,6 +694,7 @@ function Panel({
     if (missing || !chosen) {
       setTried(true);
       if (missing === "name") guestRef.current?.focus();
+      else if (missing === "ref") refRef.current?.focus();
       else if (missing === "what") {
         setListOpen(true);
         requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>('[role="radio"]')?.focus());
@@ -671,7 +719,7 @@ function Panel({
       }
     }
     const res = await checkout({
-      channel: "counter",
+      channel: viaConn ? "online" : "counter",
       locationId: chosen.product.locationIds[0] ?? "loc_fort",
       counterId: null,
       staffId: DEMO_STAFF_ID,
@@ -689,9 +737,21 @@ function Panel({
           partySize: itemSeats(e, products),
         })),
       taxPct: operator?.taxRatePct ?? 0,
-      method,
+      method: viaConn ? "voucher" : method,
       amountTendered: payNow,
       payNow,
+      ...(viaConn && viaSplit
+        ? {
+            paymentReference: refText.trim(),
+            source: {
+              marketplaceId: viaConn.id,
+              marketplaceName: viaConn.name,
+              reference: refText.trim(),
+              commissionBps: viaConn.bps,
+              commissionAmount: viaSplit.commission,
+            },
+          }
+        : {}),
     });
     setBusy(false);
     if (!res.ok) {
@@ -717,12 +777,17 @@ function Panel({
       heldForRef.current?.focus();
       return;
     }
+    if (stopSell && holdMarkets.length === 0) {
+      setTried(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     const allDay = !ghost || ghost.allDay;
     const days = parseInt(holdDays, 10);
     const res = await placeHold({
       productId: chosen.product.id,
+      productName: chosen.product.name,
       locationId: chosen.product.locationIds[0] ?? null,
       kind: holdKind,
       date,
@@ -734,6 +799,8 @@ function Panel({
       heldFor: heldFor.trim(),
       placedBy: staff.find((x) => x.id === DEMO_STAFF_ID)?.name ?? "Counter",
       expiresAt: Number.isFinite(days) && days > 0 ? expiryIn(days) : null,
+      scope: stopSell ? "marketplaces" : "all",
+      marketplaceIds: stopSell ? holdMarkets : null,
     });
     setBusy(false);
     if (!res.ok) {
@@ -1263,6 +1330,65 @@ function Panel({
               exists: in six weeks the name is the only thing that tells a
               block apart from a bug, which is why the API will not take a
               hold without one. */}
+          {mode === "book" && mkts.length > 0 && (
+            <Row icon={<Store size={18} strokeWidth={1.5} />}>
+              <div className="flex flex-col gap-tight">
+                <span id={`${titleId}-through`} className="text-xs font-medium text-muted">{t("book.through")}</span>
+                <div role="radiogroup" aria-labelledby={`${titleId}-through`} className="flex flex-wrap gap-tight">
+                  <SourceChip role="radio" on={!via} onClick={() => { setVia(null); setTried(false); }}>{t("book.direct")}</SourceChip>
+                  {mkts.map((m) => (
+                    <SourceChip key={m.id} role="radio" on={via === m.id} onClick={() => { setVia(m.id); setTried(false); }}>
+                      <MarketBadge id={m.id} />
+                      {m.name}
+                    </SourceChip>
+                  ))}
+                </div>
+                {viaConn && (
+                  <>
+                    <label className="mt-tight flex flex-col gap-inline">
+                      <span className="text-xs font-medium text-muted">{t("book.theirRef", { name: viaConn.name })}</span>
+                      <input
+                        ref={refRef}
+                        value={refText}
+                        onChange={(e) => setRefText(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void book(); } }}
+                        placeholder={REF_PLACEHOLDER[viaConn.id] ?? "REF-123456"}
+                        autoComplete="off"
+                        aria-invalid={needRef ? true : undefined}
+                        className={cn(controlClass(needRef), "md:h-9")}
+                      />
+                      {needRef ? <Hint>{t("book.needRef", { name: viaConn.name })}</Hint> : null}
+                    </label>
+                    {chosen && items.length > 0 && viaSplit && (
+                      <div className="flex flex-col gap-tight rounded-control bg-subtle p-comfortable text-sm" data-via-money>
+                        <p className="flex items-baseline justify-between gap-tight">
+                          <span className="min-w-0 text-muted">{t("book.priceOn", { name: viaConn.name })}</span>
+                          <span className="shrink-0 whitespace-nowrap font-semibold">{formatMoney(viaSplit.price, cur)}</span>
+                        </p>
+                        {viaListing ? (
+                          <p className="text-xs text-muted">{t("book.listingStatus", { status: viaListing.status, name: viaConn.name })}</p>
+                        ) : (
+                          <p className="flex items-start gap-inline text-xs text-muted">
+                            <Info size={14} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0" />
+                            <span className="min-w-0">{t("book.notListed", { name: viaConn.name })}</span>
+                          </p>
+                        )}
+                        <p className="border-t border-hairline pt-tight font-medium">
+                          {t("book.split", {
+                            name: viaConn.name,
+                            commission: formatMoney(viaSplit.commission, cur),
+                            percent: viaConn.bps / 100,
+                            net: formatMoney(viaSplit.net, cur),
+                          })}
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </Row>
+          )}
+
           {mode === "book" ? (
           <Row icon={<UserRound size={18} strokeWidth={1.5} />}>
             <GuestField
@@ -1281,8 +1407,9 @@ function Panel({
                 requestAnimationFrame(() => guestRef.current?.focus());
               }}
               onEnter={() => void book()}
-              required={pay === "later"}
-              invalid={tried && missing === "name"}
+              required={pay === "later" || !!viaConn}
+              invalid={tried && (missing === "name" || (!!viaConn && !guestName))}
+              viaName={viaConn?.name}
               t={t}
             />
           </Row>
@@ -1310,8 +1437,8 @@ function Panel({
               {!holdResourceId && (
                 <Row icon={<Ticket size={18} strokeWidth={1.5} />}>
                   <div className="flex flex-col gap-tight">
+                    {/* The stepper names itself; a second label beside it read "How many places How many places". */}
                     <div className="flex flex-wrap items-center gap-tight">
-                      <span className="text-xs font-medium text-muted">{th("fieldQuantity")}</span>
                       <Stepper
                         value={holdAll ? holdMax : holdQtyNow}
                         min={1}
@@ -1360,11 +1487,72 @@ function Panel({
                   </span>
                 </label>
               </Row>
+              <Row icon={<Store size={18} strokeWidth={1.5} />}>
+                <div className="flex flex-col gap-tight">
+                  <span id={`${titleId}-keepoff`} className="text-xs font-medium text-muted">{th("keepOff")}</span>
+                  <SegmentedControl
+                    aria-labelledby={`${titleId}-keepoff`}
+                    size="sm"
+                    fullWidth
+                    value={holdScope}
+                    onChange={(v) => setHoldScope(v as "all" | "marketplaces")}
+                    options={[
+                      { value: "all", label: th("scopeAll") },
+                      { value: "marketplaces", label: th("scopeMarkets"), disabled: mkts.length === 0 },
+                    ]}
+                  />
+                  {mkts.length === 0 && (
+                    <p className="text-xs text-muted">
+                      {th("noMarkets")}{" "}
+                      <Link href="/marketplaces" className="font-medium text-fg underline underline-offset-2">{th("noMarketsLink")}</Link>
+                    </p>
+                  )}
+                  {stopSell && (
+                    <div role="group" aria-label={th("keepOff")} className="flex flex-wrap gap-tight">
+                      {mkts.map((m) => {
+                        const on = holdMarkets.includes(m.id);
+                        return (
+                          <SourceChip
+                            key={m.id}
+                            role="checkbox"
+                            on={on}
+                            onClick={() => setHoldPick(on ? holdMarkets.filter((id) => id !== m.id) : [...holdMarkets, m.id])}
+                          >
+                            <MarketBadge id={m.id} />
+                            {m.name}
+                          </SourceChip>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {stopSell && tried && holdMarkets.length === 0 && <Hint>{th("needMarket")}</Hint>}
+                  <p className="text-xs text-muted" data-keepoff-help>
+                    {!stopSell
+                      ? th("scopeAllHelp")
+                      : holdMarkets.length === 0
+                        ? th("scopeMarketsNone")
+                        : !chosen
+                          ? th("scopeMarketsGeneric")
+                          : th(ghost && !ghost.allDay ? "scopeMarketsHelp" : "scopeMarketsHelpDay", {
+                              count: holdMarkets.length,
+                              names: names(holdMarkets),
+                              product: chosen.product.name,
+                              time: ghost && !ghost.allDay ? formatClockMin(ghost.start) : "",
+                              day: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`)),
+                            })}
+                  </p>
+                </div>
+              </Row>
             </>
           )}
 
           {/* ── how they pay ──────────────────────────────────────────── */}
-          {mode === "book" && (
+          {viaConn && (
+            <Row icon={<Wallet size={18} strokeWidth={1.5} />}>
+              <p className="pt-2 text-sm font-medium" data-via-paid>{t("book.paidTo", { name: viaConn.name })}</p>
+            </Row>
+          )}
+          {mode === "book" && !viaConn && (
           <Row icon={<Wallet size={18} strokeWidth={1.5} />}>
             <section aria-labelledby={`${titleId}-pay`}>
               <h3 id={`${titleId}-pay`} className="sr-only">
@@ -1477,7 +1665,14 @@ function Panel({
                 which is the one thing from that page worth keeping. */}
             {mode === "hold" ? (
               <p className="text-xs leading-snug text-muted">
-                {chosen
+                {chosen && stopSell && holdMarkets.length > 0
+                  ? th("previewMarkets", {
+                      product: holdKind === "resource" ? `${ghost?.sub ?? th("somethingChosen")}, ${chosen.product.name}` : chosen.product.name,
+                      when: whenText ? `${whenText}` : th("allDay"),
+                      names: names(holdMarkets),
+                      heldFor: heldFor.trim() || th("someoneShort"),
+                    })
+                  : chosen
                   ? th(holdKind === "session" ? "preview_session" : holdKind === "resource" ? "preview_resource" : "preview_capacity", {
                       what: holdKind === "resource" ? (ghost?.sub ?? th("somethingChosen")) : String(holdQtyNow),
                       product: chosen.product.name,
@@ -1521,13 +1716,60 @@ function Panel({
               ? t("book.booking")
               : mode === "hold"
                 ? th("placeHold")
-                : pay === "later"
+                : viaConn
+                  ? t("book.recordVia", { name: viaConn.name })
+                  : pay === "later"
                   ? t("book.reserve")
                   : t("book.bookAndPay", { amount: formatMoney(payNow, cur) })}
           </Button>
         </div>
       </div>
     </>
+  );
+}
+
+/** What a marketplace's own booking reference looks like, so the field shows
+ *  the shape of the thing to copy in. Identifiers, never translated. */
+const REF_PLACEHOLDER: Partial<Record<MarketplaceId, string>> = {
+  viator: "VT-482913",
+  getyourguide: "GYG-4K29X7QD",
+  klook: "KL-7203184",
+  tripadvisor: "TA-98314027",
+  expedia: "EXP-5521809",
+  airbnb: "HMA4Z8K2Q9",
+};
+
+/** A choice with a marketplace's badge in front: a radio when it picks one
+ *  source, a checkbox when it picks several. */
+function SourceChip({
+  on,
+  onClick,
+  role,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  role: "radio" | "checkbox";
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={on}
+      onClick={onClick}
+      className={cn(
+        "flex min-h-11 items-center gap-tight rounded-control border px-comfortable py-inline text-left text-sm font-medium transition-colors duration-quick md:min-h-9",
+        on ? "border-ember bg-ember-wash text-brand-foreground ring-1 ring-inset ring-ember" : "border-line hover:border-strong",
+      )}
+    >
+      {role === "checkbox" && (
+        <span aria-hidden className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border", on ? "border-ember bg-ember-solid text-on-solid" : "border-strong")}>
+          {on && <Check size={12} strokeWidth={3} />}
+        </span>
+      )}
+      {children}
+    </button>
   );
 }
 
@@ -1820,6 +2062,7 @@ function GuestField({
   onEnter,
   required,
   invalid,
+  viaName,
   t,
 }: {
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -1834,6 +2077,8 @@ function GuestField({
   onEnter: () => void;
   required: boolean;
   invalid: boolean;
+  /** Recording a marketplace booking: the field asks for the lead traveller. */
+  viaName?: string;
   t: T;
 }) {
   const id = useId();
@@ -1895,7 +2140,7 @@ function GuestField({
   return (
     <section aria-labelledby={`${id}-h`}>
       <h3 id={`${id}-h`} className="sr-only">
-        {t(required ? "book.guestRequired" : "book.guest")}
+        {viaName ? t("book.guestVia") : t(required ? "book.guestRequired" : "book.guest")}
       </h3>
       <div data-focus-host="" className={cn(controlShellClass(invalid), "items-center md:h-9")}>
         <Search size={15} strokeWidth={1.5} aria-hidden className="ml-comfortable shrink-0 text-muted" />
@@ -1922,7 +2167,7 @@ function GuestField({
               else addNew();
             } else onEnter();
           }}
-          placeholder={t(required ? "book.guestPlaceholderRequired" : "book.guestPlaceholder")}
+          placeholder={viaName ? t("book.guestViaPlaceholder", { name: viaName }) : t(required ? "book.guestPlaceholderRequired" : "book.guestPlaceholder")}
           aria-labelledby={`${id}-h`}
           aria-invalid={invalid || undefined}
           className="h-full min-w-0 flex-1 bg-transparent pl-tight pr-comfortable text-base text-fg placeholder:text-muted"

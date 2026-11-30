@@ -47,7 +47,7 @@ import {
   listStaff,
   quoteCart,
   releaseHold,
-  activeHolds,
+  activeHolds, holdCovers,
   HOLDS_EVENT,
   CHECKOUT_HELD_FOR,
   type AppliedPromotion,
@@ -273,7 +273,7 @@ export default function SellPage() {
   const heldHere = useMemo(() => {
     void heldSig;
     return activeHolds().filter(
-      (h) => h.heldFor !== CHECKOUT_HELD_FOR && (h.locationId === tillLocationId || (productsQ.data?.data ?? []).find((p) => p.id === h.productId)?.locationIds.includes(tillLocationId)),
+      (h) => h.heldFor !== CHECKOUT_HELD_FOR && holdCovers(h, "direct") && (h.locationId === tillLocationId || (productsQ.data?.data ?? []).find((p) => p.id === h.productId)?.locationIds.includes(tillLocationId)),
     );
   }, [heldSig, tillLocationId, productsQ.data]);
   const [heldOpen, setHeldOpen] = useState(false);

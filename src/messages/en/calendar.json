@@ -147,7 +147,19 @@
     "modeHold": "Hold",
     "leftOf": "{count} left",
     "whatBetween": "{count} open {from} – {to}",
-    "nothingBetween": "Nothing is open from {from} to {to}."
+    "nothingBetween": "Nothing is open from {from} to {to}.",
+    "through": "Booked through",
+    "direct": "Direct",
+    "theirRef": "Their reference ({name})",
+    "needRef": "Enter the {name} reference so the booking can be matched to their statement.",
+    "priceOn": "Price on {name}",
+    "listingStatus": "{status, select, live {Listed on {name}} submitted {Submitted to {name}, not live yet} paused {Paused on {name}} rejected {Refused by {name}} other {Draft on {name}, not submitted}}",
+    "notListed": "Not listed on {name}. You can still record a booking that came in another way.",
+    "split": "{name} keeps {commission} ({percent}%) · you keep {net}",
+    "paidTo": "Paid to {name}. Nothing to collect here.",
+    "recordVia": "Record {name} booking",
+    "guestVia": "Lead traveller",
+    "guestViaPlaceholder": "Name of the {name} lead traveller"
   },
   "groupBy": "Group the day by",
   "unassigned": "No place set",
@@ -204,5 +216,13 @@
   "detailPlace": "Place",
   "detailPayment": "Payment",
   "stillOwes": "Still owes {amount}",
-  "partyIn": "{in} of {total} in"
+  "partyIn": "{in} of {total} in",
+  "offMarketplaces": "Off marketplaces",
+  "detailScope": "Kept off",
+  "detailScopeAll": "Everywhere: the counter, your storefront and every marketplace",
+  "detailOffMarket": "Off {names} · the counter can still sell",
+  "statHoldsOff": "{count} off marketplaces",
+  "heldToastOff": "Places held for {heldFor}, off {names}. The counter still sells them.",
+  "holdListEverywhere": "Everywhere",
+  "holdListMarkets": "Marketplaces: {names}"
 }

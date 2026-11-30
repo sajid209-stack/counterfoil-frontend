@@ -1,6 +1,7 @@
 import { buildDay } from "@/lib/dayModel";
 import { isResourceType, isSlotBased, toMinutes } from "@/lib/schedule";
 import type { Booking, HoldView, Minor, Order, OrderSource, Product, Resource, Staff } from "@/lib/api";
+import { holdCovers } from "@/lib/api";
 import { bookingEnd } from "@/app/(os)/calendar/_components/model";
 import { openSlotsFor, type OpenOption } from "@/app/(os)/calendar/_components/openSlots";
 import { flexDurations, freeProvidersAt, patternOf, providerMinutes, providerTimes } from "@/lib/sale/selection";
@@ -139,7 +140,8 @@ export function buildBoard(args: {
   const guestOf = (orderId: string) => args.orders.find((o) => o.id === orderId)?.customerName ?? null;
   const sourceOf = (orderId: string) => args.orders.find((o) => o.id === orderId)?.source ?? null;
   const dayBookings = args.bookings.filter((b) => b.status === "confirmed" && b.slotStart.slice(0, 10) === date);
-  const dayHolds = args.holds.filter((h) => h.active && h.date === date);
+  // A marketplaces-only hold stops OTA sales, not the counter: the cell stays sellable here, so it is not drawn as blocked.
+  const dayHolds = args.holds.filter((h) => h.active && h.date === date && holdCovers(h, "direct"));
   const free = openSlotsFor(here, date, today, nowMinutes);
 
   const groups: Group[] = [];

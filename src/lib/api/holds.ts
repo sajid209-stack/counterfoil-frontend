@@ -24,6 +24,7 @@ import type {
   ISODateTime,
   ListParams,
   ListResponse,
+  MarketplaceId,
   Product,
   Unavailability,
 } from "./types";
@@ -70,8 +71,50 @@ export function holdView(h: Hold): HoldView {
   };
 }
 
-/** Every hold currently taking capacity off sale. */
+/** Every hold currently taking capacity off sale — on some channel. */
 export const activeHolds = (): HoldView[] => holds.peek().map(holdView).filter((h) => h.active);
+
+/** Whether a hold keeps its places off one channel. "direct" is the counter
+ *  and the storefront; a marketplace id is that marketplace. */
+export function holdCovers(h: Pick<Hold, "scope" | "marketplaceIds">, channel: "direct" | MarketplaceId): boolean {
+  if ((h.scope ?? "all") === "all") return true;
+  if (channel === "direct") return false;
+  return !h.marketplaceIds?.length || h.marketplaceIds.includes(channel);
+}
+
+/** Holds that take places off the counter and the storefront: everything but
+ *  a marketplaces-only stop-sell. Every availability question this app asks
+ *  for its own sales reads these. */
+const directHolds = (): HoldView[] => activeHolds().filter((h) => holdCovers(h, "direct"));
+
+/**
+ * Places one marketplace cannot sell on a product's date and slot: every hold
+ * that covers it — the everywhere holds, and its own stop-sells. Infinity
+ * means the slot is closed to it. This is the number a channel sync pushes;
+ * the counter's own number is `heldPlaces`, which ignores marketplace-only
+ * holds.
+ */
+export function marketplaceHeldPlaces(marketplaceId: MarketplaceId, productId: ID, date: ISODate, slotStart?: string | null): number {
+  let held = 0;
+  for (const h of activeHolds()) {
+    if (h.productId !== productId || !holdCovers(h, marketplaceId)) continue;
+    if (h.kind === "seats") {
+      if ((h.slotStart ?? null) === (slotStart ?? null) && h.date === date) held += h.seatLabels?.length ?? 0;
+      continue;
+    }
+    const applies = h.slotStart == null ? h.date === date : h.date === date && h.slotStart === (slotStart ?? null);
+    if (!applies) continue;
+    if (h.kind === "session" || h.kind === "resource") return Number.POSITIVE_INFINITY;
+    held += h.quantity;
+  }
+  return held;
+}
+
+/** The marketplaces-only holds on a product's date — what the calendar and
+ *  the panel name when they say "closed on Viator". */
+export function marketplaceStopSells(productId: ID, date: ISODate): HoldView[] {
+  return activeHolds().filter((h) => h.productId === productId && h.date === date && (h.scope ?? "all") === "marketplaces");
+}
 
 export async function listHolds(params?: ListParams): Promise<ApiResult<ListResponse<HoldView>>> {
   const res = await holds.list(params);
@@ -180,7 +223,7 @@ const sameSlot = (h: HoldView, date: ISODate, slotStart?: string | null) =>
  */
 export function heldPlaces(productId: ID, date: ISODate, slotStart?: string | null): number {
   let held = 0;
-  for (const h of activeHolds()) {
+  for (const h of directHolds()) {
     if (h.productId !== productId) continue;
     if (h.kind === "seats" || h.kind === "resource") continue;
     // A whole-day hold counts against every slot on that day.
@@ -194,7 +237,7 @@ export function heldPlaces(productId: ID, date: ISODate, slotStart?: string | nu
 
 /** Seat labels held back on a date/slot — the seat picker greys these out. */
 export function heldSeats(productId: ID, date: ISODate, slotStart?: string | null): string[] {
-  return activeHolds()
+  return directHolds()
     .filter((h) => h.productId === productId && h.kind === "seats" && sameSlot(h, date, slotStart))
     .flatMap((h) => h.seatLabels ?? []);
 }
@@ -210,7 +253,7 @@ export function heldSeats(productId: ID, date: ISODate, slotStart?: string | nul
  */
 export function seatHoldsFor(productId: ID, date: ISODate, slotStart?: string | null): Map<string, string> {
   const out = new Map<string, string>();
-  for (const h of activeHolds()) {
+  for (const h of directHolds()) {
     if (h.productId !== productId || h.kind !== "seats" || !sameSlot(h, date, slotStart)) continue;
     for (const label of h.seatLabels ?? []) out.set(label, h.heldFor);
   }
@@ -219,7 +262,7 @@ export function seatHoldsFor(productId: ID, date: ISODate, slotStart?: string | 
 
 /** True when a resource is held back over a span. */
 export function isResourceHeld(resourceId: ID, date: ISODate, startISO: string, endISO: string): boolean {
-  return activeHolds().some(
+  return directHolds().some(
     (h) =>
       h.kind === "resource" &&
       h.resourceId === resourceId &&
@@ -232,7 +275,7 @@ export function isResourceHeld(resourceId: ID, date: ISODate, startISO: string, 
 
 /** The hold responsible for a slot being unavailable, if one is. */
 export function blockingHold(productId: ID, date: ISODate, slotStart?: string | null): HoldView | undefined {
-  return activeHolds().find(
+  return directHolds().find(
     (h) =>
       h.productId === productId &&
       h.kind !== "seats" &&
@@ -246,7 +289,7 @@ const bookings = () => peekBookings();
 
 /** Bookings on this slot are locked when a `session` hold covers it (§61.9). */
 export function isSessionLocked(productId: ID, date: ISODate, slotStart?: string | null): boolean {
-  return activeHolds().some(
+  return directHolds().some(
     (h) =>
       h.kind === "session" &&
       h.productId === productId &&

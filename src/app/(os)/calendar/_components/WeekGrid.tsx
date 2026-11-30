@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Lock, Plus } from "lucide-react";
 import { MarketBadge } from "@/components/ui";
+import { DraftBadges, OffMarketBadges } from "./OffMarketBadges";
+
 import { AgendaCard } from "./AgendaCard";
 import { cn } from "@/lib/cn";
 import { formatClockMin } from "@/lib/format";
@@ -20,6 +22,7 @@ import {
   sameDay,
   shortClockRange,
   TONE_CLASS,
+  OFFMARKET_CLASS,
   type CalEvent,
   type EventTone,
   type Ghost,
@@ -879,10 +882,11 @@ export function WeekGrid({
                         /* A held draft is hatched warning, the same as every hold
                            already on this grid: an ember block would say the slot
                            is being sold. */
-                        draft.hold ? TONE_CLASS.held : "bg-ember-solid text-on-solid",
+                        draft.offMarket ? OFFMARKET_CLASS : draft.hold ? TONE_CLASS.held : "bg-ember-solid text-on-solid",
                       )}
                         style={place}
                       >
+                        <DraftBadges offMarket={draft.offMarket} market={draft.market} />
                         {/* Squeezed beside other bookings, the time leads — the
                             end a drag set included — and the name follows: the
                             panel already names it in 20px. */}
@@ -978,7 +982,8 @@ export function WeekGrid({
                             info blue. Dropped where the block has no room for an
                             icon — the accessible name still says it. */}
                         {roomForIcon && event.source && <MarketBadge id={event.source.id} />}
-                        {roomForIcon && event.locked && (
+                        {roomForIcon && event.offMarket && <OffMarketBadges ids={event.offMarket} max={1} />}
+                        {roomForIcon && event.locked && !event.offMarket && (
                           <Lock size={9} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                         )}
                         {/* Arrived is a green bar and nothing else, which is

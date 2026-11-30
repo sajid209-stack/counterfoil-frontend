@@ -1609,11 +1609,20 @@ export interface Hold {
   placedBy: string;
   /** Null means it sits until someone releases it. */
   expiresAt?: ISODateTime | null;
+  /** Which channels the places are kept off — the channel manager's "stop
+   *  sell". Absent or "all": everywhere, the counter and the storefront
+   *  included. "marketplaces": only what the marketplaces see; the counter and
+   *  the storefront keep selling them. */
+  scope?: HoldScope;
+  /** With scope "marketplaces": which ones. Absent or empty = every one. */
+  marketplaceIds?: MarketplaceId[] | null;
   status: HoldStatus;
   convertedOrderId?: ID | null;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
+
+export type HoldScope = "all" | "marketplaces";
 
 export type HoldInput = Omit<
   Hold,
