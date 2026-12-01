@@ -133,6 +133,13 @@
         "*"
       ],
       "reason": "HTML e-mail is rendered for inboxes, not this app: colours must be literal inline hex (no CSS variables in Gmail/Outlook), defaults and per-operator brand colours"
+    },
+    {
+      "path": "src/lib/systemEmails.ts",
+      "rules": [
+        "*"
+      ],
+      "reason": "Counterfoil's own account e-mails, rendered for inboxes: literal inline hex colours are required (no CSS variables in Gmail/Outlook)"
     }
   ],
   "exemptMatches": [

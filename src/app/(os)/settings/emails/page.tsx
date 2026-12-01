@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog, PageShell, SegmentedControl, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -12,6 +13,7 @@ import { formatMoney } from "@/lib/format";
 import { DEMO_STAFF_ID } from "@/lib/session";
 import { SaveBar, SectionSkeleton } from "../_components/SettingsKit";
 import { BrandPanel } from "./_components/BrandPanel";
+import { CounterfoilFamily } from "./_components/CounterfoilFamily";
 import { MessagePanel } from "./_components/MessagePanel";
 import { MessagePicker, WhenSent, type Selection } from "./_components/MessagePicker";
 import { Preview } from "./_components/Preview";
@@ -36,7 +38,26 @@ const fromOperator = (op: Operator): Draft => ({ brand: emailBrandOf(op), templa
  * two are tabs, because side by side leaves neither enough room.
  */
 export default function EmailsPage() {
+  return (
+    <Suspense fallback={null}>
+      <EmailsScreen />
+    </Suspense>
+  );
+}
+
+function EmailsScreen() {
   const t = useTranslations("emails");
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const family: "customer" | "counterfoil" = params.get("family") === "counterfoil" ? "counterfoil" : "customer";
+  const setFamily = (next: "customer" | "counterfoil") => {
+    const p = new URLSearchParams(params.toString());
+    if (next === "counterfoil") p.set("family", "counterfoil");
+    else p.delete("family");
+    const q = p.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
   const toast = useToast();
   const opQ = useApiQuery(() => getOperator(), []);
   const setQ = useApiQuery(() => getNotificationSettings(), []);
@@ -137,6 +158,21 @@ export default function EmailsPage() {
   return (
     <PageShell title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-section pb-hero">
+        <div>
+          <SegmentedControl
+            tone="neutral"
+            aria-label={t("family.label")}
+            value={family}
+            onChange={(v) => setFamily(v as "customer" | "counterfoil")}
+            options={[
+              { value: "customer", label: t("family.customer") },
+              { value: "counterfoil", label: t("family.counterfoil") },
+            ]}
+          />
+        </div>
+
+        {/* Both families stay mounted so an unsaved draft survives the switch. */}
+        <div hidden={family !== "customer"} className="flex flex-col gap-section">
         <div className="xl:hidden">
           <SegmentedControl
             fullWidth
@@ -190,7 +226,13 @@ export default function EmailsPage() {
           </div>
         </div>
 
-        <SaveBar dirty={dirty} saving={saving} invalid={problems} onSave={save} onDiscard={() => setDraft(null)} />
+        </div>
+
+        <div hidden={family !== "counterfoil"}>
+          <CounterfoilFamily operatorName={op?.name ?? ""} defaultTo={staffQ.data?.email ?? ""} />
+        </div>
+
+        {family === "customer" && <SaveBar dirty={dirty} saving={saving} invalid={problems} onSave={save} onDiscard={() => setDraft(null)} />}
       </div>
 
       <ConfirmDialog

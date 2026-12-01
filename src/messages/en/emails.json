@@ -264,5 +264,66 @@
     "action": "Reset",
     "brandTitle": "Reset the look?",
     "brandBody": "Logo, colours, fonts, footer and links go back to the default for every e-mail. Your wording isn't affected. You can discard this before saving."
+  },
+  "family": {
+    "label": "E-mail family",
+    "customer": "Your customer e-mails",
+    "counterfoil": "From Counterfoil"
+  },
+  "system": {
+    "note": "These are the e-mails Counterfoil sends to you and your team — account, security and team messages. They're written and sent by Counterfoil, so they can't be edited. They're shown here so you know what your team will receive.",
+    "from": "Counterfoil",
+    "listLabel": "Counterfoil e-mail",
+    "whenTitle": "When it's sent",
+    "tabsLabel": "List or preview",
+    "tabsList": "List",
+    "tabsPreview": "Preview",
+    "groups": {
+      "account": "Account",
+      "security": "Security",
+      "team": "Team"
+    },
+    "kinds": {
+      "welcome": {
+        "name": "Welcome",
+        "when": "When someone creates a Counterfoil business account."
+      },
+      "verifyEmail": {
+        "name": "Verify e-mail address",
+        "when": "On sign-up, and whenever an e-mail address needs confirming."
+      },
+      "signInCode": {
+        "name": "Sign-in code",
+        "when": "At sign-in, when two-step verification is on."
+      },
+      "resetPassword": {
+        "name": "Reset password",
+        "when": "When someone asks to reset their password."
+      },
+      "passwordChanged": {
+        "name": "Password changed",
+        "when": "Right after a password is changed."
+      },
+      "emailChanged": {
+        "name": "E-mail address changed",
+        "when": "To the old address, when an account's e-mail changes."
+      },
+      "newDevice": {
+        "name": "New sign-in alert",
+        "when": "When an account signs in from a device it hasn't used before."
+      },
+      "teamInvite": {
+        "name": "Team invitation",
+        "when": "When a manager invites someone to the team."
+      },
+      "posAccount": {
+        "name": "Till login",
+        "when": "When a manager gives someone a till (POS) login."
+      },
+      "accessRemoved": {
+        "name": "Access removed",
+        "when": "When someone is removed from a business."
+      }
+    }
   }
 }

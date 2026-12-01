@@ -151,6 +151,9 @@ export interface EmailBrand {
   footer: string;
   showAddress: boolean;
   showContact: boolean;
+  /** "Sent with Counterfoil" and the Counterfoil logo at the very foot.
+   *  Absent = shown. */
+  poweredBy?: boolean;
   social: { label: string; url: string }[];
   /** Ship dark-mode styles for the clients that honour them (Apple Mail, Outlook app). */
   darkMode: boolean;

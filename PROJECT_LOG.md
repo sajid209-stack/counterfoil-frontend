@@ -20042,3 +20042,13 @@ Spec: `docs/exports-and-receipts.md`.
 - **Renderer** `src/lib/emailHtml.ts` (`renderEmail` → subject, preheader, html, text): table layout, inline styles, 600px card fluid on phones, bulletproof buttons (first button solid, later ones outline), hidden preheader, button text colour chosen by contrast, link colour lifted to 4.5:1, dark-mode CSS + `[data-ogsc]` for Outlook, logo on a white tile in dark, custom HTML stripped of scripts/handlers, plain-text twin. QR images are SVG data URIs in the preview — the backend must swap in hosted PNGs (Gmail blocks data URIs). Exempted from lint:tokens (inboxes need literal colours).
 - **Editor** `/settings/emails` (Messages group): message list (Brand + six e-mails, "Edited" marks, when each is sent and whether it is on), Brand panel, Subject (45-char phone counter) + preheader with placeholder chips, block editor (expand in place, up/down, duplicate, delete, add), unknown-placeholder warnings, live preview with inbox row, E-mail/Plain text, Desktop/Phone, Light/Dark (`SegmentedControl tone="neutral"`, new), Send test, Copy HTML, Download .html. Notifications' old plain-text e-mail editor now links here; the till's e-mail preview reads the confirmation template.
 - Checks: f19663fb scratchpad emails/flow.mjs (24/24), email/render.mjs (renders all six, light/dark, 640/375).
+
+---
+
+## Counterfoil's own e-mails + the platform mark (2026-12-01)
+
+- **"Sent with counterfoil"** mark (logo, 16px, light/dark artwork swapped by `prefers-color-scheme`) at the foot of every customer e-mail — `EmailData.platform` / `COUNTERFOIL_PLATFORM` in lib/emailHtml.ts; `EmailBrand.poweredBy` (absent = shown, no UI toggle yet). Absolute URLs from `PLATFORM_ORIGIN`.
+- **System e-mails** (Counterfoil → its users), `src/lib/systemEmails.ts`: Welcome, Verify e-mail (code + link), Sign-in code, Reset password, Password changed, E-mail changed (to the old address), New sign-in alert, Team invitation, Till (POS) login (set your PIN), Access removed. Fixed Counterfoil brand (ink buttons, one orange rule), code / facts / steps / "not you?" blocks, expiry stated on every security mail, the footer says Counterfoil never asks for passwords/PINs/codes. Rendered by the same `renderEmail` engine. Not editable by operators.
+- Settings → E-mails gains a **Your customer e-mails | From Counterfoil** switch (`?family=counterfoil`): grouped list (Account · Security · Team), "When it's sent", the shared Preview (light/dark/phone, plain text, copy, download, send test).
+- Renderer fixes: dark mode turns a near-black button into a light one; follow-up heading left-aligned.
+- Checks: f19663fb scratchpad sysmail/render.mjs (all ten, light/dark), sysui/verify.mjs (32/32), emails/flow.mjs (24/24).

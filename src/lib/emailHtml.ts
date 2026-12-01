@@ -126,7 +126,7 @@ export function defaultEmailTemplate(kind: EmailKind): EmailTemplate {
         subject: "How was your visit, {firstName}?",
         preheader: "Tell us how it went. It takes a minute.",
         blocks: [
-          B.heading("Thanks for visiting", "center"),
+          B.heading("Thanks for visiting"),
           B.text("We hope you enjoyed {business}. Would you take a minute to tell others how it went? It helps more than you'd think."),
           B.button("Leave a review", "review"),
         ],
@@ -178,7 +178,19 @@ export interface EmailData {
   newDate?: string;
   links: Record<Exclude<EmailButtonAction, "url">, string>;
   lang?: string;
+  /** The platform the e-mail is sent through, for the "Sent with" mark at
+   *  the foot. Absolute URLs: an inbox has no base to resolve a path against. */
+  platform?: { name: string; logo: string; logoDark: string; href: string };
 }
+
+/** Where Counterfoil's own assets live, absolute, for e-mails. */
+export const PLATFORM_ORIGIN = "https://counterfoil-frontend.vercel.app";
+export const COUNTERFOIL_PLATFORM: NonNullable<EmailData["platform"]> = {
+  name: "Counterfoil",
+  logo: `${PLATFORM_ORIGIN}/logo-counterfoil.png`,
+  logoDark: `${PLATFORM_ORIGIN}/logo-counterfoil-dark.png`,
+  href: "https://counterfoil.app",
+};
 
 /** A QR code as an image source. In the browser preview it is an SVG data
  *  URI; the backend swaps in a hosted PNG, because Gmail blocks data URIs. */
@@ -292,7 +304,11 @@ function paletteOf(b: EmailBrand, dark: boolean): Palette {
     // On a dark card a dark accent disappears; lift it until it reads.
     let link = accent;
     for (let i = 0; i < 6 && contrast(link, surface) < 4.5; i++) link = mix(link, "#FFFFFF", 0.25);
-    return { bg: "#111113", surface, text: "#ECECEC", muted: "#A1A1A6", line: "#333336", tint: "#26262A", accent, onAccent: textOn(accent), link };
+    // A near-black button on a near-black card is no button: lift it until it stands out.
+    // A near-black button on a near-black card is no button: it becomes a
+    // light one with dark text, the way dark-mode UIs invert a primary.
+    const fill = contrast(accent, surface) < 3 ? "#ECECEC" : accent;
+    return { bg: "#111113", surface, text: "#ECECEC", muted: "#A1A1A6", line: "#333336", tint: "#26262A", accent: fill, onAccent: textOn(fill), link };
   }
   const surface = isHex(b.surface) ? b.surface : "#FFFFFF";
   const text = isHex(b.text) ? b.text : "#1F2328";
@@ -345,7 +361,7 @@ export function renderEmail(brand: EmailBrand, template: EmailTemplate, data: Em
     const border = solid ? p.accent : p.link;
     return (
       `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;border-collapse:separate"><tr>` +
-      `<td class="cf-btn"${solid ? ` bgcolor="${bg}"` : ""} style="border-radius:${br}px;background:${bg};${solid ? "" : `border:2px solid ${border};`}">` +
+      `<td class="cf-btn${solid ? " cf-btn-solid" : ""}"${solid ? ` bgcolor="${bg}"` : ""} style="border-radius:${br}px;background:${bg};${solid ? "" : `border:2px solid ${border};`}">` +
       `<a href="${esc(href)}" target="_blank" style="display:inline-block;padding:${solid ? "15px 28px" : "13px 26px"};font-family:${font};font-size:16px;font-weight:700;line-height:20px;color:${fg};text-decoration:none;border-radius:${br}px;mso-padding-alt:0">${esc(label)}</a>` +
       `</td></tr></table>`
     );
@@ -463,17 +479,31 @@ export function renderEmail(brand: EmailBrand, template: EmailTemplate, data: Em
     social.length ? social.map((s) => `<a href="${esc(s.url)}" target="_blank" style="color:${p.link};text-decoration:underline">${esc(s.label)}</a>`).join(" &nbsp;·&nbsp; ") : "",
   ].filter(Boolean);
   const footerNote = brand.footer ? richText(brand.footer, vars) : "";
+  /* The platform's mark, last and smallest: a light and a dark logo, the dark
+     one shown only where the client honours dark mode (and always in the
+     dark preview). 1410×240 artwork, drawn 16px tall. */
+  const pf = brand.poweredBy !== false ? data.platform : undefined;
+  const pfImg = (src: string, cls: string, show: boolean) =>
+    `<img class="${cls}" src="${esc(src)}" alt="${esc(pf!.name)}" height="16" width="94" style="${show ? "display:inline-block" : "display:none;mso-hide:all"};height:16px;width:94px;border:0;vertical-align:middle">`;
+  const poweredBy = pf
+    ? `<p class="cf-muted" style="margin:22px 0 0;font-family:${font};font-size:12px;line-height:16px;color:${p.muted}">` +
+      `<a href="${esc(pf.href)}" target="_blank" style="color:${p.muted};text-decoration:none">` +
+      `<span style="vertical-align:middle">Sent with&nbsp;&nbsp;</span>` +
+      (opts.dark ? pfImg(pf.logoDark, "cf-pf-dark", true) : pfImg(pf.logo, "cf-pf-light", true) + (brand.darkMode ? pfImg(pf.logoDark, "cf-pf-dark", false) : "")) +
+      `</a></p>`
+    : "";
   text.push("—", data.business);
   if (brand.showAddress && data.address) text.push(data.address);
   if (contact) text.push(contact);
   for (const s of social) text.push(`${s.label}: ${s.url}`);
   if (brand.footer) text.push("", fill(brand.footer, vars));
+  if (pf) text.push("", `Sent with ${pf.name}: ${pf.href}`);
 
   const darkCss =
     brand.darkMode && !opts.dark
       ? (() => {
           const d = paletteOf(brand, true);
-          return `@media (prefers-color-scheme: dark){.cf-bg{background:${d.bg}!important}.cf-surface{background:${d.surface}!important}.cf-text{color:${d.text}!important}.cf-muted{color:${d.muted}!important}.cf-tint{background:${d.tint}!important}.cf-link{color:${d.link}!important}.cf-logo{background:#ffffff!important;padding:8px 12px!important}}` +
+          return `@media (prefers-color-scheme: dark){.cf-bg{background:${d.bg}!important}.cf-surface{background:${d.surface}!important}.cf-text{color:${d.text}!important}.cf-muted{color:${d.muted}!important}.cf-tint{background:${d.tint}!important}.cf-link{color:${d.link}!important}.cf-logo{background:#ffffff!important;padding:8px 12px!important}.cf-pf-light{display:none!important}.cf-pf-dark{display:inline-block!important}.cf-btn-solid{background:${d.accent}!important}.cf-btn-solid a{color:${d.onAccent}!important}}` +
             `[data-ogsc] .cf-text{color:${d.text}!important}[data-ogsc] .cf-muted{color:${d.muted}!important}[data-ogsb] .cf-surface{background:${d.surface}!important}[data-ogsb] .cf-bg{background:${d.bg}!important}`;
         })()
       : "";
@@ -498,6 +528,7 @@ export function renderEmail(brand: EmailBrand, template: EmailTemplate, data: Em
     `<tr><td align="center" style="padding:24px 24px 8px">` +
     `<p class="cf-muted" style="margin:0 0 6px;font-family:${font};font-size:13px;line-height:1.6;color:${p.muted}">${footerLines.join("<br>")}</p>` +
     (footerNote ? `<p class="cf-muted" style="margin:10px 0 0;font-family:${font};font-size:12px;line-height:1.6;color:${p.muted}">${footerNote}</p>` : "") +
+    poweredBy +
     `</td></tr></table>` +
     `<!--[if mso]></td></tr></table><![endif]-->` +
     `</td></tr></table></body></html>`;
@@ -537,6 +568,7 @@ export function sampleEmailData(
     total: fmt.money(115000),
     refund: fmt.money(115000),
     newDate: "Sunday 13 December at 3:30 PM",
+    platform: COUNTERFOIL_PLATFORM,
     links: { tickets: "https://example.com/t/CF-2026-000123", manage: "https://example.com/b/CF-2026-000123", review: "https://example.com/review", directions: "https://maps.google.com" },
   };
 }
