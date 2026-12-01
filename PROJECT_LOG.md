@@ -20052,3 +20052,12 @@ Spec: `docs/exports-and-receipts.md`.
 - Settings → E-mails gains a **Your customer e-mails | From Counterfoil** switch (`?family=counterfoil`): grouped list (Account · Security · Team), "When it's sent", the shared Preview (light/dark/phone, plain text, copy, download, send test).
 - Renderer fixes: dark mode turns a near-black button into a light one; follow-up heading left-aligned.
 - Checks: f19663fb scratchpad sysmail/render.mjs (all ten, light/dark), sysui/verify.mjs (32/32), emails/flow.mjs (24/24).
+
+---
+
+## Counterfoil Emails app + the full account-mail set (2026-12-01)
+
+- **Other apps → Counterfoil Emails** (`NAV_OPEN`, `/emails`, icon Mails): a standalone library outside the OS shell, like Design System. Overview = five groups with live lazy thumbnails (IntersectionObserver) and search; `/emails/[kind]` = grouped rail, subject/preheader/from/to/when/variables, preview (e-mail/plain text, desktop/phone, light/dark), copy, download, mock send test, prev/next. Files under src/app/emails/.
+- **23 templates** in `src/lib/systemEmails.ts`: Account (welcome, verify e-mail, finish setting up) · Security (sign-in code, reset password, password changed, e-mail changed, new sign-in, two-step changed) · Team (invitation, invitation accepted, till login, till PIN reset, role changed, access removed) · Operations alerts — the staff notifications in Settings → Notifications (daily summary, sold out, cash variance, device offline, large refund) · Billing (trial ending, payment receipt, payment failed). New blocks: stat tiles, alert banner, invoice. `SYSTEM_EMAIL_META` (name, to, critical), `SYSTEM_GROUP_LABEL`.
+- Settings → E-mails is the operator's customer e-mails only again, with a link to /emails; `?family=counterfoil` redirects there.
+- Checks: f19663fb scratchpad emailsapp/app.mjs (25/25), emails/flow.mjs (24/24), sysmail/render.mjs.

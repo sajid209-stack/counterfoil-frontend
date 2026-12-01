@@ -32,20 +32,72 @@ import { PLATFORM_ORIGIN, renderEmail, type EmailData, type RenderedEmail } from
 export type SystemEmailKind =
   | "welcome"
   | "verifyEmail"
+  | "finishSetup"
   | "signInCode"
   | "resetPassword"
   | "passwordChanged"
   | "emailChanged"
   | "newDevice"
+  | "twoStepChanged"
   | "teamInvite"
+  | "inviteAccepted"
   | "posAccount"
-  | "accessRemoved";
+  | "pinReset"
+  | "roleChanged"
+  | "accessRemoved"
+  | "dailySummary"
+  | "soldOut"
+  | "cashVariance"
+  | "deviceOffline"
+  | "largeRefund"
+  | "trialEnding"
+  | "paymentReceipt"
+  | "paymentFailed";
 
-export const SYSTEM_EMAIL_GROUPS: { key: "account" | "security" | "team"; kinds: SystemEmailKind[] }[] = [
-  { key: "account", kinds: ["welcome", "verifyEmail"] },
-  { key: "security", kinds: ["signInCode", "resetPassword", "passwordChanged", "emailChanged", "newDevice"] },
-  { key: "team", kinds: ["teamInvite", "posAccount", "accessRemoved"] },
+export type SystemEmailGroup = "account" | "security" | "team" | "alerts" | "billing";
+export const SYSTEM_EMAIL_GROUPS: { key: SystemEmailGroup; kinds: SystemEmailKind[] }[] = [
+  { key: "account", kinds: ["welcome", "verifyEmail", "finishSetup"] },
+  { key: "security", kinds: ["signInCode", "resetPassword", "passwordChanged", "emailChanged", "newDevice", "twoStepChanged"] },
+  { key: "team", kinds: ["teamInvite", "inviteAccepted", "posAccount", "pinReset", "roleChanged", "accessRemoved"] },
+  { key: "alerts", kinds: ["dailySummary", "soldOut", "cashVariance", "deviceOffline", "largeRefund"] },
+  { key: "billing", kinds: ["trialEnding", "paymentReceipt", "paymentFailed"] },
 ];
+
+export const SYSTEM_GROUP_LABEL: Record<SystemEmailGroup, { name: string; about: string }> = {
+  account: { name: "Account", about: "Getting a business onto Counterfoil." },
+  security: { name: "Security", about: "Codes, resets and anything that touches a login." },
+  team: { name: "Team", about: "People joining, changing and leaving a business." },
+  alerts: { name: "Operations alerts", about: "What staff opt into under Settings → Notifications." },
+  billing: { name: "Billing", about: "The Counterfoil subscription itself." },
+};
+
+/** Each e-mail's name, who receives it, and whether it is security-critical
+ *  (those can never be switched off and never carry marketing). */
+export const SYSTEM_EMAIL_META: Record<SystemEmailKind, { name: string; to: string; critical?: boolean }> = {
+  welcome: { name: "Welcome", to: "The person who created the business" },
+  verifyEmail: { name: "Verify e-mail address", to: "Anyone confirming an address", critical: true },
+  finishSetup: { name: "Finish setting up", to: "An owner who hasn't taken a first sale" },
+  signInCode: { name: "Sign-in code", to: "The person signing in", critical: true },
+  resetPassword: { name: "Reset password", to: "The person who asked", critical: true },
+  passwordChanged: { name: "Password changed", to: "The account owner", critical: true },
+  emailChanged: { name: "E-mail address changed", to: "The OLD address", critical: true },
+  newDevice: { name: "New sign-in alert", to: "The account owner", critical: true },
+  twoStepChanged: { name: "Two-step verification changed", to: "The account owner", critical: true },
+  teamInvite: { name: "Team invitation", to: "The person invited" },
+  inviteAccepted: { name: "Invitation accepted", to: "The manager who invited them" },
+  posAccount: { name: "Till login", to: "The staff member", critical: true },
+  pinReset: { name: "Till PIN reset", to: "The staff member", critical: true },
+  roleChanged: { name: "Role changed", to: "The team member" },
+  accessRemoved: { name: "Access removed", to: "The person removed", critical: true },
+  dailySummary: { name: "Daily summary", to: "Roles chosen in Notifications" },
+  soldOut: { name: "Session sold out", to: "Roles chosen in Notifications" },
+  cashVariance: { name: "Cash variance at close", to: "Roles chosen in Notifications" },
+  deviceOffline: { name: "Device offline", to: "Roles chosen in Notifications" },
+  largeRefund: { name: "Large refund", to: "Roles chosen in Notifications" },
+  trialEnding: { name: "Trial ending", to: "The account owner" },
+  paymentReceipt: { name: "Payment receipt", to: "The billing contact" },
+  paymentFailed: { name: "Payment failed", to: "The billing contact" },
+};
 export const SYSTEM_EMAIL_KINDS: SystemEmailKind[] = SYSTEM_EMAIL_GROUPS.flatMap((g) => g.kinds);
 
 /** When each is sent — shown beside it, so the list doubles as documentation. */
@@ -60,6 +112,19 @@ export const SYSTEM_EMAIL_TRIGGER: Record<SystemEmailKind, string> = {
   teamInvite: "When a manager invites someone to the team",
   posAccount: "When a manager gives someone a till (POS) login",
   accessRemoved: "When someone is removed from a business",
+  finishSetup: "Three days after sign-up, if the business hasn't taken its first sale",
+  twoStepChanged: "Right after two-step verification is turned on or off",
+  inviteAccepted: "When someone accepts a team invitation",
+  pinReset: "When a manager resets someone's till PIN",
+  roleChanged: "When a manager changes someone's role",
+  dailySummary: "Every evening after the last session, to the roles chosen in Notifications",
+  soldOut: "When a session sells its last place",
+  cashVariance: "When a shift closes with the drawer over or short",
+  deviceOffline: "When a till or scanner hasn't been seen for 30 minutes in opening hours",
+  largeRefund: "When a refund goes over the amount set in Notifications",
+  trialEnding: "Three days before the free trial ends",
+  paymentReceipt: "Each time the Counterfoil subscription is paid",
+  paymentFailed: "When the subscription payment doesn't go through",
 };
 
 /* ── The Counterfoil look ─────────────────────────────────────────────────── */
@@ -164,7 +229,49 @@ const fallback = (url: string) =>
     `<p class="cf-muted" style="margin:0 0 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:20px;color:${C.muted}">Button not working? Paste this into your browser:<br><a href="${esc(url)}" style="color:${C.ink};word-break:break-all">${esc(url)}</a></p>`,
   );
 
-/* ── The ten e-mails ─────────────────────────────────────────────────────── */
+/** Up to four figures as tiles, two to a row — the daily summary's headline. */
+const stats = (items: [string, string, string?][]) => {
+  const cell = ([label, value, note]: [string, string, string?]) =>
+    `<td valign="top" width="48%" class="cf-tint" style="background:${C.tint};border-radius:10px;padding:14px 16px">` +
+    `<div class="cf-muted" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:18px;color:${C.muted}">${esc(label)}</div>` +
+    `<div class="cf-text" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:22px;line-height:30px;font-weight:700;color:${C.ink}">${esc(value)}</div>` +
+    (note ? `<div class="cf-muted" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:18px;color:${C.muted}">${esc(note)}</div>` : "") +
+    `</td>`;
+  let rows = "";
+  for (let i = 0; i < items.length; i += 2) {
+    rows += `<tr>${cell(items[i])}<td width="4%" style="font-size:0;line-height:0">&nbsp;</td>${items[i + 1] ? cell(items[i + 1]) : `<td width="48%">&nbsp;</td>`}</tr>`;
+    if (i + 2 < items.length) rows += `<tr><td colspan="3" height="12" style="font-size:0;line-height:12px">&nbsp;</td></tr>`;
+  }
+  return html(`<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 20px;border-collapse:separate">${rows}</table>`);
+};
+
+/** The one-line state of an alert, before any explanation: what happened, how bad. */
+const banner = (tone: "warn" | "bad" | "good", t: string) => {
+  const colour = tone === "bad" ? "#C2261C" : tone === "warn" ? "#B45309" : "#15803D";
+  return html(
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px"><tr>` +
+      `<td class="cf-tint cf-text" style="background:${C.tint};border-left:4px solid ${colour};border-radius:6px;padding:12px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:${C.ink}">${esc(t)}</td>` +
+      `</tr></table>`,
+  );
+};
+
+/** An invoice: lines, then the total, right-aligned figures. */
+const invoice = (lines: [string, string][], total: [string, string]) =>
+  html(
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 20px">` +
+      lines
+        .map(
+          ([k, v]) =>
+            `<tr><td class="cf-muted" style="padding:7px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:20px;color:${C.muted}">${esc(k)}</td>` +
+            `<td align="right" class="cf-muted" style="padding:7px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:20px;color:${C.muted};white-space:nowrap">${esc(v)}</td></tr>`,
+        )
+        .join("") +
+      `<tr><td class="cf-text" style="padding:10px 0 0;border-top:1px solid ${C.line};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:22px;font-weight:700;color:${C.ink}">${esc(total[0])}</td>` +
+      `<td align="right" class="cf-text" style="padding:10px 0 0;border-top:1px solid ${C.line};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:22px;font-weight:700;color:${C.ink};white-space:nowrap">${esc(total[1])}</td></tr>` +
+      `</table>`,
+  );
+
+/* ── The e-mails ─────────────────────────────────────────────────────────── */
 
 /** What a system e-mail is filled with. Sample values in `sampleSystemData`. */
 export interface SystemEmailData {
@@ -182,6 +289,23 @@ export interface SystemEmailData {
   link: string;
   appUrl: string;
   tillUrl: string;
+  newRole: string;
+  memberName: string;
+  session: string;
+  plan: string;
+  amount: string;
+  invoiceNo: string;
+  card: string;
+  dueDate: string;
+  shiftLabel: string;
+  expected: string;
+  counted: string;
+  variance: string;
+  deviceName: string;
+  lastSeen: string;
+  refundOrder: string;
+  refundBy: string;
+  summary: { day: string; sales: string; orders: string; guests: string; checkedIn: string; top: string; cash: string };
 }
 
 export function systemEmailTemplate(kind: SystemEmailKind, d: SystemEmailData, dark = false): EmailTemplate {
@@ -356,6 +480,234 @@ export function systemEmailTemplate(kind: SystemEmailKind, d: SystemEmailData, d
           notYou("Think this is a mistake? Speak to someone at the business; only they can give your access back."),
         ],
       };
+
+    /* ── account ── */
+    case "finishSetup":
+      return {
+        subject: "You're two steps from your first sale, {firstName}",
+        preheader: "Pick up where you left off: it takes about ten minutes.",
+        blocks: [
+          rule(),
+          heading("Let's get your first sale in"),
+          text(`**${d.business}** is set up on Counterfoil, but nothing's been sold yet. Most venues finish in about ten minutes:`),
+          steps([
+            ["Venue and counters added", "Done. Nice work."],
+            ["Create a booking to sell", "A ticket, a session or a lane, with its price and times."],
+            ["Open the till and sell one", "Even a test sale shows you the whole flow, from payment to ticket."],
+          ]),
+          button("Continue setting up", d.appUrl),
+          text("Stuck on something? Reply and we'll walk you through it."),
+        ],
+      };
+
+    /* ── security ── */
+    case "twoStepChanged":
+      return {
+        subject: "Two-step verification was turned on",
+        preheader: "From now on, signing in needs a code as well as your password.",
+        blocks: [
+          rule(),
+          heading("Two-step verification is on"),
+          text(`Signing in to **${d.email}** now needs a code from your phone as well as your password. Keep your backup codes somewhere safe: they're the way back in if you lose your phone.`),
+          facts([
+            ["When", d.when],
+            ["Device", d.device],
+          ]),
+          notYou("Didn't turn this on? Reset your password straight away; someone else may have it."),
+          button("Review security settings", d.link),
+        ],
+      };
+
+    /* ── team ── */
+    case "inviteAccepted":
+      return {
+        subject: "{memberName} joined {business}",
+        preheader: "They accepted your invitation and can sign in now.",
+        blocks: [
+          rule(),
+          heading("{memberName} has joined your team"),
+          text(`**${d.memberName}** accepted your invitation to **${d.business}** and can now sign in.`),
+          facts([
+            ["Role", d.role],
+            ["Login", d.newEmail],
+            ["Joined", d.when],
+          ]),
+          button("View team", d.appUrl),
+          text("You can change what they can do any time from Settings → Team."),
+        ],
+      };
+    case "pinReset":
+      return {
+        subject: "Your till PIN at {business} was reset",
+        preheader: "Set a new 4-digit PIN before your next shift.",
+        blocks: [
+          rule(),
+          heading("Set a new till PIN"),
+          text(`**${d.inviter}** reset your till PIN at **${d.business}**. Your old PIN no longer works, so choose a new one before your next shift.`),
+          button("Set my new PIN", d.link),
+          fallback(d.link),
+          text("The link works once and expires in 48 hours."),
+          notYou("Didn't expect this? Tell your manager. No one at Counterfoil or the business will ever ask you for your PIN."),
+        ],
+      };
+    case "roleChanged":
+      return {
+        subject: "Your role at {business} is now {newRole}",
+        preheader: "What you can do in Counterfoil has changed.",
+        blocks: [
+          rule(),
+          heading("Your role has changed"),
+          text(`**${d.inviter}** changed your role at **${d.business}**.`),
+          facts([
+            ["Was", d.role],
+            ["Now", d.newRole],
+            ["From", d.when],
+          ]),
+          text("Some screens and actions may appear or disappear the next time you sign in. Questions about it are best asked at the business."),
+          button("Open Counterfoil", d.appUrl),
+        ],
+      };
+
+    /* ── operations alerts ── */
+    case "dailySummary":
+      return {
+        subject: "{business} today: {sales} from {orders} orders",
+        preheader: "Your day at a glance: sales, guests, check-ins and the till.",
+        blocks: [
+          rule(),
+          heading("Today at {business}"),
+          text(`Here's how ${d.summary.day} went.`),
+          stats([
+            ["Sales", d.summary.sales, "after refunds"],
+            ["Orders", d.summary.orders],
+            ["Guests booked", d.summary.guests],
+            ["Checked in", d.summary.checkedIn],
+          ]),
+          facts([
+            ["Best seller", d.summary.top],
+            ["Cash in drawers", d.summary.cash],
+          ]),
+          button("Open today's report", d.appUrl),
+          text("You get this because your role is chosen for the daily summary in Settings → Notifications."),
+        ],
+      };
+    case "soldOut":
+      return {
+        subject: "Sold out: {session}",
+        preheader: "The last place has gone. Nothing more can be sold for it.",
+        blocks: [
+          rule(),
+          banner("good", `Sold out: ${d.session}`),
+          text("The last place has just been sold. The counter, your storefront and every marketplace now show it as full."),
+          text("If you can add capacity, do it from the calendar. If it takes a waitlist, people can join it from your storefront."),
+          button("Open in Calendar", d.appUrl),
+        ],
+      };
+    case "cashVariance":
+      return {
+        subject: "Cash {variance} at close · {counter}",
+        preheader: "{shiftLabel}: the drawer didn't match the till.",
+        blocks: [
+          rule(),
+          banner("warn", `The drawer was ${d.variance} at close`),
+          text(`The shift at **${d.counter}** closed with a difference between the cash expected and the cash counted.`),
+          facts([
+            ["Shift", d.shiftLabel],
+            ["Expected", d.expected],
+            ["Counted", d.counted],
+            ["Difference", d.variance],
+          ]),
+          button("Review the shift", d.appUrl),
+          text("Small differences are usually change given wrongly. Check the shift's cash sales and refunds first."),
+        ],
+      };
+    case "deviceOffline":
+      return {
+        subject: "{deviceName} is offline",
+        preheader: "Not seen since {lastSeen}. Sales on it may be waiting to sync.",
+        blocks: [
+          rule(),
+          banner("bad", `${d.deviceName} has gone offline`),
+          text(`It hasn't been in touch since **${d.lastSeen}**, during opening hours. Anything sold on it since then is waiting to sync.`),
+          steps([
+            ["Check the Wi-Fi", "Most devices drop off because the network did."],
+            ["Reopen Counterfoil Go", "Close and reopen the app; it syncs as soon as it's back."],
+            ["Use another till", "Sales keep working on any other device at the counter."],
+          ]),
+          button("See devices", d.appUrl),
+        ],
+      };
+    case "largeRefund":
+      return {
+        subject: "Refund of {amount} on {refundOrder}",
+        preheader: "Over the limit you set in Notifications.",
+        blocks: [
+          rule(),
+          banner("warn", `${d.amount} refunded on ${d.refundOrder}`),
+          text("A refund went over the amount you asked to hear about."),
+          facts([
+            ["Order", d.refundOrder],
+            ["Amount", d.amount],
+            ["By", d.refundBy],
+            ["When", d.when],
+          ]),
+          button("Open the order", d.appUrl),
+        ],
+      };
+
+    /* ── billing ── */
+    case "trialEnding":
+      return {
+        subject: "Your Counterfoil trial ends on {dueDate}",
+        preheader: "Choose a plan to keep selling without a break.",
+        blocks: [
+          rule(),
+          heading("Your trial ends in 3 days"),
+          text(`The free trial for **${d.business}** ends on **${d.dueDate}**. Choose a plan before then and nothing changes: your bookings, team and history all stay.`),
+          facts([
+            ["Plan", d.plan],
+            ["Price", `${d.amount} a month`],
+            ["Trial ends", d.dueDate],
+          ]),
+          button("Choose a plan", d.appUrl),
+          text("If you don't, the till and storefront pause after the trial. Your data is kept for 60 days."),
+        ],
+      };
+    case "paymentReceipt":
+      return {
+        subject: "Receipt for {amount} · Counterfoil {plan}",
+        preheader: "Thank you. Your subscription is paid to {dueDate}.",
+        blocks: [
+          rule(),
+          heading("Payment received, thank you"),
+          text(`We've charged **${d.card}** for your Counterfoil subscription. Nothing to do; this is your receipt.`),
+          invoice(
+            [
+              [`Counterfoil ${d.plan} · monthly`, d.amount],
+              ["VAT", "Included"],
+            ],
+            ["Paid", d.amount],
+          ),
+          facts([
+            ["Invoice", d.invoiceNo],
+            ["Business", d.business],
+            ["Next payment", d.dueDate],
+          ]),
+          button("Download invoice", d.link),
+        ],
+      };
+    case "paymentFailed":
+      return {
+        subject: "Payment failed: update your card to keep Counterfoil running",
+        preheader: "We couldn't charge {card}. We'll try again in 3 days.",
+        blocks: [
+          rule(),
+          banner("bad", `We couldn't charge ${d.card}`),
+          text(`The payment of **${d.amount}** for **${d.business}** didn't go through. This usually means the card expired or the bank declined it.`),
+          button("Update payment method", d.link),
+          text(`We'll try again in 3 days. If it still fails by **${d.dueDate}**, the till and storefront pause until it's paid. Your data stays safe.`),
+        ],
+      };
   }
 }
 
@@ -376,6 +728,23 @@ export function sampleSystemData(business = "Lalbagh Heritage Attractions"): Sys
     link: `${PLATFORM_ORIGIN}/reset/sample-token`,
     appUrl: `${PLATFORM_ORIGIN}/dashboard`,
     tillUrl: `${PLATFORM_ORIGIN}/login`,
+    newRole: "Manager",
+    memberName: "Farhana Yasmin",
+    session: "Planetarium Show · Sat 12 Dec, 2:00 PM",
+    plan: "Growth",
+    amount: "৳4,500.00",
+    invoiceNo: "INV-2026-01274",
+    card: "Visa ending 4242",
+    dueDate: "Fri 1 Jan 2027",
+    shiftLabel: "Tue 1 Dec · 9:00 AM – 6:00 PM · Nadia Islam",
+    expected: "৳18,450.00",
+    counted: "৳18,050.00",
+    variance: "৳400.00 short",
+    deviceName: "Fort Main Gate · Till 2",
+    lastSeen: "10:42 AM today",
+    refundOrder: "CF-2026-001124",
+    refundBy: "Shila Akter",
+    summary: { day: "Tuesday 1 December", sales: "৳41,733.50", orders: "38", guests: "112", checkedIn: "97 of 112", top: "General Admission · 54 sold", cash: "৳18,050.00" },
   };
 }
 
@@ -406,6 +775,21 @@ export function renderSystemEmail(kind: SystemEmailKind, d: SystemEmailData, opt
     newEmail: d.newEmail,
     device: d.device,
     location: d.location,
+    memberName: d.memberName,
+    newRole: d.newRole,
+    session: d.session,
+    amount: d.amount,
+    plan: d.plan,
+    card: d.card,
+    dueDate: d.dueDate,
+    counter: d.counter,
+    variance: d.variance,
+    shiftLabel: d.shiftLabel,
+    deviceName: d.deviceName,
+    lastSeen: d.lastSeen,
+    refundOrder: d.refundOrder,
+    sales: d.summary.sales,
+    orders: d.summary.orders,
   };
   const tpl = systemEmailTemplate(kind, d, !!opts.dark);
   // Placeholders the shared engine doesn't know (inviter, role…) are filled here.

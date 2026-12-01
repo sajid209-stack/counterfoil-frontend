@@ -7,6 +7,7 @@ import {
   ChartNoAxesColumn,
   FileX,
   Gavel,
+  Mails,
   Globe,
   HandCoins,
   LayoutDashboard,
@@ -139,6 +140,10 @@ export const NAV_OPEN: readonly NavDestination[] = [
      like the other two, so it carries the same ↗. A palette: not a store and
      not a stack of cards. */
   { href: "/design-system", key: "designSystem", icon: Palette },
+  /* The e-mails Counterfoil itself sends to the people who use it (account,
+     security, team, alerts, billing) as a read-only template library. Outside
+     the OS shell like the others, so it carries the same ↗. */
+  { href: "/emails", key: "emails", icon: Mails },
   /* The public website — the story of Counterfoil told to a venue that has not
      bought it yet. A browser window, since that is what it is. */
   { href: "/website", key: "website", icon: AppWindow },

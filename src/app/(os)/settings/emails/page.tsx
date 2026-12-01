@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog, PageShell, SegmentedControl, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -13,7 +14,6 @@ import { formatMoney } from "@/lib/format";
 import { DEMO_STAFF_ID } from "@/lib/session";
 import { SaveBar, SectionSkeleton } from "../_components/SettingsKit";
 import { BrandPanel } from "./_components/BrandPanel";
-import { CounterfoilFamily } from "./_components/CounterfoilFamily";
 import { MessagePanel } from "./_components/MessagePanel";
 import { MessagePicker, WhenSent, type Selection } from "./_components/MessagePicker";
 import { Preview } from "./_components/Preview";
@@ -48,16 +48,13 @@ export default function EmailsPage() {
 function EmailsScreen() {
   const t = useTranslations("emails");
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
-  const family: "customer" | "counterfoil" = params.get("family") === "counterfoil" ? "counterfoil" : "customer";
-  const setFamily = (next: "customer" | "counterfoil") => {
-    const p = new URLSearchParams(params.toString());
-    if (next === "counterfoil") p.set("family", "counterfoil");
-    else p.delete("family");
-    const q = p.toString();
-    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
-  };
+  /* The e-mails Counterfoil sends used to live here behind a switch; they have
+     their own app now, so an old ?family=counterfoil link goes there. */
+  const legacyFamily = params.get("family") === "counterfoil";
+  useEffect(() => {
+    if (legacyFamily) router.replace("/emails");
+  }, [legacyFamily, router]);
   const toast = useToast();
   const opQ = useApiQuery(() => getOperator(), []);
   const setQ = useApiQuery(() => getNotificationSettings(), []);
@@ -158,21 +155,14 @@ function EmailsScreen() {
   return (
     <PageShell title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-section pb-hero">
-        <div>
-          <SegmentedControl
-            tone="neutral"
-            aria-label={t("family.label")}
-            value={family}
-            onChange={(v) => setFamily(v as "customer" | "counterfoil")}
-            options={[
-              { value: "customer", label: t("family.customer") },
-              { value: "counterfoil", label: t("family.counterfoil") },
-            ]}
-          />
-        </div>
+        <p className="text-sm text-muted">
+          {t("counterfoilLink.lookingFor")}{" "}
+          <Link href="/emails" className="font-medium text-fg underline underline-offset-2 hover:text-brand-foreground">
+            {t("counterfoilLink.open")} ↗
+          </Link>
+        </p>
 
-        {/* Both families stay mounted so an unsaved draft survives the switch. */}
-        <div hidden={family !== "customer"} className="flex flex-col gap-section">
+        <div className="flex flex-col gap-section">
         <div className="xl:hidden">
           <SegmentedControl
             fullWidth
@@ -228,11 +218,7 @@ function EmailsScreen() {
 
         </div>
 
-        <div hidden={family !== "counterfoil"}>
-          <CounterfoilFamily operatorName={op?.name ?? ""} defaultTo={staffQ.data?.email ?? ""} />
-        </div>
-
-        {family === "customer" && <SaveBar dirty={dirty} saving={saving} invalid={problems} onSave={save} onDiscard={() => setDraft(null)} />}
+        <SaveBar dirty={dirty} saving={saving} invalid={problems} onSave={save} onDiscard={() => setDraft(null)} />
       </div>
 
       <ConfirmDialog
