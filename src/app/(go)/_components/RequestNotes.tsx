@@ -57,7 +57,9 @@ function lastRefundAnswer(orderId: string, bookingId?: string): Answer | null {
 function lastWriteOffAnswer(orderId: string): Answer | null {
   for (const r of writeOffRequestsForOrder(orderId)) {
     const st = writeOffStatusOf(r);
-    if (st === "pending" || st === "withdrawn") continue;
+    // Only answers to the counter's own asks: an office write-off or a later
+    // reversal is not a reply anyone at the till is waiting for.
+    if (st === "pending" || st === "withdrawn" || st === "reversed" || r.origin === "office") continue;
     if ((st === "approved" || st === "rejected") && r.decidedBy === r.requestedBy) continue;
     return { kind: "writeOff", req: r, status: st };
   }

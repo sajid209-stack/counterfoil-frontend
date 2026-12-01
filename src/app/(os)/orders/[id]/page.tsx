@@ -299,7 +299,7 @@ export default function OrderDetailPage() {
             ]
           : []),
         ...(canRefund ? [{ key: "refund", label: t("refundAction"), icon: <RotateCcw size={14} strokeWidth={1.5} />, destructive: true, separated: true, onSelect: () => setRefundOpen(true) }] : []),
-        ...(canWriteOff ? [{ key: "writeoff", label: t("writeOffAction"), destructive: true, separated: !canRefund, onSelect: () => { setWoAmount((due / 100).toFixed(2)); setWoOpen(true); } }] : []),
+        ...(canWriteOff ? [{ key: "writeoff", label: t("writeOffAction"), destructive: true, separated: !canRefund, onSelect: () => router.push(`/write-offs?new=${encodeURIComponent(o.id)}`) }] : []),
       ]
     : [];
 

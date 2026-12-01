@@ -1563,7 +1563,12 @@
     "who": "Who can ask or act",
     "whoHelp": "Set this per role, under At the counter.",
     "whoLink": "Open roles",
-    "saved": "Refund and write-off rules saved."
+    "saved": "Refund and write-off rules saved.",
+    "officeSecond": "Second approval for office write-offs",
+    "officeSecondHelp_on": "Write-offs started in the office above {amount} need another manager.",
+    "officeSecondHelp_off": "Whoever starts a write-off in the office can approve it at once, whatever the amount.",
+    "officeAbove": "Another manager approves above",
+    "officeAboveHelp": "Write-offs started in the office above {amount} need another manager. Smaller ones are done at once."
   },
   "assignments": {
     "title": "Assignments",

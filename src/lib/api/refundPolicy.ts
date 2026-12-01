@@ -40,6 +40,10 @@ export interface RefundPolicy {
   /** A counter write-off at or under this amount needs no manager. 0 = every
    *  counter write-off is approved by a manager. */
   writeOffApproveAbove: Minor;
+  /** An OFFICE write-off over this needs a second manager — the person who
+   *  starts it can't approve it. Null = no second approval. Applies to Write-
+   *  offs → New write-off, not to the counter. */
+  officeSecondApprovalAbove: Minor | null;
 }
 
 export const DEFAULT_REFUND_POLICY: RefundPolicy = {
@@ -48,6 +52,7 @@ export const DEFAULT_REFUND_POLICY: RefundPolicy = {
   autoCloseDays: null,
   refundTo: "original",
   writeOffApproveAbove: 0,
+  officeSecondApprovalAbove: 500000,
 };
 
 let state: RefundPolicy = { ...DEFAULT_REFUND_POLICY };
@@ -85,6 +90,7 @@ export async function updateRefundPolicy(patch: Partial<RefundPolicy>): Promise<
   if (!(next.respondWithinHours > 0 && next.respondWithinHours <= 24 * 14)) errors.respondWithinHours = "Choose how many hours, from 1 up to 14 days.";
   if (next.autoCloseDays !== null && !(next.autoCloseDays >= 1 && next.autoCloseDays <= 90)) errors.autoCloseDays = "Choose from 1 to 90 days, or keep waiting.";
   if (!(next.writeOffApproveAbove >= 0)) errors.writeOffApproveAbove = "Enter an amount of zero or more.";
+  if (next.officeSecondApprovalAbove !== null && !(next.officeSecondApprovalAbove >= 0)) errors.officeSecondApprovalAbove = "Enter an amount of zero or more, or turn the second approval off.";
   if (Object.keys(errors).length) return fail(validationError(errors, Object.values(errors)[0]));
   state = next;
   version += 1;

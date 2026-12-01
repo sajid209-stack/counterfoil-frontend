@@ -4,8 +4,8 @@ import { currencySymbol } from "@/lib/region";
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Banknote, CalendarClock, Clock, HandCoins, Hourglass, UserCog } from "lucide-react";
-import { PageShell, RadioGroup, Select, useToast } from "@/components/ui";
+import { ArrowRight, Banknote, CalendarClock, Clock, HandCoins, Hourglass, UserCheck, UserCog } from "lucide-react";
+import { PageShell, RadioGroup, Select, Switch, useToast } from "@/components/ui";
 import {
   AUTO_CLOSE_DAYS,
   REFUND_METHODS,
@@ -29,6 +29,9 @@ interface Draft {
   refundTo: RefundMethod;
   /** Whole taka as typed. */
   writeOffAbove: string;
+  /** Office write-offs above the amount need a second manager. */
+  officeSecond: boolean;
+  officeAbove: string;
 }
 
 const AMOUNT = /^\d{1,7}$/;
@@ -39,6 +42,8 @@ const toDraft = (p: RefundPolicy): Draft => ({
   autoClose: p.autoCloseDays === null ? "wait" : String(p.autoCloseDays),
   refundTo: p.refundTo,
   writeOffAbove: String(p.writeOffApproveAbove / 100),
+  officeSecond: p.officeSecondApprovalAbove !== null,
+  officeAbove: String((p.officeSecondApprovalAbove ?? 500000) / 100),
 });
 
 /**
@@ -64,16 +69,20 @@ export default function RefundsSettingsPage() {
 
   const amountMinor = form && AMOUNT.test(form.writeOffAbove.trim()) ? Number(form.writeOffAbove.trim()) * 100 : null;
   const amountErr = form && amountMinor === null ? t("refunds.amountInvalid") : serverErrors.writeOffApproveAbove;
+  const officeMinor = form && AMOUNT.test(form.officeAbove.trim()) ? Number(form.officeAbove.trim()) * 100 : null;
+  const officeErr = form && form.officeSecond && officeMinor === null ? t("refunds.amountInvalid") : serverErrors.officeSecondApprovalAbove;
+  const invalid = amountMinor === null || (!!form?.officeSecond && officeMinor === null);
 
   const save = async () => {
-    if (!form || amountMinor === null) return;
+    if (!form || invalid) return;
     setSaving(true);
     const res = await updateRefundPolicy({
       counterWindow: form.counterWindow,
       respondWithinHours: form.respondWithinHours,
       autoCloseDays: form.autoClose === "wait" ? null : Number(form.autoClose),
       refundTo: form.refundTo,
-      writeOffApproveAbove: amountMinor,
+      writeOffApproveAbove: amountMinor as number,
+      officeSecondApprovalAbove: form.officeSecond ? officeMinor : null,
     });
     setSaving(false);
     if (res.ok) {
@@ -179,6 +188,29 @@ export default function RefundsSettingsPage() {
                 />
               )}
             </SettingRow>
+            <SettingRow
+              icon={UserCheck}
+              label={t("refunds.officeSecond")}
+              description={form.officeSecond ? t("refunds.officeSecondHelp_on", { amount: formatMoney(officeMinor ?? 0) }) : t("refunds.officeSecondHelp_off")}
+              trailing
+            >
+              {({ id, describedBy }) => <Switch id={id} describedBy={describedBy} aria-label={t("refunds.officeSecond")} checked={form.officeSecond} onChange={(v) => set({ officeSecond: v })} />}
+            </SettingRow>
+            {form.officeSecond && (
+              <SettingRow icon={HandCoins} label={t("refunds.officeAbove")} description={t("refunds.officeAboveHelp", { amount: formatMoney(officeMinor ?? 0) })} error={officeErr}>
+                {({ id, describedBy }) => (
+                  <SuffixInput
+                    id={id}
+                    value={form.officeAbove}
+                    onChange={(v) => set({ officeAbove: v })}
+                    suffix={currencySymbol()}
+                    inputMode="numeric"
+                    invalid={!!officeErr}
+                    describedBy={describedBy}
+                  />
+                )}
+              </SettingRow>
+            )}
             <SettingRow icon={UserCog} label={t("refunds.who")} description={t("refunds.whoHelp")} labelFor={false}>
               {() => (
                 <Link
@@ -195,7 +227,7 @@ export default function RefundsSettingsPage() {
           <SaveBar
             dirty={dirty}
             saving={saving}
-            invalid={amountMinor === null}
+            invalid={invalid}
             onSave={save}
             onDiscard={() => {
               setDraft(null);

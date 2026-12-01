@@ -16,7 +16,7 @@ import {
   type FilterSpec,
   type TabItem,
 } from "@/components/ui";
-import { PageShell, PageToolbar } from "@/components/ui/PageShell";
+import { PageShell, PageToolbar, type PagePrimary } from "@/components/ui/PageShell";
 
 const PAGE_SIZES = [10, 20, 50];
 
@@ -55,6 +55,7 @@ export function RequestsList<T>({
   empty,
   filtered,
   onReset,
+  primary,
   children,
 }: {
   title: string;
@@ -79,6 +80,8 @@ export function RequestsList<T>({
   /** Anything narrowing the list beyond its tab: a search or a filter. */
   filtered: boolean;
   onReset: () => void;
+  /** The page's one create action: the header's round button on a phone, the toolbar's button from md. */
+  primary?: PagePrimary;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("requests");
@@ -98,14 +101,14 @@ export function RequestsList<T>({
   );
 
   return (
-    <PageShell title={title} description={description}>
+    <PageShell title={title} description={description} primary={primary}>
       <div className="flex flex-col gap-section">
         {/* One quiet line, not a band of cards: the list is the point. */}
         <p className="text-sm tabular-nums text-muted" aria-live="polite">
           {summary}
         </p>
 
-        <PageToolbar underline>
+        <PageToolbar underline primary={primary}>
           <Tabs
             id="requests-tabs"
             aria-label={tabsLabel}

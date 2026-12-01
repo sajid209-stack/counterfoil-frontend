@@ -11,18 +11,21 @@ import { formatMoney } from "@/lib/format";
 import { listLocations } from "@/lib/api";
 import {
   WRITE_OFF_CATEGORIES,
+  writeOffOriginOf,
   listWriteOffRequests,
   useWriteOffVersion,
   writeOffDueAtOf,
   writeOffStatusOf,
   writeOffSummary,
   type WriteOffListTab,
+  type WriteOffOrigin,
   type WriteOffRequest,
 } from "@/lib/api/writeOffRequests";
 import type { WriteOffCategory } from "@/lib/api";
 import { RequestsList } from "../refunds/_components/RequestsList";
 import { RespondChip, useAgo, useNow } from "../refunds/_components/kit";
 import { WRITE_OFF_TONE, WriteOffDetail } from "./_components/WriteOffDetail";
+import { NewWriteOff } from "./_components/NewWriteOff";
 
 export default function WriteOffsPage() {
   return (
@@ -56,7 +59,15 @@ function WriteOffsView() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<WriteOffCategory | "">("");
   const [askedBy, setAskedBy] = useState("");
+  const [origin, setOrigin] = useState<WriteOffOrigin | "">("");
   const [openId, setOpenId] = useState<string | null>(() => sp.get("open"));
+  // `?new=<orderId>` (from an order page) opens the New write-off flow on that sale.
+  const [creating, setCreating] = useState<{ orderId: string | null } | null>(() => (sp.has("new") ? { orderId: sp.get("new") || null } : null));
+
+  const closeNew = () => {
+    setCreating(null);
+    window.history.replaceState(null, "", "/write-offs");
+  };
 
   const open = (id: string | null) => {
     setOpenId(id);
@@ -65,10 +76,10 @@ function WriteOffsView() {
   };
 
   const rows = useMemo(
-    () => (pending ? [] : listWriteOffRequests({ tab, q: search, locationId, category: category || undefined, requestedBy: askedBy || undefined })),
+    () => (pending ? [] : listWriteOffRequests({ tab, q: search, locationId, category: category || undefined, requestedBy: askedBy || undefined, origin: origin || undefined })),
     // `version` is not read inside, but a request being answered changes the answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pending, tab, search, locationId, category, askedBy, version],
+    [pending, tab, search, locationId, category, askedBy, origin, version],
   );
   const summary = useMemo(
     () => (pending ? null : writeOffSummary(locationId)),
@@ -81,22 +92,26 @@ function WriteOffsView() {
     [pending, locationId, version],
   );
 
-  const filtered = !!(search.trim() || category || askedBy);
+  const filtered = !!(search.trim() || category || askedBy || origin);
   const reset = () => {
     setSearch("");
     setCategory("");
     setAskedBy("");
+    setOrigin("");
   };
 
   const summaryText = !summary
     ? ""
-    : summary.waiting === 0
-      ? tw("summary.none")
-      : [
-          tw("summary.waiting", { count: summary.waiting }),
-          formatMoney(summary.waitingAmount),
-          ...(summary.overdue > 0 ? [tw("summary.overdue", { count: summary.overdue })] : []),
-        ].join(" · ");
+    : [
+        ...(summary.outstandingCount > 0 ? [tw("summary.owed", { amount: formatMoney(summary.outstanding), count: summary.outstandingCount })] : []),
+        ...(summary.waiting > 0
+          ? [
+              tw("summary.waiting", { count: summary.waiting }),
+              ...(summary.overdue > 0 ? [tw("summary.overdue", { count: summary.overdue })] : []),
+            ]
+          : []),
+        ...(summary.writtenOffAmount > 0 ? [tw("summary.writtenOff", { amount: formatMoney(summary.writtenOffAmount) })] : []),
+      ].join(" · ") || tw("summary.none");
 
   const status = (r: WriteOffRequest) => writeOffStatusOf(r, now);
   const pill = (r: WriteOffRequest) => <StatusPill tone={WRITE_OFF_TONE[status(r)]}>{tw(`status.${status(r)}`)}</StatusPill>;
@@ -126,7 +141,16 @@ function WriteOffsView() {
       ),
     },
     { key: "category", header: tw("col.category"), render: (r) => <span className="block max-w-[12rem] truncate">{tw(`categories.${r.category}`)}</span> },
-    { key: "askedBy", header: tw("col.askedBy"), render: (r) => <span className="block max-w-[10rem] truncate">{r.requestedBy}</span> },
+    {
+      key: "askedBy",
+      header: tw("col.askedBy"),
+      render: (r) => (
+        <span className="block max-w-[10rem]">
+          <span className="block truncate">{writeOffOriginOf(r) === "office" ? tw("origin.officeShort") : r.requestedBy}</span>
+          <span className="block truncate text-xs text-muted">{writeOffOriginOf(r) === "office" ? r.requestedBy : tw("origin.counterShort")}</span>
+        </span>
+      ),
+    },
     {
       key: "asked",
       header: tw("col.asked"),
@@ -148,7 +172,7 @@ function WriteOffsView() {
       </div>
       <div className="flex items-center justify-between gap-tight">
         <span className="min-w-0 flex-1 truncate text-sm text-muted">
-          {[tw(`categories.${r.category}`), tw("ofOwed", { owed: formatMoney(r.owedAtRequest) }), ago(r.requestedAt, now)].join(" · ")}
+          {[writeOffOriginOf(r) === "office" ? tw("origin.officeShort") : r.requestedBy, tw(`categories.${r.category}`), tw("ofOwed", { owed: formatMoney(r.owedAtRequest) }), ago(r.requestedAt, now)].join(" · ")}
         </span>
         {status(r) === "pending" ? <RespondChip dueAt={writeOffDueAtOf(r)} now={now} /> : pill(r)}
       </div>
@@ -156,6 +180,25 @@ function WriteOffsView() {
   );
 
   const filters: FilterSpec[] = [
+    {
+      key: "origin",
+      label: tw("filters.origin"),
+      active: origin ? tw(origin === "office" ? "origin.fromOffice" : "origin.fromCounter") : null,
+      onClear: () => setOrigin(""),
+      control: (
+        <Select
+          value={origin}
+          onChange={(v) => setOrigin(v as WriteOffOrigin | "")}
+          aria-label={tw("filters.origin")}
+          size="sm"
+          options={[
+            { value: "", label: tw("origin.all") },
+            { value: "counter", label: tw("origin.fromCounter") },
+            { value: "office", label: tw("origin.fromOffice") },
+          ]}
+        />
+      ),
+    },
     {
       key: "category",
       label: tw("filters.category"),
@@ -194,6 +237,7 @@ function WriteOffsView() {
     <RequestsList
       title={tw("title")}
       description={tw("description")}
+      primary={{ label: tw("new.cta"), onClick: () => setCreating({ orderId: null }) }}
       summary={summaryText}
       tabsLabel={tw("tabsLabel")}
       tabs={[
@@ -220,6 +264,23 @@ function WriteOffsView() {
       onReset={reset}
     >
       <WriteOffDetail id={openId} onClose={() => open(null)} />
+      {creating && (
+        <NewWriteOff
+          locationId={locationId}
+          initialOrderId={creating.orderId}
+          onClose={closeNew}
+          onOpenRequest={(id) => {
+            closeNew();
+            setTab("waiting");
+            open(id);
+          }}
+          onViewWrittenOff={() => {
+            setTab("approved");
+            setOrigin("");
+            setSearch("");
+          }}
+        />
+      )}
     </RequestsList>
   );
 }

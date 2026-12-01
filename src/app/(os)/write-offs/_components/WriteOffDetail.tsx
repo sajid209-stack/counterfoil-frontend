@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, ConfirmDialog, Modal, Notice, Sheet, StatusPill, useToast, type PillTone } from "@/components/ui";
+import { listLocations } from "@/lib/api";
+import { useApiQuery } from "@/lib/useApi";
 import { formatDateTime, formatDay, formatMoney } from "@/lib/format";
 import {
   approveWriteOff,
@@ -11,6 +13,8 @@ import {
   isWriteOffOverdue,
   owedOn,
   rejectWriteOff,
+  reverseWriteOff,
+  writeOffOriginOf,
   useWriteOffVersion,
   writeOffDueAtOf,
   writeOffStatusOf,
@@ -25,6 +29,7 @@ export const WRITE_OFF_TONE: Record<WriteOffDisplayStatus, PillTone> = {
   rejected: "neutral",
   withdrawn: "neutral",
   expired: "neutral",
+  reversed: "danger",
 };
 
 /** What the guest will still owe once `amount` is written off, in a sentence. */
@@ -57,12 +62,18 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
   const [asking, setAsking] = useState<null | "full" | "different">(null);
   const [rejecting, setRejecting] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [reversing, setReversing] = useState(false);
+  const locationsQ = useApiQuery(() => listLocations({ pageSize: 100 }), []);
   const consequence = useConsequence();
 
   const r = id ? getWriteOffRequest(id) : null;
   const owedNow = r ? owedOn(r.orderId) : 0;
   const status = r ? writeOffStatusOf(r, now) : null;
   const waiting = status === "pending";
+  const office = r ? writeOffOriginOf(r) === "office" : false;
+  /* Nobody approves their own office write-off: it needs a second manager. */
+  const mineToWait = waiting && office && r?.requestedBy === who;
+  const place = r?.locationId ? locationsQ.data?.data.find((l) => l.id === r.locationId)?.name : undefined;
   /* What the primary writes off: what was asked, but never more than is owed
      now. The guest may have paid part of it since. */
   const primary = r ? Math.min(r.amount, owedNow) : 0;
@@ -71,13 +82,15 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
     if (!id) return null;
     if (!r || !status) return <Notice tone="info" className="m-card">{tw("detail.missing")}</Notice>;
     const given = r.approvedAmount ?? r.amount;
-    const less = status === "approved" && given !== r.amount;
+    const done = status === "approved" || status === "reversed";
+    const less = done && given !== r.amount;
     const due = writeOffDueAtOf(r);
     const askedWhen = formatDateTime(r.requestedAt);
     const decidedWhen = r.decidedAt ? formatDateTime(r.decidedAt) : "";
 
-    const timeline: TimelineItem[] = [{ id: "asked", label: tw("detail.tAsked", { name: r.requestedBy }), when: `${askedWhen} · ${ago(r.requestedAt, now)}`, note: r.note }];
-    if (status === "approved") timeline.push({ id: "done", label: tw("detail.tApprovedAmount", { amount: formatMoney(given), name: r.decidedBy ?? "" }), when: decidedWhen, note: r.decisionNote });
+    const timeline: TimelineItem[] = [{ id: "asked", label: office ? tw("detail.tStarted", { name: r.requestedBy }) : tw("detail.tAsked", { name: r.requestedBy }), when: `${askedWhen} · ${ago(r.requestedAt, now)}`, note: r.note }];
+    if (done) timeline.push({ id: "done", label: tw("detail.tApprovedAmount", { amount: formatMoney(given), name: r.decidedBy ?? "" }), when: decidedWhen, note: r.decisionNote });
+    if (status === "reversed") timeline.push({ id: "reversed", label: tw("detail.tReversed", { name: r.reversedBy ?? "" }), when: r.reversedAt ? formatDateTime(r.reversedAt) : "", note: r.reversalReason });
     else if (status === "rejected") timeline.push({ id: "done", label: tw("detail.tRejected", { name: r.decidedBy ?? "" }), when: decidedWhen, note: r.decisionNote });
     else if (status === "withdrawn") timeline.push({ id: "done", label: tw("detail.tWithdrawn"), when: decidedWhen });
     else if (status === "expired") timeline.push({ id: "done", label: tw("detail.tExpired"), when: "" });
@@ -86,7 +99,7 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
       <div>
         <div className="flex items-start justify-between gap-comfortable px-card py-section">
           <div className="min-w-0">
-            <p className="text-3xl font-semibold tracking-figure tabular-nums text-fg">{formatMoney(status === "approved" ? given : r.amount)}</p>
+            <p className="text-3xl font-semibold tracking-figure tabular-nums text-fg">{formatMoney(done ? given : r.amount)}</p>
             <p className="mt-inline text-sm text-muted">{tw("ofOwed", { owed: formatMoney(r.owedAtRequest) })}</p>
           </div>
           <StatusPill tone={WRITE_OFF_TONE[status]} className="shrink-0">
@@ -136,8 +149,22 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
         <Block title={tw("detail.why")}>
           <p className="text-base font-medium text-fg">{tw(`categories.${r.category}`)}</p>
           {r.note ? <p className="break-words text-base text-fg-secondary">“{r.note}”</p> : <p className="text-sm text-muted">{t("noNote")}</p>}
-          <p className="text-sm text-muted">{t("refunds.detail.askedLine", { name: r.requestedBy, ago: ago(r.requestedAt, now) })}</p>
+          <p className="text-sm text-muted">
+            {office
+              ? tw("detail.startedOffice", { name: r.requestedBy, ago: ago(r.requestedAt, now) })
+              : place
+                ? tw("detail.askedAt", { place, name: r.requestedBy, ago: ago(r.requestedAt, now) })
+                : t("refunds.detail.askedLine", { name: r.requestedBy, ago: ago(r.requestedAt, now) })}
+          </p>
         </Block>
+
+        {mineToWait && (
+          <Block title={tw("detail.secondTitle")}>
+            <Notice tone="info" size="sm">
+              {tw("detail.secondBody", { name: r.requestedBy })}
+            </Notice>
+          </Block>
+        )}
 
         {waiting && (
           <Block title={tw("detail.respondBy")}>
@@ -152,7 +179,7 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
 
         {!waiting && (
           <Block title={tw("detail.decision")}>
-            {status === "approved" && (
+            {done && (
               <p className="text-md font-medium text-fg">
                 {less ? tw("detail.decisionApprovedLess", { amount: formatMoney(given), asked: formatMoney(r.amount) }) : tw("detail.decisionApproved", { amount: formatMoney(given) })}
               </p>
@@ -160,10 +187,20 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
             {status === "rejected" && <p className="text-md font-medium text-fg">{tw("detail.decisionRejected")}</p>}
             {status === "withdrawn" && <p className="text-base text-fg">{tw("detail.decisionWithdrawn")}</p>}
             {status === "expired" && <p className="text-base text-fg">{tw("detail.expiredLine")}</p>}
-            {(status === "approved" || status === "rejected") && r.decidedBy && (
+            {(done || status === "rejected") && r.decidedBy && (
               <p className="text-sm text-muted">{tw("detail.decidedBy", { name: r.decidedBy, when: decidedWhen })}</p>
             )}
             {r.decisionNote && <p className="break-words text-base text-fg-secondary">“{r.decisionNote}”</p>}
+          </Block>
+        )}
+
+        {status === "reversed" && (
+          <Block title={tw("detail.reversal")}>
+            <Notice tone="warning" size="sm">
+              {tw("detail.reversedLine", { amount: formatMoney(given) })}
+            </Notice>
+            <p className="text-sm text-muted">{tw("detail.reversedBy", { name: r.reversedBy ?? "", when: r.reversedAt ? formatDateTime(r.reversedAt) : "" })}</p>
+            {r.reversalReason && <p className="break-words text-base text-fg-secondary">“{r.reversalReason}”</p>}
           </Block>
         )}
 
@@ -174,8 +211,14 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
     );
   })();
 
-  const canWriteOff = waiting && owedNow > 0;
-  const footer = waiting && r ? (
+  const canWriteOff = waiting && owedNow > 0 && !mineToWait;
+  const footer = status === "approved" && r ? (
+    <div className="flex w-full">
+      <Button variant="destructive" className="max-sm:w-full" onClick={() => setReversing(true)}>
+        {tw("reverse.action")}
+      </Button>
+    </div>
+  ) : waiting && r ? (
     <div className="flex w-full flex-col-reverse gap-tight sm:flex-row sm:items-center">
       <div className="flex gap-tight sm:mr-auto">
         <Button variant="destructive" className="max-sm:flex-1" onClick={() => setRejecting(true)}>
@@ -241,6 +284,24 @@ export function WriteOffDetail({ id, onClose }: { id: string | null; onClose: ()
           onDone={(msg) => {
             setAsking(null);
             toast.success(msg);
+          }}
+        />
+      )}
+
+      {reversing && r && (
+        <ReasonDialog
+          title={tw("reverse.title")}
+          label={tw("reverse.noteLabel")}
+          placeholder={tw("reverse.placeholder")}
+          help={tw("reverse.help", { amount: formatMoney(r.approvedAmount ?? r.amount) })}
+          required={tw("reverse.required")}
+          confirm={tw("reverse.confirm")}
+          onClose={() => setReversing(false)}
+          onSubmit={async (note) => {
+            const res = await reverseWriteOff(r.id, who, note);
+            if (!res.ok) return res.error.fieldErrors?.reason ?? res.error.message;
+            setReversing(false);
+            toast.success(tw("reverse.done", { amount: formatMoney(r.approvedAmount ?? r.amount) }));
           }}
         />
       )}

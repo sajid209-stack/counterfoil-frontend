@@ -5,6 +5,7 @@ import { seatsTaken } from "./layouts";
 import { eventTicketWhen } from "./eventTickets";
 import { issueTicket, peekTickets, redeemCredits, voidOrderTickets, voidTickets } from "./tickets";
 import { buildOrderLines, type LineInput } from "@/lib/orderMath";
+import { formatMoney } from "@/lib/format";
 import type { ApiResult, Channel, ListParams, ListResponse, Minor, Order, OrderSource, OrderStatus, PaymentMethod, Ticket, WriteOffCategory } from "./types";
 
 const resource = createResource<Order>("orders", "Order", {
@@ -267,6 +268,14 @@ export async function addOrderNote(orderId: string, text: string, who = "Counter
   return resource.update(orderId, { notes: [...(o.notes ?? []), { at: new Date().toISOString(), who, text }] });
 }
 
+/** How a write-off's reason reads in an order's history — words, not keys. */
+const WRITE_OFF_WORDS: Record<WriteOffCategory, string> = {
+  uncollectible: "can't be collected",
+  customer_dispute: "customer dispute",
+  business_decision: "our decision",
+  administrative: "admin correction",
+};
+
 /** Write off part of an order's balance (bad debt / dispute / goodwill) — not a
  *  refund (no money moves), just clears what's owed and records why. */
 export async function writeOffOrder(orderId: string, amount: Minor, category: WriteOffCategory, reason: string, who = "Counter"): Promise<ApiResult<Order>> {
@@ -279,7 +288,25 @@ export async function writeOffOrder(orderId: string, amount: Minor, category: Wr
   return resource.update(orderId, {
     writeOffs,
     ...(settled ? { status: "paid" as const } : {}),
-    history: withHistory(o, who, `Wrote off ${amount} (${category})${reason ? ` — ${reason}` : ""}`),
+    history: withHistory(o, who, `Wrote off ${formatMoney(amount)} (${WRITE_OFF_WORDS[category] ?? category})${reason ? ` — ${reason}` : ""}`),
+  });
+}
+
+/** Undo a write-off — the guest paid after all, or it was written off by
+ *  mistake. The original entry stays (history is not rewritten); a negative
+ *  entry of the same category cancels it, so `orderWrittenOff` and the amount
+ *  owed come back exactly, and a sale the write-off had settled reads "Part
+ *  paid" again. */
+export async function reverseOrderWriteOff(orderId: string, amount: Minor, category: WriteOffCategory, reason: string, who: string): Promise<ApiResult<Order>> {
+  const o = resource.peek().find((x) => x.id === orderId);
+  if (!o) return resource.get(orderId);
+  const at = new Date().toISOString();
+  const writeOffs = [...(o.writeOffs ?? []), { at, who, amount: -Math.abs(amount), category, reason: `Reversed — ${reason}` }];
+  const reopened = o.status === "paid" && orderDue({ ...o, writeOffs }) > 0;
+  return resource.update(orderId, {
+    writeOffs,
+    ...(reopened ? { status: "partial" as const } : {}),
+    history: withHistory(o, who, `Reversed a write-off of ${formatMoney(Math.abs(amount))} — ${reason}`),
   });
 }
 

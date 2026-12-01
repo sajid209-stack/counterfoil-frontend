@@ -179,8 +179,10 @@
     "description": "Balances nobody will chase any more. The counter asks and you decide.",
     "summary": {
       "none": "Nothing is waiting",
-      "waiting": "{count} waiting",
-      "overdue": "{count} overdue"
+      "waiting": "{count} waiting for you",
+      "overdue": "{count} overdue",
+      "owed": "{amount} still owed on {count, plural, one {# sale} other {# sales}}",
+      "writtenOff": "{amount} written off"
     },
     "tabsLabel": "Write-off requests",
     "tabs": {
@@ -194,7 +196,8 @@
       "category": "Why",
       "askedBy": "Asked by",
       "anyCategory": "Any reason",
-      "anyone": "Anyone"
+      "anyone": "Anyone",
+      "origin": "Started"
     },
     "col": {
       "guest": "Guest and sale",
@@ -211,7 +214,8 @@
       "approved": "Written off",
       "rejected": "Rejected",
       "withdrawn": "Taken back",
-      "expired": "Closed"
+      "expired": "Closed",
+      "reversed": "Reversed"
     },
     "categories": {
       "uncollectible": "Can't be collected",
@@ -276,7 +280,16 @@
       "decisionExpired": "Closed with no answer.",
       "decidedBy": "Decided by {name} · {when}",
       "guest": "Guest",
-      "after": "If you write it off"
+      "after": "If you write it off",
+      "tStarted": "Started in the office by {name}",
+      "tReversed": "Reversed by {name}",
+      "startedOffice": "Started in the office by {name} · {ago}",
+      "askedAt": "Asked at {place} by {name} · {ago}",
+      "secondTitle": "Second manager needed",
+      "secondBody": "You started this in the office, so another manager has to approve it. {name} cannot approve their own write-off.",
+      "reversal": "Reversal",
+      "reversedLine": "This write-off of {amount} was undone. The guest owes it again.",
+      "reversedBy": "Reversed by {name} · {when}"
     },
     "actions": {
       "writeOff": "Write off {amount}",
@@ -305,6 +318,120 @@
       "required": "Say why, so the counter knows to collect it.",
       "confirm": "Reject",
       "done": "Rejected. The counter can see why."
+    },
+    "origin": {
+      "all": "All",
+      "fromCounter": "From the counter",
+      "fromOffice": "From the office",
+      "officeShort": "Office",
+      "counterShort": "Counter"
+    },
+    "reverse": {
+      "action": "Reverse write-off",
+      "title": "Reverse this write-off?",
+      "noteLabel": "Why is it being reversed?",
+      "placeholder": "e.g. Guest paid by bKash on 3 Dec",
+      "help": "{amount} will be owed by the guest again. No money moves. Accounts will see this reason.",
+      "required": "Say why, so the record explains itself.",
+      "confirm": "Reverse write-off",
+      "done": "Reversed. {amount} is owed again."
+    },
+    "new": {
+      "cta": "New write-off",
+      "title": "New write-off",
+      "stepsLabel": "Steps",
+      "steps": {
+        "choose": "Choose balances",
+        "why": "How much and why",
+        "review": "Review"
+      },
+      "stepOf": "Step {n} of {of}",
+      "sales": "{count, plural, one {# sale} other {# sales}}",
+      "age": {
+        "days": "{n, plural, one {# day} other {# days}}",
+        "today": "Today",
+        "future": "In {n, plural, one {# day} other {# days}}"
+      },
+      "quick": {
+        "d30": "Owed 30+ days",
+        "d90": "Owed 90+ days",
+        "u500": "Under {amount}",
+        "o5000": "Over {amount}"
+      },
+      "one": {
+        "title": "Which balances?",
+        "lead": "Sales where a guest still owes money, oldest visit first.",
+        "search": "Search guest, sale or booking",
+        "sort": "Sort",
+        "sortOldest": "Oldest visit first",
+        "sortLargest": "Largest owed first",
+        "quickLabel": "Quick filters",
+        "emptyTitle": "Nothing is owed at this venue.",
+        "emptyBody": "When a guest leaves a balance, it shows up here.",
+        "noMatchTitle": "No balances match",
+        "selectAll": "Select all {count} shown",
+        "pick": "Select sale {reference}",
+        "paidOf": "Paid {paid} of {total}",
+        "pending": "A counter request is waiting — answer it in Waiting.",
+        "openRequest": "Open the request",
+        "nothingPicked": "Nothing selected yet",
+        "picked": "{sales} · {amount} selected"
+      },
+      "next": "Next",
+      "back": "Back",
+      "review": "Review",
+      "done": "Done",
+      "viewWrittenOff": "View in Written off",
+      "errCategory": "Choose why it is being written off.",
+      "errNote": "Say what happened, so the record explains itself.",
+      "catHelp": {
+        "uncollectible": "We've tried and can't collect it",
+        "customer_dispute": "The guest disputes the charge",
+        "business_decision": "Goodwill: we chose not to charge",
+        "administrative": "A mistake in how it was charged"
+      },
+      "two": {
+        "title": "How much, and why?",
+        "lead": "No money moves. This only stops the guest owing it.",
+        "amountTitle": "How much",
+        "everything": "Everything owed ({amount})",
+        "part": "Part of it",
+        "stillOwed": "{amount} will still be owed",
+        "fullOnly": "With several sales, the full balance of each is written off.",
+        "total": "Total · {count, plural, one {# sale} other {# sales}}",
+        "whyTitle": "Why",
+        "noteLabel": "What happened?",
+        "notePlaceholder": "e.g. Group left without paying; phone does not answer.",
+        "noteCount": "{n} / {max}",
+        "doingIt": "You are doing this as {name}.",
+        "someNeedSecond": "{count, plural, one {# sale is} other {# sales are}} over your limit and will go to another manager."
+      },
+      "limit": {
+        "off": "Your role can't write off balances.",
+        "request": "Every write-off you start is approved by another manager.",
+        "any": "You can write off any amount yourself.",
+        "direct": "You can write off up to {amount} yourself. Above that, another manager approves it."
+      },
+      "three": {
+        "title": "Write off {amount} on {count, plural, one {# sale} other {# sales}} · {category}",
+        "now": "Written off now",
+        "later": "Needs a second manager",
+        "laterNote": "{amount} waits in Waiting until another manager approves it. Nothing changes for the guest until then.",
+        "whatItDoes": "No money moves. The guest no longer owes it; reports show it as Written off. You can reverse it later if they pay."
+      },
+      "submitBoth": "Write off {now} · send {later} for approval",
+      "submitNow": "Write off {amount}",
+      "submitLater": "Send {amount} for approval",
+      "result": {
+        "title": "All done",
+        "written": "{count, plural, one {# sale written off} other {# sales written off}}",
+        "sent": "{count, plural, one {# sent for approval} other {# sent for approval}}",
+        "refused": "{count, plural, one {# could not be written off} other {# could not be written off}}",
+        "noneDone": "Nothing was written off.",
+        "writtenNote": "{amount} no longer owed.",
+        "sentNote": "These are in Waiting. Another manager has to approve them.",
+        "refusedTitle": "Not written off"
+      }
     }
   },
   "banner": {
