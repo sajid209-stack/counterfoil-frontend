@@ -88,6 +88,9 @@ const store: Record<string, Row[]> = {
   rescheduleRequests: [],
   // Write-off requests (lib/api/writeOffRequests) — asked for at the counter.
   writeOffRequests: [],
+  // On-the-spot refund / write-off permissions per person (lib/api/spotGrants) and their audit trail.
+  spotGrants: [],
+  spotGrantChanges: [],
   // Withdrawals and deposits made this session (see lib/api/finances) — the
   // only finance lines that are written; every other line is derived.
   financeLines: [],
@@ -327,7 +330,7 @@ function applyUsBusiness(id: TrustherId): void {
   S.resources = structuredClone(d.resources);
   S.staff = trusther.usStaff(structuredClone(seedStaff), d);
   S.paymentAccounts = structuredClone(trusther.usPaymentAccounts);
-  for (const k of ["holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "expenses", "financeLines"]) S[k] = [];
+  for (const k of ["holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "spotGrants", "spotGrantChanges", "expenses", "financeLines"]) S[k] = [];
   const sales = generateSales({
     products: d.products, locations: d.locations, staff: S.staff as typeof seed.staff, taxRatePct: d.operator.taxRatePct, reducedRatePct: 0, count: 60,
     roster: trusther.usRoster(d.areaCode), payMethods: US_PAY, cashStep: 2000,
@@ -359,7 +362,7 @@ function applyTurfBusiness(id: TurfDemoId): void {
     .map((dv) => ({ ...dv, name: `${d.counters[0].name} tablet` }));
   S.storefronts = structuredClone(d.storefronts);
   S.resources = structuredClone(d.resources);
-  for (const k of ["inventoryItems", "stockMovements", "holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests"]) S[k] = [];
+  for (const k of ["inventoryItems", "stockMovements", "holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "spotGrants", "spotGrantChanges"]) S[k] = [];
   const sales = generateSales({ products: d.products, locations: d.locations, staff: seed.staff, taxRatePct: operatorState.taxRatePct, reducedRatePct: operatorState.reducedRatePct, count: 70 });
   const byId = new Map(d.products.map((p) => [p.id, p]));
   const resName = new Map(d.resources.map((r) => [r.id, r.name]));
@@ -490,7 +493,7 @@ const SAVED_KEY = "cf_saved_catalog_v1";
 export const SAVE_FAILED_EVENT = "cf-catalog-save-failed";
 /** Fired when another tab changed the kept data and this tab's store was updated. */
 export const STORE_SYNC_EVENT = "cf-store-sync";
-const SAVED_COLLECTIONS = ["products", "resources", "seatLayouts", "orders", "tickets", "bookings", "customers", "refundRequests"];
+const SAVED_COLLECTIONS = ["products", "resources", "seatLayouts", "orders", "tickets", "bookings", "customers", "refundRequests", "spotGrants", "spotGrantChanges"];
 type SavedRows = Record<string, Row[]>;
 let savedScope = "default";
 let savedBaseline = new Map<string, string>();

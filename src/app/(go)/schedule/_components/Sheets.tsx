@@ -451,7 +451,7 @@ export function BlockSheet({
      rather than drawn with the wrong words and then changed. */
   const refundAllowed = !actor.loading && actor.refundMode !== "off";
   const moveAllowed = !actor.loading && actor.rescheduleMode !== "off";
-  const refundDirect = canRefundDirectly(actor, refund?.amount ?? 0);
+  const refundDirect = canRefundDirectly(actor, refund?.amount ?? 0, [b.productId]);
   /* A write-off is offered only while money is owed, the role allows it and
      one is not already waiting (one per sale). */
   const canWriteOff = !!onWriteOff && !actor.loading && actor.writeOffMode !== "off" && !pendingWriteOffFor(b.orderId);

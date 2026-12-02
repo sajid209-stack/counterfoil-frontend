@@ -135,7 +135,7 @@ export default function OrderDetailPage() {
   const o = order.data;
   const voided = o ? isVoidedOrder(o) : false;
   /* What is still due, computed once and read everywhere. It knows about
-     refunded lines and forgiven balances, which `orderOutstanding` does not — a
+     refunded lines, which `orderOutstanding` does not (it does know write-offs) — a
      part-refunded order must not read as owing the refund. */
   const due = o ? orderDue(o) : 0;
   const canRefund = !!o && (o.status === "paid" || o.status === "partial" || o.status === "partly_refunded") && o.lines.some((l) => l.unitPrice > 0 && (l.refundedQuantity ?? 0) < l.quantity);

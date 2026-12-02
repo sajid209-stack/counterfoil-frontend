@@ -242,6 +242,9 @@ export function RoleEditor({
                   description: t(`roles.refund_${m}_desc`),
                 }))}
               />
+              <Link href="/settings/refunds?tab=refunds" className="text-sm text-muted underline-offset-4 hover:underline">
+                {t("roles.counterSpotHint")}
+              </Link>
               {/* The limit belongs to the on-the-spot choice, so it sits under it while that is chosen. */}
               {effective("refund") === "direct" && (
                 <div className="rounded-inner bg-subtle p-card">
@@ -286,16 +289,21 @@ export function RoleEditor({
         </SettingRow>
         <SettingRow label={t("roles.counterWriteOffLabel")} description={form.counterWriteOff ? t("roles.counterWriteOffDesc") : t("roles.counterDefault")} layout="stack" labelFor={false}>
           {({ labelId }) => (
-            <RadioGroup
-              aria-labelledby={labelId}
-              value={effective("writeOff")}
-              onChange={(v) => set({ counterWriteOff: v as CounterActionMode })}
-              options={COUNTER_ACTION_MODES.map((m) => ({
-                value: m,
-                label: t(`roles.writeOff_${m}`),
-                description: t(`roles.writeOff_${m}_desc`),
-              }))}
-            />
+            <div className="flex flex-col gap-tight">
+              <RadioGroup
+                aria-labelledby={labelId}
+                value={effective("writeOff")}
+                onChange={(v) => set({ counterWriteOff: v as CounterActionMode })}
+                options={COUNTER_ACTION_MODES.map((m) => ({
+                  value: m,
+                  label: t(`roles.writeOff_${m}`),
+                  description: t(`roles.writeOff_${m}_desc`),
+                }))}
+              />
+              <Link href="/settings/refunds?tab=writeoffs" className="text-sm text-muted underline-offset-4 hover:underline">
+                {t("roles.counterSpotHint")}
+              </Link>
+            </div>
           )}
         </SettingRow>
       </SettingsSection>

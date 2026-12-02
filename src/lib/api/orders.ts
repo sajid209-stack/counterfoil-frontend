@@ -63,7 +63,10 @@ export function findOrderByReference(ref: string): Promise<ApiResult<Order>> {
  * five places and `addOrderPayment` in a sixth.
  */
 export const orderPaid = (o: Order): Minor => o.payments.reduce((s, p) => s + p.amount, 0);
-export const orderOutstanding = (o: Order): Minor => Math.max(0, o.total - orderPaid(o));
+/** What is left to collect. A written-off amount is not owed any more —
+ *  without subtracting it, a balance the office forgave kept showing at the
+ *  till as one to take. */
+export const orderOutstanding = (o: Order): Minor => Math.max(0, o.total - orderPaid(o) - orderWrittenOff(o));
 
 /** Statuses whose money is no longer the venue's. */
 export const isVoidedOrder = (o: Order): boolean =>

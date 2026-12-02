@@ -442,7 +442,7 @@ function CheckInScreen({ forceMode }: { forceMode?: PhoneMode }) {
       if (info.pending) {
         items.push({ key: "refund-back", label: t("refundWithdrawBtn"), icon: icon(RotateCcw), onSelect: () => void withdrawRefund(b) });
       } else if (info.refundable) {
-        items.push({ key: "refund", label: canRefundDirectly(actor, info.amount) ? t("refundBtn") : t("refundAskBtn"), icon: icon(RotateCcw), onSelect: () => setRefundFor(b) });
+        items.push({ key: "refund", label: canRefundDirectly(actor, info.amount, [b.productId]) ? t("refundBtn") : t("refundAskBtn"), icon: icon(RotateCcw), onSelect: () => setRefundFor(b) });
       }
     }
     /* Write off what is still owed — hidden when nothing is owed or the role may

@@ -311,10 +311,17 @@ export async function withdrawWriteOff(id: string): Promise<ApiResult<WriteOffRe
 /** Ask and, when the role may and the amount is within the limit, approve in
  *  the same breath — so the record still reads as a request a named person
  *  decided. Returns the request either way. */
-export async function requestOrWriteOff(input: WriteOffRequestInput & { mode: CounterActionMode }): Promise<ApiResult<WriteOffRequest>> {
+export async function requestOrWriteOff(
+  input: WriteOffRequestInput & {
+    mode: CounterActionMode;
+    /** Decided by the caller from the person's on-the-spot permission
+     *  (`canWriteOffDirectly`); when given it replaces the role rule. */
+    onTheSpot?: boolean;
+  },
+): Promise<ApiResult<WriteOffRequest>> {
   const req = await requestWriteOff(input);
   if (!req.ok) return req;
-  if (writeOffNeedsApproval(req.data.amount, input.mode)) return req;
+  if (input.onTheSpot === false || (input.onTheSpot === undefined && writeOffNeedsApproval(req.data.amount, input.mode))) return req;
   return approveWriteOff(req.data.id, input.requestedBy);
 }
 

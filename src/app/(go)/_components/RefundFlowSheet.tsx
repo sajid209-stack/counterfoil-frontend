@@ -117,7 +117,9 @@ export function RefundFlowSheet({
   const pickedTickets = tickets.filter((x) => picked.has(x.ticket.id));
   const typed = toMinor(raw);
   const amount: Minor = what === "booking" ? bookingAmount : what === "tickets" ? pickedTickets.reduce((s, x) => s + x.amount, 0) : typed;
-  const direct = !actor.loading && amount > 0 && canRefundDirectly(actor, amount);
+  /* Which catalogs the refund touches: a per-person grant may cover only some. */
+  const spotProductIds = what === "booking" && opts ? [opts.booking.productId] : what === "tickets" ? [...new Set(pickedTickets.map((x) => x.ticket.productId))] : [...new Set((order?.lines ?? []).filter((l) => !l.parentLineId && l.admits > 0).map((l) => l.productId))];
+  const direct = !actor.loading && amount > 0 && canRefundDirectly(actor, amount, spotProductIds);
   const blocked = !gate.ok;
 
   const choose = (w: RefundScope) => { setWhat(w); setErr(null); };

@@ -7,9 +7,9 @@ import { ChevronLeft, HandCoins } from "lucide-react";
 import { Notice, Sheet, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
-import type { Minor, WriteOffCategory } from "@/lib/api";
-import { WRITE_OFF_CATEGORIES, owedOn, requestOrWriteOff, writeOffNeedsApproval } from "@/lib/api/writeOffRequests";
-import { useActor } from "../schedule/_lib/actor";
+import { peekOrders, type Minor, type WriteOffCategory } from "@/lib/api";
+import { WRITE_OFF_CATEGORIES, owedOn, requestOrWriteOff } from "@/lib/api/writeOffRequests";
+import { canWriteOffDirectly, useActor } from "../schedule/_lib/actor";
 import { primaryButton, secondaryButton } from "./ActionBar";
 import { Tile, TileGrid } from "./Tiles";
 
@@ -57,7 +57,9 @@ export function WriteOffSheet({
   const [busy, setBusy] = useState(false);
 
   const typed = toMinor(raw);
-  const direct = !actor.loading && typed > 0 && typed <= owed && !writeOffNeedsApproval(typed, actor.writeOffMode);
+  /* The catalogs on the sale: a per-person grant may cover only some. */
+  const productIds = [...new Set((peekOrders().find((o) => o.id === orderId)?.lines ?? []).filter((l) => !l.parentLineId && l.admits > 0).map((l) => l.productId))];
+  const direct = !actor.loading && typed > 0 && typed <= owed && canWriteOffDirectly(actor, typed, productIds);
 
   const fail = (field: "amount" | "note", text: string, focusId: string) => {
     setErr({ field, text });
@@ -71,7 +73,7 @@ export function WriteOffSheet({
     if (!note.trim()) return fail("note", t("pos.writeOff.noteRequired"), "wo-note");
     setErr(null);
     setBusy(true);
-    const res = await requestOrWriteOff({ orderId, bookingId, amount: typed, category, note: note.trim(), requestedBy: actor.name, mode: actor.writeOffMode });
+    const res = await requestOrWriteOff({ orderId, bookingId, amount: typed, category, note: note.trim(), requestedBy: actor.name, mode: actor.writeOffMode, onTheSpot: direct });
     setBusy(false);
     if (!res.ok) {
       setErr({ field: "form", text: res.error.message || t("pos.writeOff.failed") });
