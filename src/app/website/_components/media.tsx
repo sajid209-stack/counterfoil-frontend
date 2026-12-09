@@ -8,7 +8,9 @@ import { useInView, useReducedMotion } from "./motion";
    OS on a desktop — filmed from the running app (public/website/<name>.webm,
    poster <name>.jpg). The website shows the product itself, not a drawing of it. */
 
-export const clip = (name: string) => ({ src: `/website/${name}.webm`, poster: `/website/${name}.jpg` });
+/* v8: the dark-theme recordings and captures live in public/website/dark. */
+export const clip = (name: string) => ({ src: `/website/dark/${name}.webm`, poster: `/website/dark/${name}.jpg` });
+export const still = (name: string) => `/website/dark/${name}.jpg`;
 
 /**
  * A recording that plays only while on screen: muted, looping, inline, and not
@@ -107,22 +109,30 @@ export function useCue<T extends { at: number }>(cues: readonly T[]) {
  */
 export function Phone({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-[2.5rem] bg-[#1c1c1a] p-[6px] shadow-[0_0_0_1px_rgb(20_20_19/0.1),0_32px_64px_-24px_rgb(20_20_19/0.35)]", className)}>
-      <div className="aspect-[390/844] overflow-hidden rounded-[2.15rem] bg-[var(--cf-paper)]">{children}</div>
+    <div className={cn("rounded-[2.6rem] bg-[#1a1a19] p-[7px] shadow-[0_0_0_1px_rgb(255_255_255/0.12),0_40px_100px_-30px_rgb(0_0_0/0.9)]", className)}>
+      <div className="aspect-[393/852] overflow-hidden rounded-[2.2rem] bg-[var(--cf-raise)]">{children}</div>
     </div>
   );
 }
 
-/** A quiet window around an OS recording, with the UI large enough to read. */
+/** A quiet dark window around an OS recording or capture, UI large enough to read. */
 export function Browser({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-xl bg-white shadow-[var(--cf-shadow-frame)]", className)}>
-      <div aria-hidden className="flex h-8 items-center gap-1.5 bg-[#f7f6f3] px-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#dedad1]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#dedad1]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#dedad1]" />
+    <div className={cn("cf-frame", className)}>
+      <div aria-hidden className="flex h-9 items-center gap-1.5 border-b border-[var(--cf-line)] bg-[#0f0f0e] px-3.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a28]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a28]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a28]" />
       </div>
       <div className="aspect-[1440/900]">{children}</div>
     </div>
+  );
+}
+
+/** A capture of the real app (public/website/dark/<name>.jpg). */
+export function Still({ name, alt, className, eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static captures; next/image adds nothing here
+    <img src={still(name)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-full w-full object-cover object-top", className)} />
   );
 }

@@ -1,11 +1,10 @@
-import { ButtonLink } from "@/components/ui/Button";
-import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/* The website's primitives. The rules they enforce came from measuring eight
-   world-class SaaS sites (attio, linear, ramp, stripe, mercury, square, toast,
-   shopify): one type scale, one column, generous section rhythm, and buttons
-   that are the product's own. Sections compose these; nothing decorates. */
+/* The website's primitives, v8 (dark). One type scale, one 1200px column,
+   generous section rhythm, hairlines instead of boxes. Sections compose these;
+   nothing decorates. Spec: docs/website-v8.md. */
 
 /** Stagger helper for `data-reveal`: `style={delay(120)}`. */
 export const delay = (ms: number) => ({ "--cf-delay": `${ms}ms` }) as CSSProperties;
@@ -15,37 +14,35 @@ export function Container({ children, className }: { children: ReactNode; classN
   return <div className={cn("mx-auto w-full max-w-[1264px] px-5 md:px-8", className)}>{children}</div>;
 }
 
-/** A band of the page. `paper` is the warm neutral, `ink` the one dark band. */
+/** A band of the page. `raise` is the one slightly lifted band. */
 export function Section({
   id,
-  tone = "white",
+  tone = "bg",
   children,
   className,
   label,
+  bare = false,
 }: {
   id?: string;
-  tone?: "white" | "paper" | "ink";
+  tone?: "bg" | "raise";
   children: ReactNode;
   className?: string;
   label?: string;
+  /** No Container: the section lays out its own width. */
+  bare?: boolean;
 }) {
   return (
     <section
       id={id}
       aria-label={label}
-      className={cn(
-        "scroll-mt-20 py-20 md:py-28",
-        tone === "paper" && "bg-[var(--cf-paper)]",
-        tone === "ink" && "cf-on-ink bg-[var(--cf-ink)]",
-        className,
-      )}
+      className={cn("relative scroll-mt-20 py-24 md:py-36", tone === "raise" && "bg-[var(--cf-raise)]", className)}
     >
-      <Container>{children}</Container>
+      {bare ? children : <Container>{children}</Container>}
     </section>
   );
 }
 
-/** Eyebrow, heading, lead: how every section opens. Plain ink, no tricks. */
+/** Eyebrow, heading, lead: how every section opens. */
 export function Heading({
   eyebrow,
   title,
@@ -68,20 +65,20 @@ export function Heading({
   return (
     <div className={cn("max-w-[760px]", center && "mx-auto text-center", className)}>
       {eyebrow && (
-        <p data-reveal className="cf-eyebrow mb-4">
+        <p data-reveal className="cf-eyebrow mb-5">
           {eyebrow}
         </p>
       )}
-      <H data-reveal style={delay(60)} className={H === "h1" ? "cf-display" : "cf-h2"}>
+      <H data-reveal style={delay(70)} className={H === "h1" ? "cf-display" : "cf-h2"}>
         {title}
       </H>
       {lead && (
-        <p data-reveal style={delay(120)} className={cn("cf-lead mt-5", center && "mx-auto max-w-[620px]")}>
+        <p data-reveal style={delay(140)} className={cn("cf-lead mt-6", center && "mx-auto max-w-[620px]")}>
           {lead}
         </p>
       )}
       {children && (
-        <div data-reveal style={delay(180)} className={cn("mt-8 flex flex-wrap items-center gap-3", center && "justify-center")}>
+        <div data-reveal style={delay(210)} className={cn("mt-9 flex flex-wrap items-center gap-3", center && "justify-center")}>
           {children}
         </div>
       )}
@@ -89,23 +86,52 @@ export function Heading({
   );
 }
 
-/** A link that is the app's own Button, so the calls to action are the product's. */
+/** A heading whose words rise one after another on load (hero only). */
+export function RisingWords({ text, className, as: H = "h1", start = 0, step = 45 }: { text: string; className?: string; as?: "h1" | "h2"; start?: number; step?: number }) {
+  const words = text.split(" ");
+  return (
+    <H className={cn("cf-words", className)} aria-label={text}>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span aria-hidden className="cf-word">
+            <span style={delay(start + i * step)}>{w}</span>
+          </span>
+          {i < words.length - 1 ? " " : ""}
+        </Fragment>
+      ))}
+    </H>
+  );
+}
+
+/** The site's own buttons: light primary, hairline ghost. Links, always. */
 export function LinkButton({
   href,
   children,
   variant = "primary",
   size = "md",
+  arrow = false,
   className,
 }: {
   href: string;
   children: ReactNode;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "ghost";
   size?: "sm" | "md";
+  arrow?: boolean;
   className?: string;
 }) {
   return (
-    <ButtonLink href={href} variant={variant} size={size} className={cn("whitespace-nowrap", className)}>
+    <Link href={href} className={cn("cf-btn", variant === "primary" ? "cf-btn-primary" : "cf-btn-ghost", size === "sm" && "cf-btn-sm", className)}>
       {children}
-    </ButtonLink>
+      {arrow && <Arrow />}
+    </Link>
+  );
+}
+
+/** The arrow that nudges on hover. */
+export function Arrow() {
+  return (
+    <svg aria-hidden className="cf-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

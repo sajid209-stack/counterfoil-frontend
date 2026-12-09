@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /* The website's motion kit. Three rules hold everywhere:
    1. Nothing is hidden unless JS is running — `.cf-ready` gates every hidden
@@ -217,4 +217,96 @@ export function useSequence(durations: readonly number[], active: boolean, { loo
     return () => window.clearTimeout(id);
   }, [active, reduce, key, loop]);
   return reduce ? durations.length - 1 : step;
+}
+
+/* ── v8 additions ─────────────────────────────────────────────────────────── */
+
+/**
+ * A light that follows the pointer inside the element (`.cf-spot` in the CSS).
+ * Writes `--cf-mx` / `--cf-my` on the element — no state, no re-render.
+ */
+export function Spotlight({
+  as: Tag = "div",
+  className,
+  children,
+  style,
+}: {
+  as?: "div" | "li" | "article";
+  className?: string;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const onMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--cf-mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--cf-my", `${e.clientY - r.top}px`);
+  };
+  return (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <Tag ref={ref as any} onPointerMove={onMove} className={`cf-spot ${className ?? ""}`} style={style}>
+      {children}
+    </Tag>
+  );
+}
+
+/**
+ * A wrapper whose scroll progress through the viewport is written to `--cf-p`
+ * (see `useScrollProgress`), so CSS can drive tilt, parallax or a progress rail.
+ */
+export function ScrollVar({
+  className,
+  children,
+  from = "bottom",
+  style,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  from?: "bottom" | "top";
+  style?: React.CSSProperties;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollProgress(ref, { from });
+  return (
+    <div ref={ref} className={className} style={style}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The hero frame's tilt: progress runs 0 → 1 over the first `span` of a screen
+ * scrolled, measured from the page top (not from the element), so the frame is
+ * already lying back at load and stands up as the reader starts to scroll.
+ */
+export function TiltOnScroll({ children, className, span = 0.7 }: { children: React.ReactNode; className?: string; span?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * span)));
+      el.style.setProperty("--cf-p", p.toFixed(4));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [span]);
+  return (
+    <div ref={ref} className={`cf-tilt ${className ?? ""}`} style={{ ["--cf-p" as string]: 0 }}>
+      <div className="cf-tilt-inner">{children}</div>
+    </div>
+  );
 }

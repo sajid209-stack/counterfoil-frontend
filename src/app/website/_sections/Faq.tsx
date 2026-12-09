@@ -1,4 +1,8 @@
-import { Section, delay } from "../_components/ui";
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/lib/cn";
+import { Heading, Section, delay } from "../_components/ui";
 
 const QA: { q: string; a: string }[] = [
   {
@@ -13,42 +17,50 @@ const QA: { q: string; a: string }[] = [
     q: "Which payments does it take?",
     a: "bKash, Bangla QR, SSLCOMMERZ, Stripe for cards abroad, a card terminal and cash. Prices, VAT and change are worked in taka.",
   },
-  {
-    q: "Is it in Bangla?",
-    a: "Yes. The till speaks Bangla and English, on every screen.",
-  },
+  { q: "Is it in Bangla?", a: "Yes. The till speaks Bangla and English, on every screen." },
   {
     q: "Does it take a cut of my tickets?",
     a: "Not on the monthly plans: they cost the same whether you sell ten tickets or ten thousand. The Events plan is the exception, at 6% of ticket revenue with nothing monthly.",
   },
-  {
-    q: "Can two counters sell the same seat?",
-    a: "No. Every place has one live capacity, so a place sold at one counter is gone at every other.",
-  },
-  {
-    q: "How do I start?",
-    a: "Start with Lite, which is free: one seat and one location. Add the rest when you are ready.",
-  },
+  { q: "Can two counters sell the same seat?", a: "No. Every place has one live capacity, so a place sold at one counter is gone at every other." },
+  { q: "How do I start?", a: "Start with Lite, which is free: one seat and one location. Add the rest when you are ready." },
 ];
 
 export function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
   return (
-    <Section id="faq" tone="white">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
-        <h2 data-reveal className="cf-h2">Questions</h2>
+    <Section id="faq">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+        <Heading title="Questions" />
         <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">
-          {QA.map(({ q, a }) => (
-            <details key={q} className="group border-t border-[var(--cf-line)]">
-              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-3 text-[17px] font-medium text-[var(--cf-fg)] transition-colors duration-150 hover:text-[var(--cf-muted)] [&::-webkit-details-marker]:hidden">
-                {q}
-                <span aria-hidden className="relative h-4 w-4 shrink-0">
-                  <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
-                  <span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current transition-opacity duration-150 group-open:opacity-0" />
-                </span>
-              </summary>
-              <p className="cf-body max-w-[640px] pb-6">{a}</p>
-            </details>
-          ))}
+          {QA.map(({ q, a }, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={q} className="cf-hairline-top">
+                <h3>
+                  <button
+                    type="button"
+                    id={`faq-q-${i}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-a-${i}`}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex min-h-[60px] w-full items-center justify-between gap-6 py-3 text-left text-[17px] font-medium text-[var(--cf-fg)] transition-colors duration-200 hover:text-[var(--cf-body)]"
+                  >
+                    {q}
+                    <span aria-hidden className={cn("relative h-4 w-4 shrink-0 transition-transform duration-300 ease-[var(--cf-ease)]", isOpen && "rotate-45")}>
+                      <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
+                      <span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current" />
+                    </span>
+                  </button>
+                </h3>
+                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn("grid transition-[grid-template-rows] duration-300 ease-[var(--cf-ease)]", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                  <div className="overflow-hidden">
+                    <p className="cf-body max-w-[640px] pb-6">{a}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </Section>

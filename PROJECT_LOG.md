@@ -20079,3 +20079,28 @@ Spec: `docs/exports-and-receipts.md`.
 - **Till**: `canRefundDirectly(actor, amount, productIds)` and new `canWriteOffDirectly` read the grant; RefundFlowSheet, Sheets, CheckInScreen and WriteOffSheet pass the sale's catalogs; `requestOrWriteOff({ onTheSpot })`.
 - **Fix**: `orderOutstanding` now subtracts write-offs — a forgiven balance kept showing as owed at check-in, the POS Schedule, the calendar and the dashboard.
 - Checks: f19663fb scratchpad spot/ (b, g, h, i .mjs).
+
+---
+
+## Website v8 (2026-12-10) — dark, interactive, scroll-driven
+
+Owner asked for a dark Counterfoil website with the calm, minimal, interactive feel of the best
+SaaS sites (Linear named as the vibe, not as something to copy), with much more motion on scroll.
+Spec and as-built notes: `docs/website-v8.md`.
+
+- **Dark tokens scoped to `/website`** (`website.css`): near-black warm ground `#0a0a09`, two raised
+  steps, 8%/14% white hairlines, warm off-white text, ember `#f94a00` as the single accent (text uses
+  `#ff8a4c` for contrast). One easing curve, `cubic-bezier(.16,1,.3,1)`.
+- **Motion, all CSS-driven from a few small hooks** (`_components/motion.tsx`): the headline rises word by word;
+  the hero product frame tilts flat as you scroll (`TiltOnScroll` writes `--cf-p`); reveals blur up as they
+  enter; cards carry a pointer spotlight (`Spotlight` sets `--cf-mx/--cf-my`); a pinned four-step story
+  (Book → Pay → Ticket → Check in) swaps the phone film as each step becomes active; a marquee of venue types.
+  `prefers-reduced-motion` shows every end state with no movement.
+- **Real product only**: 26 new dark captures of the live app in `public/website/dark/` (5 films with posters,
+  desktop and phone stills). No mock UI was drawn.
+- **Sections**: Hero · Built for · Surfaces · Story · Till · Office · Details · Bangladesh · Pricing · FAQ · Close.
+  Retired: Bento, Cta, FeatureSwitcher, GoSection, Market, OsSection, Problem, PricingChart, `_media/`.
+- **Verified**: 20/20 checks in a headless harness (word rise, tilt progress, marquee, story steps 1–4 swap
+  media, tab click + arrow keys, spotlight, accordion keyboard, pricing toggle, reduced-motion end states,
+  no x-overflow at 320/390/768/1024/1440, no console errors, no media 404s); every reveal fires during a
+  390px scroll walk. `tsc`, eslint, tokens, i18n and `npm run build` clean.

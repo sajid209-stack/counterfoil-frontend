@@ -4,8 +4,8 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Heading, LinkButton, Section, delay } from "../_components/ui";
+import { Spotlight } from "../_components/motion";
 import { EVENTS_LINES, PLANS, taka } from "./PricingData";
-import { PricingChart } from "./PricingChart";
 
 type Period = "monthly" | "yearly";
 const PERIODS: { id: Period; label: string }[] = [
@@ -24,13 +24,11 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") move(idx + 1);
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") move(idx - 1);
-    else if (e.key === "Home") move(0);
-    else if (e.key === "End") move(PERIODS.length - 1);
     else return;
     e.preventDefault();
   };
   return (
-    <div role="radiogroup" aria-label="Billing period" onKeyDown={onKey} className="inline-grid grid-cols-2 rounded-full bg-[var(--cf-paper)] p-1">
+    <div role="radiogroup" aria-label="Billing period" onKeyDown={onKey} className="inline-grid grid-cols-2 rounded-full bg-[var(--cf-raise-2)] p-1 shadow-[inset_0_0_0_1px_var(--cf-line)]">
       {PERIODS.map((p, i) => (
         <button
           key={p.id}
@@ -43,8 +41,8 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
           tabIndex={value === p.id ? 0 : -1}
           onClick={() => onChange(p.id)}
           className={cn(
-            "h-11 min-w-[104px] rounded-full px-5 text-[15px] font-medium transition-colors duration-150",
-            value === p.id ? "bg-white text-[var(--cf-fg)] shadow-[var(--cf-shadow-frame)]" : "text-[var(--cf-muted)] hover:text-[var(--cf-fg)]",
+            "h-11 min-w-[104px] rounded-full px-5 text-[15px] font-medium transition-colors duration-200",
+            value === p.id ? "bg-[rgb(255_255_255/0.1)] text-[var(--cf-fg)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)]" : "text-[var(--cf-body)] hover:text-[var(--cf-fg)]",
           )}
         >
           {p.label}
@@ -57,7 +55,7 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
 export function Pricing() {
   const [period, setPeriod] = useState<Period>("monthly");
   return (
-    <Section id="pricing" tone="white">
+    <Section id="pricing" tone="raise">
       <Heading
         align="center"
         eyebrow="Pricing"
@@ -68,70 +66,61 @@ export function Pricing() {
         <PeriodToggle value={period} onChange={setPeriod} />
       </div>
 
-      <div data-reveal className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <ul data-reveal style={delay(120)} className="mt-12 grid overflow-hidden rounded-2xl border border-[var(--cf-line)] bg-[var(--cf-bg)] md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((p) => {
           const price = period === "monthly" ? p.monthly : p.yearly;
           return (
-            <div
+            <Spotlight
+              as="li"
               key={p.name}
               className={cn(
-                "flex min-w-0 flex-col rounded-[20px] p-6 md:p-7",
-                p.featured ? "bg-white shadow-[var(--cf-shadow-frame)]" : "bg-[var(--cf-paper)]",
+                "flex min-w-0 flex-col border-b border-[var(--cf-line)] p-6 md:p-7 md:border-r md:even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0",
+                p.featured && "shadow-[inset_0_1px_0_var(--cf-accent)]",
               )}
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="cf-h3">{p.name}</h3>
-                {p.featured && <span className="rounded-full bg-[var(--cf-paper)] px-2.5 py-1 text-[12px] font-medium leading-none text-[var(--cf-fg)]">Recommended</span>}
+                {p.featured && <span className="text-[13px] font-medium text-[var(--cf-accent-text)]">Recommended</span>}
               </div>
               <p className="cf-body mt-1 min-h-[48px] text-[14px]">{p.who}</p>
-              <p className="mt-4 flex items-baseline gap-2">
-                <span className="text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{taka(price)}</span>
-              </p>
-              <p className="mt-2 text-[14px] text-[var(--cf-muted)]">{p.monthly === 0 ? "free, month to month" : period === "monthly" ? "per month" : "per year"}</p>
-              <LinkButton href="/sign-up" variant={p.featured ? "primary" : "secondary"} className="mt-6 w-full">
+              <p className="mt-5 text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{taka(price)}</p>
+              <p className="cf-caption mt-2">{p.monthly === 0 ? "Free, month to month" : period === "monthly" ? "per month" : "per year"}</p>
+              <LinkButton href="/sign-up" variant={p.featured ? "primary" : "ghost"} className="mt-6 w-full">
                 {p.monthly === 0 ? "Start free" : "Get started"}
               </LinkButton>
-              <ul className="mt-6 flex flex-col gap-3 text-[14px] leading-[1.45] text-[var(--cf-fg)]">
+              <ul className="mt-6 flex flex-col gap-3 text-[14px] leading-[1.45] text-[var(--cf-body)]">
                 {p.lines.map((l) => (
                   <li key={l} className="flex items-start gap-2.5">
-                    <Check aria-hidden size={15} strokeWidth={2} className="mt-[2px] shrink-0 text-[var(--cf-accent)]" />
+                    <Check aria-hidden size={15} strokeWidth={2} className="mt-[2px] shrink-0 text-[var(--cf-accent-text)]" />
                     {l}
                   </li>
                 ))}
               </ul>
-            </div>
+            </Spotlight>
           );
         })}
-      </div>
+      </ul>
 
-      <div data-reveal className="mt-4 flex flex-col gap-5 rounded-[20px] bg-[var(--cf-paper)] p-6 md:p-8 lg:flex-row lg:items-center lg:gap-12">
+      <div data-reveal className="mt-4 flex flex-col gap-5 rounded-2xl border border-[var(--cf-line)] p-6 md:p-8 lg:flex-row lg:items-center lg:gap-12">
         <div className="shrink-0">
           <h3 className="cf-h3">Events</h3>
           <p className="cf-body mt-1 text-[14px]">For event organisers</p>
         </div>
         <p className="flex items-baseline gap-3">
           <span className="text-[40px] font-semibold leading-none tracking-[-0.03em]">6%</span>
-          <span className="text-[14px] text-[var(--cf-muted)]">of ticket revenue, nothing monthly</span>
+          <span className="text-[14px] text-[var(--cf-body)]">of ticket revenue, nothing monthly</span>
         </p>
-        <ul className="flex flex-col gap-2 text-[14px] text-[var(--cf-fg)] sm:flex-row sm:flex-wrap sm:gap-x-6 lg:ml-auto">
+        <ul className="flex flex-col gap-2 text-[14px] text-[var(--cf-body)] sm:flex-row sm:flex-wrap sm:gap-x-6 lg:ml-auto">
           {EVENTS_LINES.map((l) => (
             <li key={l} className="flex items-center gap-2.5">
-              <Check aria-hidden size={15} strokeWidth={2} className="shrink-0 text-[var(--cf-accent)]" />
+              <Check aria-hidden size={15} strokeWidth={2} className="shrink-0 text-[var(--cf-accent-text)]" />
               {l}
             </li>
           ))}
         </ul>
       </div>
 
-      <p className="cf-body mt-5 text-[14px]">
-        SMS, email, form replies and waivers come with an allowance in every plan; past it they are charged per unit, and the rate falls as the plan grows.
-      </p>
-
-      <div className="mt-16 rounded-[20px] bg-[var(--cf-paper)] p-5 md:p-8">
-        <h3 className="cf-h3">What a share costs, next to a plan</h3>
-        <p className="cf-body mb-6 mt-1 text-[14px]">A month of selling tickets at ৳500 each.</p>
-        <PricingChart />
-      </div>
+      <p className="cf-caption mt-5">SMS, email, form replies and waivers come with an allowance in every plan; past it they are charged per unit, and the rate falls as the plan grows.</p>
     </Section>
   );
 }
