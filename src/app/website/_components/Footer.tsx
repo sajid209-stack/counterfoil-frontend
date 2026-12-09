@@ -25,7 +25,7 @@ const link = "inline-flex min-h-11 items-center text-[14px] text-[var(--cf-body)
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--cf-line)]">
+    <footer className="relative overflow-hidden border-t border-[var(--cf-line)]">
       <div className="mx-auto max-w-[1264px] px-5 pb-10 pt-16 md:px-8">
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div>
@@ -55,6 +55,10 @@ export function Footer() {
           ))}
         </div>
         <p className="mt-14 text-[13px] text-[var(--cf-faint)]">© 2026 Ternary Solutions</p>
+      </div>
+      {/* The wordmark fills from outline to solid as the page runs out. */}
+      <div className="cf-wordmark-wrap overflow-hidden">
+        <p aria-hidden className="cf-wordmark">counterfoil</p>
       </div>
     </footer>
   );

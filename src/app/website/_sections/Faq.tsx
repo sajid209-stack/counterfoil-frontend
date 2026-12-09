@@ -47,15 +47,15 @@ export function Faq() {
                     className="flex min-h-[60px] w-full items-center justify-between gap-6 py-3 text-left text-[17px] font-medium text-[var(--cf-fg)] transition-colors duration-200 hover:text-[var(--cf-body)]"
                   >
                     {q}
-                    <span aria-hidden className={cn("relative h-4 w-4 shrink-0 transition-transform duration-300 ease-[var(--cf-ease)]", isOpen && "rotate-45")}>
+                    <span aria-hidden className={cn("relative h-4 w-4 shrink-0 transition-[transform,color] duration-500 ease-[var(--cf-ease)]", isOpen && "rotate-[135deg] text-[var(--cf-accent-text)]")}>
                       <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
                       <span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current" />
                     </span>
                   </button>
                 </h3>
-                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn("grid transition-[grid-template-rows] duration-300 ease-[var(--cf-ease)]", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn("grid transition-[grid-template-rows] duration-500 ease-[var(--cf-ease)]", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                   <div className="overflow-hidden">
-                    <p className="cf-body max-w-[640px] pb-6">{a}</p>
+                    <p className={cn("cf-body max-w-[640px] pb-6 transition-[opacity,transform] duration-500 ease-[var(--cf-ease)]", isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>{a}</p>
                   </div>
                 </div>
               </div>

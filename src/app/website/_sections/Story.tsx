@@ -2,9 +2,9 @@
 
 import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Container, Heading, delay } from "../_components/ui";
+import { Container, Heading } from "../_components/ui";
 import { Browser, Clip, Phone, Still } from "../_components/media";
-import { useScrollProgress } from "../_components/motion";
+import { RollingNumber, scrollToTarget, useScrollProgress } from "../_components/motion";
 
 const STEPS = [
   { title: "Book", body: "A guest picks a time online or at the desk. The calendar shows only what fits." },
@@ -78,7 +78,7 @@ export function Story() {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const y = top + ((i + 0.5) / STEPS.length) * (el.offsetHeight - window.innerHeight);
-    window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    scrollToTarget(y);
   };
 
   return (
@@ -132,15 +132,17 @@ export function Story() {
                   </ol>
                 </div>
               </div>
-              <div style={delay(0)} className="relative h-[min(500px,58vh)] w-full">
+              <div className="relative h-[min(500px,58vh)] w-full" style={{ ["--cf-step" as string]: active }}>
+                <div aria-hidden className="cf-story-glow" />
+                <div aria-hidden className="cf-story-num">
+                  <RollingNumber value={String(active + 1).padStart(2, "0")} />
+                </div>
                 {STEPS.map((s, i) => (
                   <div
                     key={s.title}
                     aria-hidden={active !== i}
-                    className={cn(
-                      "absolute inset-0 flex items-center justify-center transition-[opacity,transform] duration-[600ms] ease-[var(--cf-ease)]",
-                      active === i ? "scale-100 opacity-100" : "pointer-events-none scale-[0.97] opacity-0",
-                    )}
+                    data-state={active === i ? "active" : i < active ? "past" : "next"}
+                    className="cf-stage-item absolute inset-0 flex items-center justify-center"
                   >
                     <StepMedia i={i} active={active === i} />
                   </div>

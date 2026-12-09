@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
@@ -13,15 +13,40 @@ export const NAV_LINKS = [
   { href: "#faq", label: "Questions" },
 ] as const;
 
-/** Translucent ink with blur; the hairline fades in once the page moves. */
+/**
+ * v9: a full-width bar at the top of the page that, once the page moves,
+ * gathers itself into a floating glass pill with an ember reading-progress
+ * hairline along its foot. It steps out of the way while you read downwards
+ * and comes back the moment you scroll up. State changes only on those
+ * discrete flips, never per frame.
+ */
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const lastY = useRef(0);
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const dy = y - lastY.current;
+      setScrolled(y > 24);
+      if (Math.abs(dy) > 6) {
+        setHidden(dy > 0 && y > 480);
+        lastY.current = y;
+      }
+    };
+    const on = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
     window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -35,16 +60,11 @@ export function Nav() {
     };
   }, [open]);
 
+  const pill = scrolled && !open;
+
   return (
-    <header
-      data-site-nav
-      className={cn(
-        "sticky top-0 z-50 border-b backdrop-blur-xl transition-[border-color] duration-300",
-        scrolled || open ? "border-[var(--cf-line)]" : "border-transparent",
-      )}
-      style={{ background: open ? "#0a0a09" : "rgb(10 10 9 / 0.72)" }}
-    >
-      <nav aria-label="Website" className="mx-auto flex h-16 max-w-[1264px] items-center gap-8 px-5 md:px-8">
+    <header data-site-nav className={cn("cf-nav sticky top-0 z-50 h-[72px]", hidden && !open && "cf-nav-hidden")}>
+      <nav aria-label="Website" className={cn("cf-nav-bar mx-auto flex items-center gap-8", pill && "cf-nav-pill backdrop-blur-xl backdrop-saturate-150", open && "cf-nav-open")}>
         <Link href="/website" aria-label="Counterfoil home" className="flex min-h-11 shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
@@ -52,7 +72,7 @@ export function Nav() {
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-lg px-3 py-2 text-[15px] text-[var(--cf-body)] transition-colors duration-200 hover:text-[var(--cf-fg)]">
+              <a href={l.href} className="cf-nav-link rounded-lg px-3 py-2 text-[15px] text-[var(--cf-body)] transition-colors duration-200 hover:text-[var(--cf-fg)]">
                 {l.label}
               </a>
             </li>
@@ -76,18 +96,21 @@ export function Nav() {
         >
           {open ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
         </button>
+        <span aria-hidden className="cf-nav-progress">
+          <span className="cf-progress block h-full w-full" />
+        </span>
       </nav>
-      <div id="site-menu" hidden={!open} className="h-[calc(100dvh-4rem)] overflow-y-auto px-5 pb-10 pt-4 md:hidden" style={{ background: "#0a0a09" }}>
+      <div id="site-menu" hidden={!open} className="cf-menu fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto px-5 pb-10 pt-4 md:hidden">
         <ul className="flex flex-col">
-          {NAV_LINKS.map((l) => (
-            <li key={l.href} className="border-b border-[var(--cf-line)]">
-              <a href={l.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center text-[22px] font-medium tracking-[-0.02em] text-[var(--cf-fg)]">
+          {NAV_LINKS.map((l, i) => (
+            <li key={l.href} className="cf-menu-item border-b border-[var(--cf-line)]" style={{ ["--cf-line" as string]: i }}>
+              <a href={l.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center text-[26px] font-medium tracking-[-0.03em] text-[var(--cf-fg)]">
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="cf-menu-item mt-8 flex flex-col gap-3" style={{ ["--cf-line" as string]: NAV_LINKS.length }}>
           <LinkButton href="/sign-up" className="w-full">
             Start free
           </LinkButton>

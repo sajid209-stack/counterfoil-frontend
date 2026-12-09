@@ -1,46 +1,84 @@
 import Link from "next/link";
-import { Container, LinkButton, RisingWords, Arrow, delay } from "../_components/ui";
+import { Fragment } from "react";
+import { Container, LinkButton, Arrow, delay } from "../_components/ui";
 import { Browser, Clip } from "../_components/media";
-import { TiltOnScroll } from "../_components/motion";
+import { Magnetic, PointerTilt, ScrollVar, TiltOnScroll } from "../_components/motion";
+
+const HEADLINE = "Run the places that sell time.";
+/** The last two words carry the slow ember shine. */
+const SHINE_FROM = 4;
 
 export function Hero() {
+  const words = HEADLINE.split(" ");
   return (
-    <section aria-label="Counterfoil" className="relative overflow-hidden pt-24 md:pt-[140px]">
-      <Container className="text-center">
+    <section aria-label="Counterfoil" className="relative -mt-[72px] overflow-hidden pt-[150px] md:pt-[200px]">
+      {/* Light and ground: two drifting ember lights and a grid plane running toward you. */}
+      <div aria-hidden className="cf-aurora" />
+      <div aria-hidden className="cf-hero-floor-wrap">
+        <div className="cf-floor" />
+      </div>
+
+      <Container className="relative text-center">
         <div data-reveal className="flex justify-center">
           <Link
             href="/website#product"
-            className="cf-link inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--cf-line-strong)] bg-[var(--cf-raise)] px-4 text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)]"
+            className="cf-beam cf-link inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cf-raise)] px-4 text-[14px] text-[var(--cf-body)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)] transition-colors hover:text-[var(--cf-fg)]"
           >
+            <span className="cf-pulse-dot" aria-hidden />
             New: office write-offs and on-the-spot refunds
             <Arrow />
           </Link>
         </div>
-        <RisingWords text="Run the places that sell time." className="cf-display mx-auto mt-8 max-w-[860px]" start={120} />
-        <p data-reveal style={delay(500)} className="cf-lead mx-auto mt-7 max-w-[640px]">
+
+        <h1 aria-label={HEADLINE} className="cf-words cf-display cf-hero-title mx-auto mt-8 max-w-[900px]">
+          {words.map((w, i) => (
+            <Fragment key={i}>
+              <span aria-hidden className="cf-word">
+                <span style={delay(120 + i * 55)} className={i >= SHINE_FROM ? "cf-shine" : undefined}>
+                  {w}
+                </span>
+              </span>
+              {i < words.length - 1 ? " " : ""}
+            </Fragment>
+          ))}
+        </h1>
+
+        <p data-reveal style={delay(520)} className="cf-lead mx-auto mt-7 max-w-[640px]">
           Counterfoil sells tickets, sessions, courts and tours at the counter and online, checks guests in at the gate, and closes the books by night. One system for the office and the till.
         </p>
-        <div data-reveal style={delay(580)} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <LinkButton href="/sign-up">Start free</LinkButton>
-          <LinkButton href="/" variant="ghost" arrow>
-            See the live demo
-          </LinkButton>
+        <div data-reveal style={delay(600)} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <Magnetic>
+            <LinkButton href="/sign-up">Start free</LinkButton>
+          </Magnetic>
+          <Magnetic>
+            <LinkButton href="/" variant="ghost" arrow>
+              See the live demo
+            </LinkButton>
+          </Magnetic>
         </div>
-        <p data-reveal style={delay(650)} className="cf-caption mt-5">
+        <p data-reveal style={delay(680)} className="cf-caption mt-5">
           Free to start. No cut of your tickets on a monthly plan.
         </p>
       </Container>
 
-      <div data-reveal style={delay(720)} className="relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
-        <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
-        <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
-        <TiltOnScroll>
-          <Browser>
-            <Clip name="os-hero" label="The Counterfoil OS dashboard: today's bookings, revenue and arrivals" />
-          </Browser>
-        </TiltOnScroll>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-2/5 bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
-      </div>
+      <ScrollVar className="cf-hero-leave relative">
+        <div data-reveal style={delay(760)}>
+        <div className="cf-hero-out relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
+          <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
+          <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
+          <TiltOnScroll>
+            <PointerTilt max={3}>
+              <div className="cf-beam rounded-[14px]">
+                <Browser>
+                  <Clip name="os-hero" label="The Counterfoil OS dashboard: today's bookings, revenue and arrivals" />
+                </Browser>
+              </div>
+            </PointerTilt>
+          </TiltOnScroll>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-2/5 bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
+        </div>
+        </div>
+      </ScrollVar>
     </section>
   );
 }

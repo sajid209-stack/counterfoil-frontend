@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Heading, LinkButton, Section, delay } from "../_components/ui";
-import { Spotlight } from "../_components/motion";
+import { RollingNumber, Spotlight } from "../_components/motion";
 import { EVENTS_LINES, PLANS, taka } from "./PricingData";
 
 type Period = "monthly" | "yearly";
@@ -28,7 +28,8 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
     e.preventDefault();
   };
   return (
-    <div role="radiogroup" aria-label="Billing period" onKeyDown={onKey} className="inline-grid grid-cols-2 rounded-full bg-[var(--cf-raise-2)] p-1 shadow-[inset_0_0_0_1px_var(--cf-line)]">
+    <div role="radiogroup" aria-label="Billing period" onKeyDown={onKey} className="relative inline-grid grid-cols-2 rounded-full bg-[var(--cf-raise-2)] p-1 shadow-[inset_0_0_0_1px_var(--cf-line)]">
+      <span aria-hidden className="cf-toggle-thumb" style={{ transform: `translateX(${idx * 100}%)` }} />
       {PERIODS.map((p, i) => (
         <button
           key={p.id}
@@ -41,8 +42,8 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
           tabIndex={value === p.id ? 0 : -1}
           onClick={() => onChange(p.id)}
           className={cn(
-            "h-11 min-w-[104px] rounded-full px-5 text-[15px] font-medium transition-colors duration-200",
-            value === p.id ? "bg-[rgb(255_255_255/0.1)] text-[var(--cf-fg)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)]" : "text-[var(--cf-body)] hover:text-[var(--cf-fg)]",
+            "relative z-10 h-11 min-w-[104px] rounded-full px-5 text-[15px] font-medium transition-colors duration-300",
+            value === p.id ? "text-[var(--cf-fg)]" : "text-[var(--cf-body)] hover:text-[var(--cf-fg)]",
           )}
         >
           {p.label}
@@ -75,15 +76,18 @@ export function Pricing() {
               key={p.name}
               className={cn(
                 "flex min-w-0 flex-col border-b border-[var(--cf-line)] p-6 md:p-7 md:border-r md:even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0",
-                p.featured && "shadow-[inset_0_1px_0_var(--cf-accent)]",
+                p.featured && "cf-plan-featured",
               )}
             >
+              {p.featured && <span aria-hidden className="cf-beam pointer-events-none absolute inset-0" />}
               <div className="flex items-center justify-between gap-2">
                 <h3 className="cf-h3">{p.name}</h3>
                 {p.featured && <span className="text-[13px] font-medium text-[var(--cf-accent-text)]">Recommended</span>}
               </div>
               <p className="cf-body mt-1 min-h-[48px] text-[14px]">{p.who}</p>
-              <p className="mt-5 text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{taka(price)}</p>
+              <p className="mt-5 text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
+                <RollingNumber value={taka(price)} />
+              </p>
               <p className="cf-caption mt-2">{p.monthly === 0 ? "Free, month to month" : period === "monthly" ? "per month" : "per year"}</p>
               <LinkButton href="/sign-up" variant={p.featured ? "primary" : "ghost"} className="mt-6 w-full">
                 {p.monthly === 0 ? "Start free" : "Get started"}

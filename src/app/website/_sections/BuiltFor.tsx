@@ -12,31 +12,51 @@ const VENUES = [
   "Exhibitions",
   "Escape rooms",
 ];
+/** The second row starts elsewhere in the list so the two never line up. */
+const VENUES_B = [...VENUES.slice(4), ...VENUES.slice(0, 4)];
 
-export function BuiltFor() {
-  const row = (hidden: boolean) => (
+function Row({ items, hidden }: { items: string[]; hidden: boolean }) {
+  return (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
-      {VENUES.map((v) => (
+      {items.map((v) => (
         <Fragment key={v}>
-          <li className="whitespace-nowrap text-[17px] text-[var(--cf-body)]">{v}</li>
-          <li aria-hidden className="px-6 text-[17px] text-[var(--cf-faint)]">
-            ·
+          <li className="cf-venue whitespace-nowrap">{v}</li>
+          <li aria-hidden className="cf-venue-sep px-7">
+            <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden>
+              <path d="M4 0 5 3 8 4 5 5 4 8 3 5 0 4 3 3Z" fill="currentColor" />
+            </svg>
           </li>
         </Fragment>
       ))}
     </ul>
   );
+}
+
+/** Two rows of venue types drifting in opposite directions; both lean with the scroll. */
+export function BuiltFor() {
   return (
-    <section aria-label="Built for" className="relative pb-6 pt-8 md:pt-12">
+    <section aria-label="Built for" className="relative pb-6 pt-10 md:pt-14">
       <Container>
-        <p data-reveal className="cf-caption mb-6 text-center">
+        <p data-reveal className="cf-caption mb-8 text-center">
           Built for venues that sell by the hour, the session and the day
         </p>
       </Container>
-      <div data-reveal style={delay(80)} className="cf-marquee">
-        <div className="cf-marquee-track">
-          {row(false)}
-          {row(true)}
+      <div data-reveal style={delay(80)} className="flex flex-col gap-4">
+        <div className="cf-skew">
+          <div className="cf-marquee">
+            <div className="cf-marquee-track">
+              <Row items={VENUES} hidden={false} />
+              <Row items={VENUES} hidden />
+            </div>
+          </div>
+        </div>
+        <div className="cf-skew" aria-hidden>
+          <div className="cf-marquee">
+            <div className="cf-marquee-track cf-marquee-reverse">
+              <Row items={VENUES_B} hidden />
+              <Row items={VENUES_B} hidden />
+            </div>
+          </div>
         </div>
       </div>
     </section>

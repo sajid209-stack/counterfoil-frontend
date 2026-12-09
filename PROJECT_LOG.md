@@ -20104,3 +20104,23 @@ Spec and as-built notes: `docs/website-v8.md`.
   media, tab click + arrow keys, spotlight, accordion keyboard, pricing toggle, reduced-motion end states,
   no x-overflow at 320/390/768/1024/1440, no console errors, no media 404s); every reveal fires during a
   390px scroll walk. `tsc`, eslint, tokens, i18n and `npm run build` clean.
+
+---
+
+## Website v9 (2026-12-10) — smoother, livelier, scroll-driven
+
+Owner asked for the dark site to be "more modern, more smooth, more interesting, more catchy" with
+more animated and scroll motion. Spec + as-built: `docs/website-v9.md`.
+
+- **New dependency: `lenis`** (inertial smooth scrolling; off under reduced motion, touch stays native).
+- **Kit** (`_components/motion.tsx`): SmoothScroll (`--cf-v` velocity, `--cf-page` progress),
+  scrollToTarget, Magnetic, PointerTilt, ScrubText, PinnedTrack, RollingNumber, ExpandOnScroll; CSS for
+  border beams, text shine, velocity skew, aurora, perspective floor, clip-lines, stroke drawing, grain.
+- **Every section re-choreographed**: floating pill nav with progress, hero with aurora/floor/beam/
+  pointer tilt, two velocity marquees, a new scroll-lit Statement, a pinned horizontal gallery of six
+  real captures, depth-swap story with a rolling numeral, till with a ticket sliding out, office frame
+  opening out with fill-driven autoplay, bento details, rolling Bangladesh facts, rolling prices with a
+  beam on Growth, smoother FAQ, a sunrise close, and a footer wordmark that fills at the end.
+- Still real product only; reduced motion shows every end state.
+- **Verified**: 28 v9 motion checks + 20 v8 checks green (incl. no x-overflow 320–1440, no console
+  errors, reduced-motion states); tsc, eslint, tokens, i18n and `npm run build` clean.

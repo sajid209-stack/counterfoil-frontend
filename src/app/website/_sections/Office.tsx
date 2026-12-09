@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { cn } from "@/lib/cn";
 import { Container, Heading, Section, delay } from "../_components/ui";
 import { Browser, Clip, Still } from "../_components/media";
-import { useInView, useReducedMotion } from "../_components/motion";
+import { ExpandOnScroll, useInView, useReducedMotion } from "../_components/motion";
 
 const TABS = [
   { id: "calendar", label: "Calendar", caption: "Drag across the calendar to book any length. Capacity and prices follow.", kind: "clip", name: "os-calendar", alt: "Dragging across the Counterfoil calendar to open the new booking panel" },
@@ -36,11 +36,11 @@ export function Office() {
     return () => window.removeEventListener("resize", place);
   }, [place]);
 
-  useEffect(() => {
-    if (!inView || paused || touched || reduce) return;
-    const id = window.setInterval(() => setActive((a) => (a + 1) % TABS.length), 6000);
-    return () => window.clearInterval(id);
-  }, [inView, paused, touched, reduce]);
+  // Autoplay is driven by the active tab's fill: when its 6 s animation ends,
+  // the next tab takes over. Pausing the animation pauses the tour exactly.
+  const autoplay = !touched && !reduce;
+  const running = autoplay && inView && !paused;
+  const advance = () => setActive((a) => (a + 1) % TABS.length);
 
   const pick = (i: number, focus = false) => {
     setTouched(true);
@@ -83,7 +83,10 @@ export function Office() {
                 onClick={() => pick(i)}
                 className={cn("relative z-10 h-11 rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 min-[400px]:px-3.5 min-[400px]:text-[14px] sm:px-5 sm:text-[15px]", active === i ? "text-[var(--cf-fg)]" : "text-[var(--cf-body)] hover:text-[var(--cf-fg)]")}
               >
-                {t.label}
+                {autoplay && active === i && (
+                  <span aria-hidden className="cf-tab-fill" data-running={running || undefined} onAnimationEnd={(e) => e.animationName.includes("cf-tab-run") && advance()} />
+                )}
+                <span className="relative">{t.label}</span>
               </button>
             ))}
           </div>
@@ -99,15 +102,17 @@ export function Office() {
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
         >
+          <ExpandOnScroll>
           <Browser>
             <div id="office-panel" role="tabpanel" aria-labelledby={`office-tab-${TABS[active].id}`} className="relative h-full w-full">
               {TABS.map((t, i) => (
-                <div key={t.id} aria-hidden={active !== i} className={cn("absolute inset-0 transition-[opacity,transform] duration-[600ms] ease-[var(--cf-ease)]", active === i ? "scale-100 opacity-100" : "scale-[0.985] opacity-0")}>
+                <div key={t.id} aria-hidden={active !== i} className={cn("absolute inset-0 transition-[opacity,transform,filter] duration-[800ms] ease-[var(--cf-ease)]", active === i ? "scale-100 opacity-100 blur-0" : "scale-[1.02] opacity-0 blur-sm")}>
                   {t.kind === "clip" ? <Clip name={t.name} playing={active === i} label={t.alt} /> : <Still name={t.name} alt={t.alt} />}
                 </div>
               ))}
             </div>
           </Browser>
+          </ExpandOnScroll>
           <p aria-live="polite" className="cf-body mt-6 text-center">
             {TABS[active].caption}
           </p>
