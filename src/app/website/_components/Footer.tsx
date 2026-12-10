@@ -1,52 +1,64 @@
 import Link from "next/link";
+import { Wrap } from "./quiet";
 
-/* Every link goes somewhere real in this app. */
+/* Linear's footer: the mark on the left, short columns, small grey type.
+   Every link goes somewhere real in this app. */
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Product",
     links: [
-      { label: "Platform", href: "#features" },
-      { label: "Till", href: "#till" },
+      { label: "Selling", href: "#sell" },
+      { label: "Workflow", href: "#gate" },
+      { label: "Reporting", href: "#day" },
+      { label: "Bangladesh", href: "#bangladesh" },
       { label: "Pricing", href: "#pricing" },
-      { label: "Questions", href: "#faq" },
+    ],
+  },
+  {
+    title: "Live demo",
+    links: [
+      { label: "Office", href: "/dashboard" },
+      { label: "Till", href: "/pos" },
+      { label: "Scanner", href: "/scan" },
+      { label: "Calendar", href: "/calendar" },
     ],
   },
   {
     title: "Get started",
     links: [
-      { label: "Sign in", href: "/sign-in" },
       { label: "Start free", href: "/sign-up" },
-      { label: "Live demo", href: "/" },
+      { label: "Sign in", href: "/sign-in" },
+      { label: "Questions", href: "#faq" },
+      { label: "Talk to us", href: "mailto:hello@counterfoil.app" },
     ],
   },
 ];
 
-const link = "inline-flex min-h-11 items-center text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)] md:min-h-8";
+const link = "inline-flex min-h-11 items-center text-[13px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)] md:min-h-7";
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--cf-line)]">
-      <div className="mx-auto max-w-[1264px] px-5 pb-10 pt-16 md:px-8">
-        <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+    <footer className="border-t border-[var(--cf-line)]">
+      <Wrap className="pb-12 pt-14 md:pt-16">
+        <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr] md:px-8">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
-            <p className="mt-4 max-w-[300px] text-[14px] leading-relaxed text-[var(--cf-body)]">The system for places that sell time: tickets, sessions, courts and tours.</p>
+            <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-[18px] w-auto" />
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <p className="text-[14px] font-medium text-[var(--cf-fg)]">{c.title}</p>
+              <p className="text-[13px] font-[510] text-[var(--cf-fg)]">{c.title}</p>
               <ul className="mt-3 flex flex-col">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    {l.href.startsWith("#") ? (
-                      <a href={l.href} className={link}>
-                        {l.label}
-                      </a>
-                    ) : (
+                    {l.href.startsWith("/") ? (
                       <Link href={l.href} className={link}>
                         {l.label}
                       </Link>
+                    ) : (
+                      <a href={l.href} className={link}>
+                        {l.label}
+                      </a>
                     )}
                   </li>
                 ))}
@@ -54,12 +66,8 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <p className="mt-14 text-[13px] text-[var(--cf-faint)]">© 2026 Ternary Solutions</p>
-      </div>
-      {/* The wordmark fills from outline to solid as the page runs out. */}
-      <div className="cf-wordmark-wrap overflow-hidden">
-        <p aria-hidden className="cf-wordmark">counterfoil</p>
-      </div>
+        <p className="mt-16 text-[12px] text-[var(--cf-faint)] md:px-8">© 2026 Ternary Solutions</p>
+      </Wrap>
     </footer>
   );
 }

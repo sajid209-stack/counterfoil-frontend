@@ -20150,3 +20150,17 @@ repo: **every new fragment is rendered from the app's own components in its own 
 fragment per step, a six-cell live Features grid, and a live Go till that rings up a sale. The Day tour, Bangladesh,
 stacked Pricing/FAQ and Close stay. Spec docs/website-v11.md. Flow, Features and Counter were built by Sonnet
 sub-agents and reviewed here.
+
+---
+
+## Website v12 — Quiet (2026-12-10)
+
+Owner: "i need something modern minimal like linear app". linear.app was measured in a real browser and its
+grammar adopted, not its look: Linear's neutral ladder (#08090a, #f7f8f8 / #d0d6e0 / #8a8f98 / #62666d), 32px
+two-tone headings, hairline panels of cells with one-sentence captions, pill buttons. The v11 idea stays — every
+product piece is the app's own components in its dark theme — but the pieces now rest quiet and come to full
+colour under the cursor, and orange appears nowhere outside the product. Every cell's arrow opens the live demo
+route that does that thing. Glows, grain, the cursor ring, marquee, scroll-lit text, the pinned day tour,
+stacked pricing and the giant wordmark are gone; the page went from 14,265px to 9,018px. Sell, Gate, Day,
+Bangladesh and Pricing were built by Sonnet sub-agents to a shared kit and reviewed here (invented timeline rows
+and two invented Bangla strings were replaced with real data). Spec docs/website-v12.md.

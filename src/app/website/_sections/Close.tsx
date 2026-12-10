@@ -1,41 +1,19 @@
-import { LinkButton, Section, delay } from "../_components/ui";
-import { Magnetic, ScrollVar } from "../_components/motion";
+import { Pill } from "../_components/quiet";
 
-const LINES = ["Start selling with", "Counterfoil today."];
-
-/** The close: an ember sunrise climbs and brightens as you arrive. */
+/** The close: Linear's big centred two lines, then two pills. Nothing else. */
 export function Close() {
   return (
-    <ScrollVar className="cf-close-wrap relative">
-      <Section id="close" className="overflow-hidden text-center" label="Start selling">
-        <div aria-hidden className="cf-grid-bg" />
-        <div aria-hidden className="cf-close-floor">
-          <div className="cf-floor" />
-        </div>
-        <div aria-hidden className="cf-sunrise" />
-        <div className="relative py-10 md:py-20">
-          <h2 data-reveal className="cf-cliplines cf-display mx-auto max-w-[900px]">
-            {LINES.map((l, i) => (
-              <span key={l} className="cf-clipline" style={{ ["--cf-line" as string]: i }}>
-                <span>{i === 1 ? <span className="cf-shine">{l}</span> : l}</span>
-              </span>
-            ))}
-          </h2>
-          <p data-reveal style={delay(200)} className="cf-lead mx-auto mt-7 max-w-[560px]">
-            Set up a venue in an afternoon. Free until you&apos;re ready.
-          </p>
-          <div data-reveal style={delay(280)} className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Magnetic>
-              <LinkButton href="/sign-up">Start free</LinkButton>
-            </Magnetic>
-            <Magnetic>
-              <LinkButton href="mailto:hello@counterfoil.app" variant="ghost">
-                Talk to us
-              </LinkButton>
-            </Magnetic>
-          </div>
-        </div>
-      </Section>
-    </ScrollVar>
+    <section id="close" aria-label="Start selling" className="px-5 pb-36 pt-24 text-center md:pb-48 md:pt-32">
+      <h2 data-reveal className="cf-q-title cf-q-close mx-auto max-w-[900px]">
+        <span className="cf-q-line">Sell your first ticket.</span>{" "}
+        <span className="cf-q-line cf-q-tail">This afternoon.</span>
+      </h2>
+      <div data-reveal className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <Pill href="/sign-up">Start free</Pill>
+        <Pill href="mailto:hello@counterfoil.app" variant="quiet">
+          Talk to us
+        </Pill>
+      </div>
+    </section>
   );
 }

@@ -1,57 +1,37 @@
-import { CursorRing, Perforation, RevealRoot, SmoothScroll, StackUnder } from "./_components/motion";
-import { Container } from "./_components/ui";
+import { RevealRoot, SmoothScroll } from "./_components/motion";
 import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
 import { Hero } from "./_sections/Hero";
 import { BuiltFor } from "./_sections/BuiltFor";
-import { Statement } from "./_sections/Statement";
-import { DayTour } from "./_sections/DayTour";
-import { Flow } from "./_sections/Flow";
-import { Features } from "./_sections/Features";
-import { Counter } from "./_sections/Counter";
+import { Sell } from "./_sections/Sell";
+import { Gate } from "./_sections/Gate";
+import { Day } from "./_sections/Day";
 import { Bangladesh } from "./_sections/Bangladesh";
 import { Pricing } from "./_sections/Pricing";
 import { Faq } from "./_sections/Faq";
 import { Close } from "./_sections/Close";
 
 /**
- * The Counterfoil website, v11: the product, live. Spec: docs/website-v11.md.
- * Product UI is rendered from the app's own components in its own dark theme
- * (see _components/frag.tsx); real captures appear only where a whole screen is
- * the point (the hero's base plane, the Day tour). No invented customers or figures.
+ * The Counterfoil website, v12 "Quiet". Spec: docs/website-v12.md.
+ * One grammar (Section > Panel > Cell, _components/quiet.tsx), Linear's neutral
+ * ladder, colour only inside the product. Product UI is the app's own components
+ * in its dark theme (_components/frag.tsx); no invented customers or figures.
  */
 export default function WebsitePage() {
   return (
     <div id="cf-root" className="cf-root">
       <RevealRoot rootId="cf-root" />
-      <SmoothScroll rootId="cf-root" />
-      <div aria-hidden className="cf-grain" />
-      <CursorRing />
+      <SmoothScroll />
       <Nav />
       <main>
         <Hero />
         <BuiltFor />
-        <Statement />
-        <Container>
-          <Perforation />
-        </Container>
-        <Flow />
-        <Features />
-        <Counter />
-        <DayTour />
-        {/* Pricing and the questions slide up over Bangladesh like a new stub. */}
-        <div className="relative">
-          <StackUnder>
-            <Bangladesh />
-          </StackUnder>
-          <div className="cf-stack-over">
-            <Pricing />
-            <Faq />
-          </div>
-        </div>
-        <Container>
-          <Perforation />
-        </Container>
+        <Sell />
+        <Gate />
+        <Day />
+        <Bangladesh />
+        <Pricing />
+        <Faq />
         <Close />
       </main>
       <Footer />
