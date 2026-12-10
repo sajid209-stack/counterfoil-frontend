@@ -20207,3 +20207,9 @@ References: xtract, reflex, veylnacre and unitedcarriers. Spec and as-built: doc
 
 The owner asked to bring back v9 (smooth scroll, pinned gallery, scroll-lit text). `src/app/website` was restored
 exactly from f3d5c65; nothing outside it had changed since. v10–v14 stay in git (v14 = 31d09e2).
+
+---
+
+## Website (v9): Platform section redesigned (2026-12-10)
+
+The owner asked for a more interesting and interactive "The platform" section with better use of space. The new section is "one calendar, six surfaces": a compact header, a tab rail with a sliding pill (click and arrow keys), and a pinned 3D coverflow. One large card shows each surface: the media fills two thirds of the card, and the active card plays its real recording. Cards hold still, then glide (smoothstep), so two never overlap mid-scroll. Phones get a snap carousel with synced chips; reduced motion shows a grid of stills. The section was built by a Sonnet sub-agent, and the review here fixed overlapping cards and captions mid-transition. Files: `_sections/Surfaces.tsx`, `_styles/platform.css`; the old `.cf-track-*` CSS was removed.

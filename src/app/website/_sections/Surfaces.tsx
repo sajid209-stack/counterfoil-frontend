@@ -1,88 +1,266 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Container, delay } from "../_components/ui";
-import { Still } from "../_components/media";
-import { PinnedTrack, Spotlight } from "../_components/motion";
+import { Browser, Clip, Phone, Still } from "../_components/media";
+import { PointerTilt, Spotlight, scrollToTarget, useReducedMotion } from "../_components/motion";
+import "../_styles/platform.css";
 
-/* v9: the platform as a pinned gallery. The stage holds still while the
-   reader scrolls; the cards slide past sideways, each a real capture. */
-type Card = { kicker: string; title: string; body: string; still: string; alt: string; fit: string; phone?: boolean };
+/* "One calendar, six surfaces". Desktop: a pinned coverflow whose six cards all
+   derive their place from one scroll variable (--p, written on the section).
+   Phone: a snap carousel under a chip row. Reduced motion: a plain grid.
+   React state changes only when the ACTIVE card changes, never per frame. */
+type Kind = "os" | "phone" | "paper";
+type Card = {
+  kicker: string;
+  title: string;
+  body: string;
+  still: string;
+  alt: string;
+  fit: string;
+  kind: Kind;
+  href: string;
+  /** A recording of the real product that fits this card's caption. */
+  clip?: string;
+};
 const CARDS: Card[] = [
-  { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top" },
-  { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", phone: true },
-  { kicker: "Online", title: "Storefront", body: "Your own booking page, selling from the same live availability.", still: "os-catalog", alt: "The Counterfoil catalog listing every bookable item", fit: "object-left-top" },
-  { kicker: "Planning", title: "Calendar", body: "Drag across any span and book exactly what fits it.", still: "os-calendar-panel", alt: "The Counterfoil calendar with the new booking panel open", fit: "object-right-top" },
-  { kicker: "Gate", title: "Check-in", body: "Arrivals by session, groups and partial check-ins handled.", still: "go-checkin", alt: "Counterfoil Go arrivals list for checking guests in", fit: "object-top", phone: true },
-  { kicker: "Paper", title: "Receipts", body: "Your logo, VAT and BIN on every receipt and ticket.", still: "os-receipt-crop", alt: "A Counterfoil receipt with the venue's logo and VAT lines", fit: "object-top" },
+  { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top", kind: "os", href: "/dashboard", clip: "os-hero" },
+  { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", kind: "phone", href: "/sell", clip: "go-sell" },
+  { kicker: "Online", title: "Storefront", body: "Your own booking page, selling from the same live availability.", still: "os-catalog", alt: "The Counterfoil catalog listing every bookable item", fit: "object-left-top", kind: "os", href: "/catalog" },
+  { kicker: "Planning", title: "Calendar", body: "Drag across any span and book exactly what fits it.", still: "os-calendar-panel", alt: "The Counterfoil calendar with the new booking panel open", fit: "object-right-top", kind: "os", href: "/calendar", clip: "os-calendar" },
+  { kicker: "Gate", title: "Check-in", body: "Arrivals by session, groups and partial check-ins handled.", still: "go-checkin", alt: "Counterfoil Go arrivals list for checking guests in", fit: "object-top", kind: "phone", href: "/checkin" },
+  { kicker: "Paper", title: "Receipts", body: "Your logo, VAT and BIN on every receipt and ticket.", still: "os-receipt-crop", alt: "A Counterfoil receipt with the venue's logo and VAT lines", fit: "object-top", kind: "paper", href: "/orders" },
 ];
-
+const N = CARDS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
+type Mode = "stage" | "flow" | "grid";
+
+function subscribeDesktop(cb: () => void) {
+  const mq = window.matchMedia("(min-width: 768px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
+
+function Media({ c, active, mode }: { c: Card; active: boolean; mode: Mode }) {
+  const still = <Still name={c.still} alt={c.alt} className={c.fit} />;
+  const moving = mode !== "grid" && c.clip;
+  const picture = moving ? <Clip name={c.clip!} label={c.alt} playing={active} className={c.fit} /> : still;
+
+  if (c.kind === "paper") {
+    return (
+      <div className="cf-pf-media cf-pf-media-paper">
+        <div className="cf-pf-paper">{still}</div>
+      </div>
+    );
+  }
+  if (c.kind === "phone") {
+    return (
+      <div className="cf-pf-media cf-pf-media-phone">
+        <PointerTilt max={3} className="cf-pf-tilt">
+          <Phone className="cf-pf-phone">{picture}</Phone>
+        </PointerTilt>
+      </div>
+    );
+  }
+  return (
+    <div className="cf-pf-media">
+      <PointerTilt max={3} className="cf-pf-tilt">
+        <Browser>{picture}</Browser>
+      </PointerTilt>
+    </div>
+  );
+}
+
 export function Surfaces() {
+  const reduce = useReducedMotion();
+  const desktop = useSyncExternalStore(subscribeDesktop, isDesktop, () => true);
+  const mode: Mode = reduce ? "grid" : desktop ? "stage" : "flow";
+
   const [idx, setIdx] = useState(0);
   const last = useRef(0);
-  const onProgress = useCallback((p: number) => {
-    const i = Math.min(CARDS.length - 1, Math.round(p * (CARDS.length - 1)));
+  const sec = useRef<HTMLElement>(null);
+  const deck = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+
+  const setActive = useCallback((i: number) => {
     if (i !== last.current) {
       last.current = i;
       setIdx(i);
     }
   }, []);
 
+  // Stage: scroll progress through the pinned section → --p, and the active index.
+  useEffect(() => {
+    const s = sec.current;
+    if (!s || mode !== "stage") return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const r = s.getBoundingClientRect();
+      const span = Math.max(1, r.height - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / span));
+      // Rest, then move: each card holds still for most of its segment and the
+      // deck slides to the next one in the middle third (smoothstep), so two
+      // cards never sit half-way over each other while the reader scrolls.
+      const x = p * (N - 1);
+      const i = Math.min(N - 2, Math.floor(x));
+      const a = Math.min(1, Math.max(0, (x - i - 0.32) / 0.36));
+      const pos = i + a * a * (3 - 2 * a);
+      s.style.setProperty("--p", (pos / (N - 1)).toFixed(4));
+      setActive(Math.round(pos));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      if (frame) cancelAnimationFrame(frame);
+      s.style.removeProperty("--p");
+    };
+  }, [mode, setActive]);
+
+  // Phone: the carousel's scroll position drives the active chip.
+  useEffect(() => {
+    const d = deck.current;
+    if (!d || mode !== "flow") return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const kids = Array.from(d.children) as HTMLElement[];
+      if (d.scrollLeft >= d.scrollWidth - d.clientWidth - 2) return setActive(N - 1);
+      let best = 0;
+      let bestDist = Infinity;
+      kids.forEach((k, i) => {
+        const dist = Math.abs(k.offsetLeft - 20 - d.scrollLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      setActive(best);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    d.addEventListener("scroll", queue, { passive: true });
+    return () => {
+      d.removeEventListener("scroll", queue);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [mode, setActive]);
+
+  // Phone: keep the active chip in view in its own row (never moves the page).
+  useEffect(() => {
+    const r = rail.current;
+    if (!r || mode !== "flow") return;
+    const b = r.children[idx + 1] as HTMLElement | undefined;
+    if (b) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  }, [idx, mode]);
+
+  const go = (i: number) => {
+    if (mode === "stage") {
+      const s = sec.current;
+      if (!s) return;
+      const top = s.getBoundingClientRect().top + window.scrollY;
+      const span = s.offsetHeight - window.innerHeight;
+      scrollToTarget(top + (i / (N - 1)) * span);
+    } else if (mode === "flow") {
+      const d = deck.current;
+      const card = d?.children[i] as HTMLElement | undefined;
+      if (d && card) d.scrollTo({ left: card.offsetLeft - 20, behavior: "smooth" });
+    }
+  };
+
+  const onKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const cur = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (Math.max(cur, 0) + 1) % N;
+    else if (e.key === "ArrowLeft") next = (Math.max(cur, 0) + N - 1) % N;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = N - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    tabs[next]?.focus();
+    go(next);
+  };
+
   return (
-    <PinnedTrack
-      id="product"
-      aria-label="The platform"
-      className="scroll-mt-0"
-      onProgress={onProgress}
-      header={
-        <Container className="mb-10 md:mb-12">
-          <div className="flex flex-wrap items-end justify-between gap-8">
-            <div className="max-w-[720px]">
-              <p data-reveal className="cf-eyebrow mb-5">
-                The platform
-              </p>
-              <h2 data-reveal style={delay(70)} className="cf-h2">
-                One system for the office, the till and the web.
-              </h2>
-              <p data-reveal style={delay(140)} className="cf-lead mt-6 max-w-[620px]">
-                Set prices and capacity once. The counter, your storefront and every marketplace sell from the same calendar, so nothing is ever sold twice.
-              </p>
-            </div>
-            <div data-reveal style={delay(200)} className="hidden items-center gap-5 md:flex" aria-hidden>
-              <span className="cf-track-count">
-                <span className="text-[var(--cf-fg)]">{pad(idx + 1)}</span>
-                <span className="text-[var(--cf-faint)]"> / {pad(CARDS.length)}</span>
-              </span>
-              <span className="cf-track-bar">
-                <span className="cf-track-fill" />
-              </span>
-            </div>
+    <section ref={sec} id="product" aria-label="The platform" className="cf-pf">
+      <div className="cf-pf-stage">
+        <Container className="cf-pf-head">
+          <div>
+            <p data-reveal className="cf-eyebrow cf-pf-eyebrow">
+              The platform
+            </p>
+            <h2 data-reveal style={delay(70)} className="cf-h2 cf-pf-h2">
+              One system for the office, the till and the web.
+            </h2>
           </div>
+          <p data-reveal style={delay(140)} className="cf-lead cf-pf-lead">
+            Set prices and capacity once. The counter, your storefront and every marketplace sell from the same calendar, so nothing is ever sold twice.
+          </p>
         </Container>
-      }
-    >
-      <div className="cf-track-lead" aria-hidden />
-      {CARDS.map((c, i) => (
-        <article key={c.title} data-reveal style={delay(80 + Math.min(i, 3) * 70)} className="cf-track-card" data-active={idx === i || undefined}>
-          <Spotlight className="h-full rounded-[20px]">
-            <div className="cf-track-inner">
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="cf-h3">{c.title}</h3>
-                <span className="cf-caption">{c.kicker}</span>
-              </div>
-              <p className="cf-body mt-2 text-[15px]">{c.body}</p>
-              <div className={c.phone ? "cf-track-media cf-track-media-phone" : "cf-track-media"}>
-                <div className="cf-track-zoom" style={{ ["--k" as string]: i }}>
-                  <Still name={c.still} alt={c.alt} className={c.fit} />
-                </div>
-              </div>
+
+        {mode !== "grid" && (
+          <Container className="cf-pf-railwrap">
+            <div ref={rail} role="tablist" aria-label="Surfaces" className="cf-pf-rail" style={{ ["--i" as string]: idx }} onKeyDown={onKeys}>
+              <span aria-hidden className="cf-pf-pill" />
+              {CARDS.map((c, i) => (
+                <button key={c.kicker} type="button" role="tab" id={`cf-pf-tab-${i}`} aria-selected={idx === i} aria-controls={`cf-pf-panel-${i}`} tabIndex={idx === i ? 0 : -1} className="cf-pf-tab" onClick={() => go(i)}>
+                  {c.kicker}
+                </button>
+              ))}
             </div>
-          </Spotlight>
-        </article>
-      ))}
-      <div className="cf-track-lead" aria-hidden />
-    </PinnedTrack>
+          </Container>
+        )}
+
+        <div ref={deck} className="cf-pf-deck">
+          {CARDS.map((c, i) => {
+            const active = idx === i;
+            const tabbed = mode !== "grid";
+            return (
+              <article
+                key={c.title}
+                id={`cf-pf-panel-${i}`}
+                role={tabbed ? "tabpanel" : undefined}
+                aria-labelledby={tabbed ? `cf-pf-tab-${i}` : `cf-pf-title-${i}`}
+                className="cf-pf-card"
+                data-active={(tabbed && active) || undefined}
+                inert={mode === "stage" && !active}
+                style={{ ["--k" as string]: i, zIndex: 10 - Math.abs(i - idx) }}
+              >
+                <span aria-hidden className="cf-pf-glow" />
+                <Spotlight className={`cf-pf-face ${mode === "stage" && active ? "cf-beam" : ""}`}>
+                  <div className="cf-pf-body">
+                    <Media c={c} active={active && mode !== "grid"} mode={mode} />
+                    <div className="cf-pf-text">
+                      <div className="cf-pf-kicker">
+                        <span className="cf-pf-num">{pad(i + 1)}</span>
+                        <span className="cf-caption">{c.kicker}</span>
+                      </div>
+                      <h3 id={`cf-pf-title-${i}`} className="cf-h3 cf-pf-title">
+                        {c.title}
+                      </h3>
+                      <p className="cf-body cf-pf-copy">{c.body}</p>
+                      <Link href={c.href} className="cf-pf-link">
+                        Try it in the live demo <span aria-hidden>→</span>
+                      </Link>
+                    </div>
+                  </div>
+                </Spotlight>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
