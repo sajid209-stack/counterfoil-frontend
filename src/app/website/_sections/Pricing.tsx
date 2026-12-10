@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Panel, Pill, Section } from "../_components/quiet";
+import { PlanFinder } from "./PlanFinder";
 import { EVENTS_LINES, PLANS, taka } from "./PricingData";
 
 type Period = "monthly" | "yearly";
@@ -106,6 +107,8 @@ export function Pricing() {
          </div>
         </div>
       </Panel>
+
+      <PlanFinder />
 
       <p className="mt-6 max-w-[760px] text-[13px] leading-[1.6] text-[var(--cf-body)] md:px-8">
         SMS, email, form replies and waivers come with an allowance in every plan; past it they are charged per unit, and the rate falls as the plan grows.

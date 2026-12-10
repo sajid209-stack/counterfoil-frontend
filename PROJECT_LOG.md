@@ -20164,3 +20164,20 @@ route that does that thing. Glows, grain, the cursor ring, marquee, scroll-lit t
 stacked pricing and the giant wordmark are gone; the page went from 14,265px to 9,018px. Sell, Gate, Day,
 Bangladesh and Pricing were built by Sonnet sub-agents to a shared kit and reviewed here (invented timeline rows
 and two invented Bangla strings were replaced with real data). Spec docs/website-v12.md.
+
+## Website v13 — the stub you keep (2026-12-10)
+
+The owner asked for more modern, more interactive UI and scroll motion, with xtract, reflex, veylnacre and
+unitedcarriers as references. Spec and as-built: docs/website-v13.md.
+
+- **Tear:** a pinned scroll stage after the hero. The real ticket comes forward and a light runs its perforation.
+  It tears, the guest's half leaves and the stub stays. Then the line that explains the name lights word by word.
+- **Try the till:** the visitor sells tickets themselves (real tiers, VAT 15%, four ways to pay). Each ticket is
+  issued with a QR code, and scanning it at the gate gives "Let in", then "Already used".
+- **Plan finder:** sliders over the real plan limits pick the smallest plan that fits.
+- **Depth:** fragments drift against their panels as they pass, on desktop pointers only.
+- **Sell** keeps lanes and payments; the auto-playing till gave way to Try.
+
+HorizonX and Higgsfield MCP servers are configured but wait on the owner's sign-in. The tear has a video slot for
+a generated clip, and generated imagery never replaces product UI. 69/69 browser checks pass; tsc, eslint, tokens,
+i18n and build are clean.

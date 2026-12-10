@@ -97,3 +97,85 @@ export function SmoothScroll() {
   }, []);
   return null;
 }
+
+/**
+ * Scroll progress of a tall element through the viewport, written as `--p`
+ * (0 when its top meets the viewport top, 1 when its bottom meets the viewport
+ * bottom). For pinned stages: the element is tall, its child is sticky.
+ * Reduced motion writes `rest` once and never listens.
+ */
+export function useScrollProgress<T extends HTMLElement>(ref: RefObject<T | null>, rest = 1, onProgress?: (p: number) => void) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia(REDUCE).matches) {
+      el.style.setProperty("--p", String(rest));
+      onProgress?.(rest);
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
+      el.style.setProperty("--p", p.toFixed(4));
+      onProgress?.(p);
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [ref, rest, onProgress]);
+}
+
+/**
+ * Depth: every cell stage on screen gets `--d` (−1 above centre … 1 below), so
+ * the fragment inside drifts a few pixels against the panel as it passes.
+ * Desktop pointers only; off under reduced motion. One listener for the page.
+ */
+export function DepthRoot({ rootId }: { rootId: string }) {
+  useEffect(() => {
+    if (window.matchMedia(REDUCE).matches || !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches) return;
+    const root = document.getElementById(rootId);
+    if (!root) return;
+    const live = new Set<HTMLElement>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) live.add(e.target as HTMLElement);
+        else live.delete(e.target as HTMLElement);
+      }
+      queue();
+    });
+    root.querySelectorAll<HTMLElement>(".cf-q-stage").forEach((s) => io.observe(s));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const s of live) {
+        const r = s.getBoundingClientRect();
+        const d = (r.top + r.height / 2 - vh / 2) / vh;
+        s.style.setProperty("--d", Math.max(-1, Math.min(1, d)).toFixed(3));
+      }
+    };
+    function queue() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    root.classList.add("cf-depth");
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      root.classList.remove("cf-depth");
+    };
+  }, [rootId]);
+  return null;
+}

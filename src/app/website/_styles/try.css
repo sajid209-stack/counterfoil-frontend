@@ -1,0 +1,211 @@
+/* Try it: the visitor drives the real till, then scans what it printed.
+   Everything here is prefixed cf-try-. */
+
+.cf-q-cell .cf-try-stage {
+  height: 640px;
+}
+@media (min-width: 768px) {
+  .cf-q-cell .cf-try-stage {
+    height: 680px;
+  }
+}
+
+/* The island is operable, so it never rests dimmed like a watched fragment. */
+.cf-q-cell .cf-frag.cf-try-island {
+  position: absolute;
+  inset: 16px;
+  filter: none;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 768px) {
+  .cf-q-cell .cf-frag.cf-try-island {
+    inset: 24px;
+  }
+}
+.cf-try-island :focus-visible {
+  outline: 2px solid #f94a00;
+  outline-offset: 2px;
+}
+.cf-try-island button {
+  cursor: pointer;
+}
+.cf-try-island button:disabled {
+  cursor: not-allowed;
+}
+
+.cf-try-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  animation: cf-try-view-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cf-try-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* tactile buttons */
+.cf-try-btn {
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+.cf-try-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* number roll on change */
+.cf-try-roll {
+  display: inline-block;
+  animation: cf-try-roll 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* tickets print in, staggered by --i */
+.cf-try-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  animation: cf-try-print 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+.cf-try-ticket[data-state="admit"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 55%, transparent);
+}
+.cf-try-ticket[data-state="used"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 55%, transparent);
+}
+@container (max-width: 520px) {
+  .cf-try-ticket .cf-try-scanbtn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+.cf-try-tag {
+  animation: cf-try-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cf-try-check {
+  animation: cf-try-pop 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* the scanner */
+.cf-try-finder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 156px;
+  height: 156px;
+  margin: 0 auto;
+  color: var(--color-muted);
+}
+.cf-try-finder::before,
+.cf-try-finder::after,
+.cf-try-finder > i::before,
+.cf-try-finder > i::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--color-strong, rgb(255 255 255 / 0.4));
+}
+.cf-try-finder::before { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 8px; }
+.cf-try-finder::after { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 8px; }
+.cf-try-finder > i::before { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 8px; }
+.cf-try-finder > i::after { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 8px; }
+.cf-try-sweep {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f94a00;
+  opacity: 0.7;
+  animation: cf-try-sweep 2600ms ease-in-out infinite;
+}
+
+.cf-try-result {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  animation: cf-try-pop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cf-try-result[data-kind="admit"] {
+  background: color-mix(in srgb, var(--color-success) 18%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 45%, transparent);
+}
+.cf-try-result[data-kind="used"] {
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-danger) 14%, transparent) 0 8px, transparent 8px 16px),
+    color-mix(in srgb, var(--color-danger) 18%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 50%, transparent);
+}
+.cf-try-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  animation: cf-try-pop 520ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+.cf-try-result[data-kind="admit"] .cf-try-badge {
+  background: var(--color-success);
+  color: #0a0a09;
+}
+.cf-try-result[data-kind="used"] .cf-try-badge {
+  background: var(--color-danger);
+  color: #0a0a09;
+}
+.cf-try-result[data-kind="used"] {
+  animation: cf-try-pop 460ms cubic-bezier(0.16, 1, 0.3, 1) both, cf-try-shake 420ms ease 120ms both;
+}
+
+@keyframes cf-try-view-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-try-roll {
+  from { opacity: 0; transform: translateY(45%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-try-print {
+  from { opacity: 0; transform: translateY(-18px) scaleY(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-try-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-try-sweep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(128px); }
+}
+@keyframes cf-try-shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -5px; }
+  75% { translate: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-try-view,
+  .cf-try-roll,
+  .cf-try-ticket,
+  .cf-try-tag,
+  .cf-try-check,
+  .cf-try-result,
+  .cf-try-badge,
+  .cf-try-sweep {
+    animation: none;
+  }
+  .cf-try-btn {
+    transition: none;
+  }
+}
