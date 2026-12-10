@@ -46,6 +46,7 @@ export function Section({
 export function Heading({
   eyebrow,
   title,
+  tail,
   lead,
   align = "left",
   as: H = "h2",
@@ -54,6 +55,8 @@ export function Heading({
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
+  /** A grey second sentence after the title, in the same line of type. */
+  tail?: string;
   lead?: ReactNode;
   align?: "left" | "center";
   as?: "h1" | "h2";
@@ -70,7 +73,7 @@ export function Heading({
         </p>
       )}
       {typeof title === "string" ? (
-        <H data-reveal aria-label={title} className={cn("cf-maskh", H === "h1" ? "cf-display" : "cf-h2")}>
+        <H data-reveal aria-label={tail ? `${title} ${tail}` : title} className={cn("cf-maskh", H === "h1" ? "cf-display" : "cf-h2")}>
           {title.split(" ").map((w, i, all) => (
             <Fragment key={i}>
               <span aria-hidden className="cf-mw">
@@ -79,6 +82,19 @@ export function Heading({
               {i < all.length - 1 ? " " : ""}
             </Fragment>
           ))}
+          {tail && (
+            <span aria-hidden className="cf-tail">
+              {" "}
+              {tail.split(" ").map((w, i, all) => (
+                <Fragment key={i}>
+                  <span className="cf-mw">
+                    <span style={{ ["--i" as string]: title.split(" ").length + i }}>{w}</span>
+                  </span>
+                  {i < all.length - 1 ? " " : ""}
+                </Fragment>
+              ))}
+            </span>
+          )}
         </H>
       ) : (
         <H data-reveal style={delay(70)} className={H === "h1" ? "cf-display" : "cf-h2"}>

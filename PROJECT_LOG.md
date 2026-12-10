@@ -20136,3 +20136,17 @@ perforation draws itself between chapters; a new pinned **Day tour** moves a cam
 (whole screen → stat tiles → sales chart → activity) with captions; Story swaps screens as a film reel; Pricing and the
 questions slide up over Bangladesh as a stacked panel; a soft cursor ring follows fine pointers. Reduced motion shows
 every end state. Story and Day tour were built by Sonnet sub-agents and reviewed here.
+
+---
+
+## Website v11 — the product, live (2026-12-10)
+
+Owner called framed screenshots "so basic" and asked for a researched, Linear-calibre redesign. Research rendered
+linear.app, attio.com, raycast.com and resend.com: the best sites rebuild small pieces of their app as live HTML,
+crop them into hairline grids, and write two-tone headings. Counterfoil can go one better because the app is in this
+repo: **every new fragment is rendered from the app's own components in its own dark theme** (`_components/frag.tsx`:
+`Frag`, `useLoop`, `Pointer`), so it is OS and Go rather than a drawing of them. New: an exploded isometric hero stack
+(calendar → live booking panel → real ticket) that folds flat as you scroll, a five-step Flow diagram with a live
+fragment per step, a six-cell live Features grid, and a live Go till that rings up a sale. The Day tour, Bangladesh,
+stacked Pricing/FAQ and Close stay. Spec docs/website-v11.md. Flow, Features and Counter were built by Sonnet
+sub-agents and reviewed here.

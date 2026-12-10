@@ -94,7 +94,7 @@ export function DayTour() {
       {/* Phones and reduced motion: the image at rest, the captions as a list. */}
       <Container className={reduce ? "" : "md:hidden"}>
         <Heading eyebrow="A closer look" title="Your day, at a glance." />
-        <Browser className="mt-10 w-full">
+        <Browser chrome={false} className="mt-10 w-full">
           <div className="h-full w-full overflow-hidden">{picture(undefined, "block h-full w-full")}</div>
         </Browser>
         <ul className="cf-tour-list">
@@ -111,7 +111,7 @@ export function DayTour() {
             <Container className="w-full">
               <Heading align="center" eyebrow="A closer look" title="Your day, at a glance." />
               <div className="cf-tour-frame">
-                <Browser className="w-full">
+                <Browser chrome={false} className="w-full">
                   <div ref={view} className="cf-tour-view h-full w-full">
                     {picture(img, "cf-tour-img")}
                     <div aria-hidden className="cf-tour-vig" />

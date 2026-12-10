@@ -1,0 +1,123 @@
+/* Features: a hairline grid of live fragments. Cells are divided by 1px rules
+   (the grid's gap shows the line colour), never floating cards. */
+.cf-fgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--cf-line);
+  border: 1px solid var(--cf-line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .cf-fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cf-fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cf-fcell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--cf-bg);
+}
+.cf-fstage {
+  position: relative;
+  height: 310px;
+  overflow: hidden;
+}
+.cf-fglow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgb(255 255 255 / 0.055), transparent 70%);
+  pointer-events: none;
+}
+.cf-fpad {
+  position: absolute;
+  inset: 28px 28px 0;
+}
+.cf-fill { height: 100%; }
+.cf-fill.cf-fade-bottom { mask-image: linear-gradient(#000 74%, transparent); }
+.cf-fcap {
+  margin: 0;
+  padding: 20px 28px 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* small story helpers */
+.cf-fade-in {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 350ms var(--cf-ease), transform 350ms var(--cf-ease);
+}
+.cf-fade-in.cf-on { opacity: 1; transform: none; }
+
+.cf-pulse { animation: cf-pulse 900ms var(--cf-ease) 1; }
+@keyframes cf-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(249 74 0 / 0.55); transform: scale(1); }
+  40% { transform: scale(0.97); }
+  100% { box-shadow: 0 0 0 16px rgb(249 74 0 / 0); transform: scale(1); }
+}
+
+/* ticket: slides up, then tilts and lifts as if the stub were tearing */
+.cf-ticket-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+.cf-ticket {
+  width: 384px;
+  max-width: 100%;
+  transform-origin: top center;
+  transform: translateY(48px) scale(0.8);
+  opacity: 0;
+  transition: transform 800ms var(--cf-ease), opacity 600ms var(--cf-ease);
+}
+.cf-ticket-wrap[data-step="1"] .cf-ticket { transform: translateY(0) scale(0.8); opacity: 1; }
+.cf-ticket-wrap[data-step="2"] .cf-ticket { transform: translateY(-6px) rotate(-2.5deg) scale(0.8); opacity: 1; }
+.cf-ticket-wrap[data-step="3"] .cf-ticket { transform: translateY(0) rotate(0) scale(0.8); opacity: 1; }
+
+/* gate scan line */
+.cf-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--cf-accent);
+  box-shadow: 0 0 12px 2px rgb(249 74 0 / 0.7);
+  animation: cf-scan 1200ms ease-in-out 1 forwards;
+}
+@keyframes cf-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(108px); }
+}
+
+/* chart reveal */
+.cf-draw {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1800ms var(--cf-ease-io);
+}
+.cf-draw.cf-on { clip-path: inset(0 0 0 0); }
+
+/* activity rows arrive from the top, one by one */
+.cf-act li {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 400ms var(--cf-ease), transform 400ms var(--cf-ease);
+}
+.cf-act[data-n="1"] li:nth-child(-n + 1),
+.cf-act[data-n="2"] li:nth-child(-n + 2),
+.cf-act[data-n="3"] li:nth-child(-n + 3),
+.cf-act[data-n="4"] li:nth-child(-n + 4) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-scanline { display: none; }
+  .cf-ticket, .cf-act li, .cf-draw, .cf-fade-in { transition: none; }
+  .cf-pulse { animation: none; }
+}

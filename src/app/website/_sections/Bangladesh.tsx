@@ -23,7 +23,7 @@ export function Bangladesh() {
   return (
     <Section id="bangladesh">
       <div aria-hidden className="cf-bd-glow" />
-      <Heading title="Made for how Bangladesh pays." lead="Taka by default, local wallets at the counter and online, and receipts the VAT office accepts." />
+      <Heading title="Made for how Bangladesh pays." tail="Taka by default, local wallets at the counter and online, and receipts the VAT office accepts." />
       <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-16 lg:grid-cols-4">
         {FIGURES.map((f, i) => (
           <div key={f.value} data-reveal style={delay(i * 90)} className="cf-hairline-top pt-6">

@@ -6,20 +6,19 @@ import { Hero } from "./_sections/Hero";
 import { BuiltFor } from "./_sections/BuiltFor";
 import { Statement } from "./_sections/Statement";
 import { DayTour } from "./_sections/DayTour";
-import { Surfaces } from "./_sections/Surfaces";
-import { Story } from "./_sections/Story";
-import { Till } from "./_sections/Till";
-import { Office } from "./_sections/Office";
-import { Details } from "./_sections/Details";
+import { Flow } from "./_sections/Flow";
+import { Features } from "./_sections/Features";
+import { Counter } from "./_sections/Counter";
 import { Bangladesh } from "./_sections/Bangladesh";
 import { Pricing } from "./_sections/Pricing";
 import { Faq } from "./_sections/Faq";
 import { Close } from "./_sections/Close";
 
 /**
- * The Counterfoil website, v10: dark, smooth, scroll-driven. Spec: docs/website-v10.md (v9, v8 for the base).
- * The product is only ever real: films and captures of the running app in
- * public/website/dark. No drawn UI, no invented customers or figures.
+ * The Counterfoil website, v11: the product, live. Spec: docs/website-v11.md.
+ * Product UI is rendered from the app's own components in its own dark theme
+ * (see _components/frag.tsx); real captures appear only where a whole screen is
+ * the point (the hero's base plane, the Day tour). No invented customers or figures.
  */
 export default function WebsitePage() {
   return (
@@ -36,12 +35,10 @@ export default function WebsitePage() {
         <Container>
           <Perforation />
         </Container>
+        <Flow />
+        <Features />
+        <Counter />
         <DayTour />
-        <Surfaces />
-        <Story />
-        <Till />
-        <Office />
-        <Details />
         {/* Pricing and the questions slide up over Bangladesh like a new stub. */}
         <div className="relative">
           <StackUnder>

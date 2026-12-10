@@ -116,7 +116,14 @@ export function Phone({ children, className }: { children: ReactNode; className?
 }
 
 /** A quiet dark window around an OS recording or capture, UI large enough to read. */
-export function Browser({ children, className }: { children: ReactNode; className?: string }) {
+export function Browser({ children, className, chrome = true }: { children: ReactNode; className?: string; chrome?: boolean }) {
+  if (!chrome) {
+    return (
+      <div className={cn("cf-frame", className)}>
+        <div className="aspect-[1440/900]">{children}</div>
+      </div>
+    );
+  }
   return (
     <div className={cn("cf-frame", className)}>
       <div aria-hidden className="flex h-9 items-center gap-1.5 border-b border-[var(--cf-line)] bg-[#0f0f0e] px-3.5">

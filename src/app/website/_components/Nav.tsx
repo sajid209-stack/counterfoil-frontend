@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
 
 export const NAV_LINKS = [
-  { href: "#product", label: "Product" },
+  { href: "#features", label: "Product" },
   { href: "#till", label: "Till" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "Questions" },
