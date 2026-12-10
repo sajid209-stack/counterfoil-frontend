@@ -20181,3 +20181,22 @@ unitedcarriers as references. Spec and as-built: docs/website-v13.md.
 HorizonX and Higgsfield MCP servers are configured but wait on the owner's sign-in. The tear has a video slot for
 a generated clip, and generated imagery never replaces product UI. 69/69 browser checks pass; tsc, eslint, tokens,
 i18n and build are clean.
+
+---
+
+## Website v14 — One ticket's day (2026-12-10)
+
+The owner found v13 "so basic", so v14 is a redesign: more modern, smoother and catchier, with scroll motion.
+References: xtract, reflex, veylnacre and unitedcarriers. Spec and as-built: docs/website-v14.md.
+
+- **Ink → paper → ink.** In the hero, the full OS frame is tipped back under an ember perforation horizon,
+  with a dot-grid spotlight, and stands up as you scroll. A marquee of places follows, with a pause button.
+- **Tear → paper.** The Tear's ground floods to the brand's paper (#f5f2eb), so the stub lands on paper.
+- **Journey.** A pinned stage on paper walks one ticket through Book, Pay, Ticket, Gate and Close the day. A
+  dark device window crossfades between the real fragments, and a perforated track's bead follows the scroll.
+  It replaces Sell, Gate and Day and stacks under reduced motion and on phones.
+- **The rest.** The Bangladesh statement turns English into Bangla with the app's own strings, and the footer
+  ends on a giant wordmark cut by a perforation. Emil Kowalski's curves and press states are now kit tokens.
+- **Process.** Hero, Journey, the marquee, Bangladesh and the footer were built by Sonnet sub-agents and reviewed
+  here. Review fixed dead `#sell`/`#gate`/`#day` links and the wordmark overflowing at 320px.
+- **Verified.** 83/83 browser checks pass; tsc, eslint, tokens, i18n and build are clean.

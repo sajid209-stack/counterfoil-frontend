@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Banknote, Check, CreditCard, Minus, Plus, QrCode, ScanLine, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Qr } from "@/components/ui";
-import { Cell, Panel, Section } from "../_components/quiet";
+import { Section } from "../_components/quiet";
 import { useReducedMotion } from "../_components/motion";
 
 /* Try it: the visitor operates the till (sell, charge), then scans the tickets it
@@ -300,18 +300,35 @@ export function Try() {
 
   return (
     <Section id="try" title="Try the till." tail="Sell a ticket, then scan it at the gate.">
-      <Panel cols={2}>
-        <Cell stage="tall" stageClassName="cf-try-stage" title="Sell." body="Pick tickets and take payment.">
-          <Island label="Counterfoil Go till: choose tickets, then charge">
-            {sale ? <DoneView sale={sale} results={results} onScan={scan} onReset={reset} /> : <SellView onSold={setSale} />}
-          </Island>
-        </Cell>
-        <Cell stage="tall" stageClassName="cf-try-stage" title="Scan." body="Scan a ticket twice to see the second answer.">
-          <Island label="Counterfoil Go scanner at the gate">
-            <GateView gate={gate} hasTickets={!!sale} />
-          </Island>
-        </Cell>
-      </Panel>
+      {/* v14: two real devices on one desk — the Go till on a tablet, the gate
+          scanner on a phone — joined by a perforation. Each scan sends a bead
+          from the till to the gate before the answer lands. */}
+      <div data-reveal className="cf-try-desk">
+        <figure className="cf-try-device cf-try-tablet">
+          <div className="cf-try-screen">
+            <Island label="Counterfoil Go till: choose tickets, then charge">
+              {sale ? <DoneView sale={sale} results={results} onScan={scan} onReset={reset} /> : <SellView onSold={setSale} />}
+            </Island>
+          </div>
+          <figcaption className="cf-try-cap">
+            <strong>Sell.</strong> Pick tickets and take payment.
+          </figcaption>
+        </figure>
+        <div className="cf-try-link" aria-hidden>
+          <span className="cf-try-dash" />
+          {gate && <span key={gate.n} className="cf-try-bead" />}
+        </div>
+        <figure className="cf-try-device cf-try-phone">
+          <div className="cf-try-screen" data-kind={gate?.kind}>
+            <Island label="Counterfoil Go scanner at the gate">
+              <GateView gate={gate} hasTickets={!!sale} />
+            </Island>
+          </div>
+          <figcaption className="cf-try-cap">
+            <strong>Scan.</strong> Scan a ticket twice to see the second answer.
+          </figcaption>
+        </figure>
+      </div>
     </Section>
   );
 }

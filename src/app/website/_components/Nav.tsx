@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 import { Pill } from "./quiet";
 
 export const NAV_LINKS = [
-  { href: "#sell", label: "Product" },
-  { href: "#gate", label: "Workflow" },
+  { href: "#journey", label: "Product" },
+  { href: "#try", label: "Try it" },
   { href: "#bangladesh", label: "Bangladesh" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "Questions" },

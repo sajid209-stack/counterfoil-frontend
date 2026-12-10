@@ -25,7 +25,7 @@ const ROWS: { name: string; spans: TimelineSpan[] }[] = [
 ];
 const SEL_ENDS = [null, m(14, 30), m(15), m(15, 30), m(16), m(16), m(16)] as const;
 
-function CalendarFragment() {
+export function CalendarFragment() {
   const ref = useRef<HTMLDivElement>(null);
   const i = useLoop(ref, 7, [700, 350, 350, 350, 350, 2600, 600]);
   const end = SEL_ENDS[i];
@@ -57,7 +57,7 @@ const METHODS = [
   { value: "qr", label: "QR", hint: "Bangla QR shown to the guest" },
 ];
 
-function PaymentsFragment() {
+export function PaymentsFragment() {
   const ref = useRef<HTMLDivElement>(null);
   const i = useLoop(ref, 5, [1300, 1300, 1300, 1300, 1700]);
   const method = METHODS[Math.min(i, 3)];

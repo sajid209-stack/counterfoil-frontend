@@ -42,7 +42,7 @@ const TICKET = {
   referenceLabel: "Reservation reference",
 };
 
-function TicketFragment() {
+export function TicketFragment() {
   return (
     <div className="cf-g-pad">
       <Frag label="A QR ticket for General Admission, Adult, ready to share" bare fade="bottom" className="cf-g-fill">
@@ -56,7 +56,7 @@ function TicketFragment() {
   );
 }
 
-function CheckinFragment() {
+export function CheckinFragment() {
   const ref = useRef<HTMLDivElement>(null);
   // scan, let in, scan, refused
   const i = useLoop(ref, 4, [1300, 2200, 1300, 2400]);

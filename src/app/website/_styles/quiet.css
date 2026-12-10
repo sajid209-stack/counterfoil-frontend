@@ -464,3 +464,27 @@
 .cf-depth .cf-q-stage > * {
   translate: 0 calc(var(--d, 0) * -18px);
 }
+
+/* ── v14 motion tokens (Emil Kowalski's curves) and the press ──────────── */
+.cf-root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+.cf-q-pill,
+.cf-q-go {
+  transition-property: background-color, color, transform, box-shadow;
+}
+.cf-q-pill:active,
+.cf-q-go:active {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-out);
+}
+/* Browser surfaces carry the design too (impeccable craft floor). */
+.cf-root {
+  caret-color: #f94a00;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+.cf-root a {
+  text-underline-offset: 0.22em;
+}

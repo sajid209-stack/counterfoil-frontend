@@ -1,11 +1,13 @@
 "use client";
 
 import "../_styles/day.css";
+import "../_styles/bd.css";
 import { useRef } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
-import { Section, Panel, Cell } from "../_components/quiet";
+import { Section, Panel, Cell, Wrap } from "../_components/quiet";
+import { useScrollProgress } from "../_components/motion";
 import { Frag, useLoop } from "../_components/frag";
 
 /* v12 Bangladesh: three small stories of the real till. Labels are the app's
@@ -124,7 +126,52 @@ function VatFragment() {
   );
 }
 
+/* The statement. Strings are the till'''s own (messages/en|bn/pos.json):
+   pos.sheet.pickTickets "Choose tickets" / "টিকিট বাছুন"
+   pos.charge            "Take payment"   / "পেমেন্ট নিন"
+   pos.complete.print    "Print"          / "প্রিন্ট"
+   Each phrase flips at its own point of the pinned scroll (t = start of flip). */
+const STATEMENT = [
+  { en: "Choose tickets.", bn: "টিকিট বাছুন", t: 0.18 },
+  { en: "Take payment.", bn: "পেমেন্ট নিন", t: 0.42 },
+  { en: "Print.", bn: "প্রিন্ট", t: 0.66 },
+];
+
+function Statement() {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollProgress(ref, 1);
+  return (
+    <div ref={ref} className="cf-bd-wrap">
+      <div className="cf-bd-stage">
+        <Wrap className="w-full">
+          <div className="md:px-8">
+            <p className="cf-bd-st">
+              {STATEMENT.map((s) => (
+                <span key={s.en} className="cf-bd-ph">
+                  <span className="cf-bd-pair" style={{ "--t": s.t } as React.CSSProperties}>
+                    <span className="cf-bd-en">{s.en}</span>
+                    <span className="cf-bd-bn" lang="bn">{s.bn}</span>
+                  </span>
+                </span>
+              ))}
+            </p>
+          </div>
+        </Wrap>
+      </div>
+    </div>
+  );
+}
+
 export function Bangladesh() {
+  return (
+    <>
+      <Statement />
+      <BangladeshCells />
+    </>
+  );
+}
+
+function BangladeshCells() {
   return (
     <Section id="bangladesh" title="Made for how Bangladesh pays." tail="Taka by default, local wallets at the counter and online, receipts the VAT office accepts.">
       <Panel cols={3}>

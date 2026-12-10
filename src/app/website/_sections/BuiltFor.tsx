@@ -1,9 +1,13 @@
-import { Clapperboard, Flower2, Frame, Landmark, Map, Trophy, Waves, Disc3, type LucideIcon } from "lucide-react";
+"use client";
+
+import "../_styles/marquee.css";
+import { useState } from "react";
+import { Clapperboard, Flower2, Frame, Landmark, Map, Pause, Play, Trophy, Waves, Disc3, type LucideIcon } from "lucide-react";
 import { Wrap } from "../_components/quiet";
 
-/* v12: where Linear lists customer logos, Counterfoil lists the kinds of place
-   it runs — honest (no invented customers) and quiet: grey, one line, no motion
-   beyond the reveal. */
+/* v14: the kinds of place Counterfoil runs, as one slow row. Honest (no invented
+   customers). It moves for more than 5 s, so it has a visible pause button;
+   hover pauses it too; reduced motion gets a static wrapped row. */
 const VENUES: [LucideIcon, string][] = [
   [Landmark, "Museums"],
   [Trophy, "Turf and courts"],
@@ -15,24 +19,39 @@ const VENUES: [LucideIcon, string][] = [
   [Frame, "Exhibitions"],
 ];
 
-export function BuiltFor() {
+function Group({ hidden }: { hidden?: boolean }) {
   return (
-    <section aria-label="Built for" className="pt-20 md:pt-28">
+    <ul className="cf-mq-group" aria-hidden={hidden || undefined}>
+      {VENUES.map(([Icon, name]) => (
+        <li key={name} className="cf-mq-item">
+          <Icon aria-hidden size={20} strokeWidth={1.5} className="shrink-0" />
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function BuiltFor() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <section aria-label="Built for" className="pt-24 md:pt-36">
       <Wrap>
-        <div className="md:px-8">
+        <div className="cf-mq-head md:px-8">
           <p data-reveal className="text-[13px] text-[var(--cf-faint)]">
             Built for places that sell by the hour, the session and the day
           </p>
-          <ul data-reveal className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between">
-            {VENUES.map(([Icon, name]) => (
-              <li key={name} className="flex items-center gap-2.5 text-[16px] font-[510] tracking-[-0.01em] text-[var(--cf-body)] transition-colors duration-300 hover:text-[var(--cf-fg)]">
-                <Icon aria-hidden size={18} strokeWidth={1.5} className="shrink-0" />
-                {name}
-              </li>
-            ))}
-          </ul>
+          <button type="button" className="cf-mq-btn" aria-pressed={paused} aria-label="Pause the list of places" onClick={() => setPaused((v) => !v)}>
+            {paused ? <Play aria-hidden size={14} strokeWidth={1.75} /> : <Pause aria-hidden size={14} strokeWidth={1.75} />}
+          </button>
         </div>
       </Wrap>
+      <div data-reveal className="cf-mq" data-paused={paused ? "" : undefined}>
+        <div className="cf-mq-track">
+          <Group />
+          <Group hidden />
+        </div>
+      </div>
     </section>
   );
 }

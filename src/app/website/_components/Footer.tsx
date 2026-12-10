@@ -1,3 +1,4 @@
+import "../_styles/footer.css";
 import Link from "next/link";
 import { Wrap } from "./quiet";
 
@@ -7,9 +8,8 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Product",
     links: [
-      { label: "Selling", href: "#sell" },
-      { label: "Workflow", href: "#gate" },
-      { label: "Reporting", href: "#day" },
+      { label: "How it works", href: "#journey" },
+      { label: "Try the till", href: "#try" },
       { label: "Bangladesh", href: "#bangladesh" },
       { label: "Pricing", href: "#pricing" },
     ],
@@ -38,7 +38,7 @@ const link = "inline-flex min-h-11 items-center text-[13px] text-[var(--cf-body)
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--cf-line)]">
+    <footer className="cf-ft border-t border-[var(--cf-line)]">
       <Wrap className="pb-12 pt-14 md:pt-16">
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr] md:px-8">
           <div>
@@ -68,6 +68,14 @@ export function Footer() {
         </div>
         <p className="mt-16 text-[12px] text-[var(--cf-faint)] md:px-8">© 2026 Ternary Solutions</p>
       </Wrap>
+      {/* Decorative ground mark: the logotype is lowercase. The nav already carries the logo. */}
+      <div className="cf-ft-mark" aria-hidden>
+        <span className="cf-ft-word">counterfoil</span>
+        <span className="cf-ft-perf" />
+        <span className="cf-ft-notch" data-s="l" />
+        <span className="cf-ft-notch" data-s="r" />
+        <span className="cf-ft-bead" />
+      </div>
     </footer>
   );
 }

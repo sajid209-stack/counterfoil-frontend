@@ -1,0 +1,409 @@
+/* v14 · Journey. One input: --p (0 → 1), written by useScrollProgress on
+   .cf-j. The ticket rests on station k at p = .1 + .2k. Ground is the brand's
+   paper; the device window is the app's dark surface. */
+
+.cf-j {
+  --p: 0;
+  --t: clamp(0, (var(--p) - 0.1) / 0.8, 1);
+  --j-paper: #f5f2eb;
+  --j-ink: #141413;
+  --j-2: #5f5b53;
+  --j-mute: #6b665d;
+  --j-line: rgb(20 20 19 / 0.14);
+  --j-ember: #f94a00;
+  --j-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Title reads these */
+  --cf-fg: var(--j-ink);
+  --cf-body: var(--j-2);
+  position: relative;
+  background: var(--j-paper);
+  color: var(--j-ink);
+}
+.cf-j :focus-visible {
+  outline: 2px solid var(--j-ink);
+  outline-offset: 3px;
+}
+.cf-j .cf-q-title .cf-q-tail {
+  color: var(--j-2);
+}
+.cf-j-title.cf-q-h2 {
+  font-size: clamp(2rem, 2.9vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.cf-j-title .cf-q-tail {
+  font-size: 0.46em;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  font-weight: 450;
+  margin-top: 14px;
+  max-width: 24em;
+}
+
+/* ── the device window (the app's dark surface) ───────────────────────── */
+.cf-j-win {
+  --cf-fg: #f7f8f8;
+  --cf-body: #8a8f98;
+  --cf-line: rgb(255 255 255 / 0.08);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b0c0d;
+  box-shadow:
+    0 0 0 1px rgb(20 20 19 / 0.9),
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 40px 70px -36px rgb(20 20 19 / 0.5),
+    0 12px 24px -12px rgb(20 20 19 / 0.25);
+}
+.cf-j-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: #9a9fa8;
+}
+.cf-j-route {
+  animation: cf-j-route 380ms var(--j-ease) both;
+}
+@keyframes cf-j-route {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.cf-j-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+/* the fragments are cut for a cell; in the window they sit flat */
+.cf-j-view .cf-fade-bottom,
+.cf-j-view .cf-sl-fill.cf-fade-bottom,
+.cf-j-view .cf-g-fill.cf-fade-bottom,
+.cf-j-view .cf-day-stagefill > .cf-frag.cf-fade-bottom {
+  mask-image: none;
+}
+.cf-j-view .cf-sl-pad,
+.cf-j-view .cf-g-pad,
+.cf-j-view .cf-day-stagefill {
+  inset: 24px;
+}
+.cf-j-view .cf-frag-surface {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+}
+
+/* crossfade: opacity + blur + a little scale, 380ms */
+.cf-j-panel {
+  position: absolute;
+  inset: 0;
+}
+.cf-j-in {
+  animation: cf-j-in 380ms var(--j-ease) both;
+}
+.cf-j-out {
+  pointer-events: none;
+  animation: cf-j-out 380ms var(--j-ease) both;
+}
+@keyframes cf-j-in {
+  from { opacity: 0; filter: blur(6px); transform: scale(0.98); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes cf-j-out {
+  from { opacity: 1; filter: blur(0); transform: none; }
+  to { opacity: 0; filter: blur(6px); transform: scale(0.98); }
+}
+
+/* ── pinned stage ─────────────────────────────────────────────────────── */
+.cf-j[data-mode="pin"] {
+  height: 600vh;
+}
+.cf-j-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  padding: 88px 0 28px;
+}
+.cf-j-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.cf-j-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+}
+.cf-j-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cf-j-main > .cf-j-win {
+  width: 100%;
+  height: min(100%, 560px);
+}
+
+/* station list */
+.cf-j-nav {
+  margin-top: clamp(24px, 4vh, 44px);
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--j-line);
+}
+.cf-j-nav > li {
+  border-bottom: 1px solid var(--j-line);
+}
+.cf-j-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 0 14px 20px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--j-mute);
+  transition: color 240ms var(--j-ease);
+}
+.cf-j-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--j-ember);
+  transform: scaleY(0);
+  transition: transform 300ms var(--j-ease);
+}
+.cf-j-btn[data-on]::before {
+  transform: scaleY(1);
+}
+.cf-j-btn:hover {
+  color: var(--j-ink);
+}
+.cf-j-btn:active .cf-j-name {
+  transform: scale(0.985);
+}
+.cf-j-btn[data-on] {
+  color: var(--j-ink);
+}
+.cf-j-name {
+  display: block;
+  transform-origin: left center;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  transition: transform 160ms var(--j-ease);
+}
+.cf-j-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 380ms var(--j-ease);
+}
+.cf-j-body > span {
+  overflow: hidden;
+  min-height: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--j-2);
+  max-width: 30em;
+  opacity: 0;
+  transition: opacity 240ms var(--j-ease);
+}
+.cf-j-btn[data-on] .cf-j-body {
+  grid-template-rows: 1fr;
+}
+.cf-j-btn[data-on] .cf-j-body > span {
+  opacity: 1;
+  padding-top: 6px;
+  transition-delay: 90ms;
+}
+
+/* ── the perforated track ─────────────────────────────────────────────── */
+.cf-j-track {
+  position: relative;
+  flex: none;
+  height: 68px;
+  margin: 22px 64px 0;
+}
+.cf-j-rail,
+.cf-j-ember {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(20 20 19 / 0.3) 0 6px, transparent 6px 12px);
+}
+.cf-j-ember {
+  background: repeating-linear-gradient(90deg, var(--j-ember) 0 6px, transparent 6px 12px);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--t) * 100%), transparent calc(var(--t) * 100%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--t) * 100%), transparent calc(var(--t) * 100%));
+}
+.cf-j-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cf-j-tick {
+  position: absolute;
+  top: 0;
+  left: calc(var(--k) * 100%);
+  transform: translateX(-50%);
+}
+.cf-j-tick button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 0 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--j-mute);
+  transition: color 240ms var(--j-ease);
+}
+.cf-j-tick i {
+  display: block;
+  width: 2px;
+  height: 14px;
+  margin-top: 8px;
+  background: rgb(20 20 19 / 0.3);
+  transition: background-color 240ms var(--j-ease);
+}
+.cf-j-tick[data-state="past"] i {
+  background: var(--j-ember);
+}
+.cf-j-tick[data-state="now"] button,
+.cf-j-tick[data-state="past"] button {
+  color: var(--j-ink);
+}
+.cf-j-tick[data-state="now"] i {
+  background: transparent;
+}
+.cf-j-bead {
+  position: absolute;
+  top: 15px;
+  left: calc(var(--t) * 100%);
+  width: 34px;
+  height: 20px;
+  margin: -10px 0 0 -17px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgb(249 74 0 / 0.35));
+  will-change: left;
+}
+/* a ticket: notched at both ends, a stub line inside */
+.cf-j-bead > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 69%, rgb(20 20 19 / 0.45) 69% 71%, transparent 71%),
+    var(--j-ember);
+  -webkit-mask:
+    radial-gradient(circle at 0 50%, transparent 3.5px, #000 4px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 3.5px, #000 4px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 50%, transparent 3.5px, #000 4px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 3.5px, #000 4px) right / 51% 100% no-repeat;
+}
+
+/* shorter screens: tighten the stage */
+@media (max-height: 760px) {
+  .cf-j-pin { padding-top: 76px; }
+  .cf-j-btn { padding-block: 10px; }
+  .cf-j-name { font-size: 19px; }
+  .cf-j-track { margin-top: 12px; }
+}
+
+/* ── stacked: phones, tablets, reduced motion ─────────────────────────── */
+.cf-j[data-mode="stack"] {
+  padding: 88px 0 96px;
+}
+@media (max-width: 1023px) {
+  .cf-j[data-mode="pin"] { height: auto; }
+  .cf-j[data-mode="pin"] .cf-j-pin { position: relative; height: auto; }
+}
+.cf-j-stack .cf-j-title.cf-q-h2 {
+  max-width: 14em;
+}
+.cf-j-list {
+  position: relative;
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0 0 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+/* the dashed rail on the left edge, a bead per station */
+.cf-j-list::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, rgb(20 20 19 / 0.3) 0 6px, transparent 6px 12px);
+}
+.cf-j-st {
+  position: relative;
+  scroll-margin-top: 88px;
+}
+.cf-j-st::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--j-ember);
+  box-shadow: 0 0 0 4px var(--j-paper);
+}
+.cf-j-st h3 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--j-ink);
+}
+.cf-j-st p {
+  margin: 6px 0 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--j-2);
+  max-width: 34em;
+}
+.cf-j-st .cf-j-win {
+  height: 380px;
+}
+@media (min-width: 640px) {
+  .cf-j-st .cf-j-win { height: 440px; max-width: 760px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-j-in, .cf-j-out, .cf-j-route { animation: none; }
+  .cf-j-btn, .cf-j-btn::before, .cf-j-body, .cf-j-body > span, .cf-j-tick button, .cf-j-tick i { transition: none; }
+}

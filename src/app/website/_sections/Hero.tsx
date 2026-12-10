@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import "../_styles/hero.css";
 import { Clock } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Frag, useLoop } from "../_components/frag";
 import { ArrowGlyph, Pill, Wrap, stagger } from "../_components/quiet";
 
-/* v12 hero. Linear's composition: a short left-aligned headline, two pills, a
+/* v14 hero: centred headline whose words rise out of masks, a cursor-lit dot grid,
+   an ember perforation horizon, and the app frame standing up as the page scrolls
+   (--hp, 0 to 1, written on the section; every transform is derived in hero.css).
+   v12 notes follow.
+
+   v12 hero. Linear's composition: a short left-aligned headline, two pills, a
    "New" link on the right, then the product in one flat window.
 
    The window is the real OS calendar (a capture, resting quiet) with the live
@@ -74,17 +80,22 @@ function BookingPanel() {
   );
 }
 
-/** --cf-h on the element: 0 at the top of the page, 1 one screen down. Reduced motion: 0. */
-function useLift() {
-  const ref = useRef<HTMLDivElement>(null);
+/** --hp on the section: 0 at the top of the page, 1 once ~70vh have scrolled by.
+    Reduced motion: 1 (flat), no listener. CSS derives every transform from it. */
+function useStandUp() {
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--hp", "1");
+      return;
+    }
     let frame = 0;
     const measure = () => {
       frame = 0;
-      el.style.setProperty("--cf-h", Math.min(1, Math.max(0, window.scrollY / window.innerHeight)).toFixed(4));
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.7)));
+      el.style.setProperty("--hp", p.toFixed(4));
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -101,6 +112,25 @@ function useLift() {
   return ref;
 }
 
+/** --hx / --hy on the ground: the spotlight follows a fine pointer (CSS adds the lag). */
+function useSpotlight(section: RefObject<HTMLElement | null>, ground: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const host = section.current;
+    const g = ground.current;
+    if (!host || !g) return;
+    const mq = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (!mq.matches) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = host.getBoundingClientRect();
+      g.style.setProperty("--hx", `${e.clientX - r.left}px`);
+      g.style.setProperty("--hy", `${e.clientY - r.top}px`);
+    };
+    host.addEventListener("pointermove", move);
+    return () => host.removeEventListener("pointermove", move);
+  }, [section, ground]);
+}
+
 /** Scale the panel's 380px layout to the width the window gives it. */
 function usePanelScale() {
   const ref = useRef<HTMLDivElement>(null);
@@ -114,49 +144,77 @@ function usePanelScale() {
   return ref;
 }
 
+const HEADLINE = [["Run", "the", "places"], ["that", "sell", "time."]];
+
 export function Hero() {
-  const lift = useLift();
+  const section = useStandUp();
+  const ground = useRef<HTMLDivElement>(null);
+  useSpotlight(section, ground);
   const panel = usePanelScale();
+  let word = 0;
   return (
-    <section aria-label="Counterfoil" className="relative -mt-16 pt-[152px] md:pt-[200px]">
-      <Wrap>
-        <div className="md:px-8">
-          <h1 className="cf-q-h1 max-w-[720px]">
-            <span className="cf-q-in block" style={stagger(80)}>
-              Run the places
-            </span>
-            <span className="cf-q-in block" style={stagger(160)}>
-              that sell time.
-            </span>
+    <section ref={section} aria-label="Counterfoil" className="cf-h relative -mt-16 pt-[120px] md:pt-[116px]">
+      <div ref={ground} className="cf-h-ground" aria-hidden>
+        <div className="cf-h-glow" />
+        <div className="cf-h-dots" />
+      </div>
+      <Wrap className="relative">
+        <div className="flex flex-col items-center text-center">
+          <Link href="/website#journey" className="cf-h-fade cf-q-new" style={stagger(40)}>
+            <span className="cf-q-new-tag">New</span>
+            Write-offs and on-the-spot refunds
+            <ArrowGlyph size={12} />
+          </Link>
+          <h1 className="cf-q-h1 mt-7 max-w-[820px]">
+            {HEADLINE.map((line, li) => (
+              <span key={li} className="block">
+                {line.map((w, wi) => (
+                  <span key={w + wi}>
+                    {wi > 0 && " "}
+                    <span className="cf-h-w">
+                      <span className="cf-h-wi" style={{ "--i": word++ } as CSSProperties}>
+                        {w}
+                      </span>
+                    </span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
-          <p className="cf-q-in cf-q-lead mt-6 max-w-[520px]" style={stagger(260)}>
+          <p className="cf-h-fade cf-q-lead mt-6 max-w-[520px]" style={stagger(420)}>
             Tickets, sessions, courts and tours — sold at the counter and online, scanned at the gate, closed by night.
           </p>
-          <div className="mt-9 flex flex-wrap items-center justify-between gap-6">
-            <div className="cf-q-in flex flex-wrap items-center gap-3" style={stagger(340)}>
-              <Pill href="/sign-up">Start free</Pill>
-              <Pill href="/" variant="quiet">
-                See the live demo
-              </Pill>
-            </div>
-            <Link href="/website#gate" className="cf-q-in cf-q-new" style={stagger(420)}>
-              <span className="cf-q-new-tag">New</span>
-              Write-offs and on-the-spot refunds
-              <ArrowGlyph size={12} />
-            </Link>
+          <div className="cf-h-fade cf-h-cta mt-9 flex flex-wrap items-center justify-center gap-3" style={stagger(500)}>
+            <Pill href="/sign-up">Start free</Pill>
+            <Pill href="/" variant="quiet">
+              See the live demo
+            </Pill>
           </div>
         </div>
 
-        {/* The window. Decorative as a whole; each layer names what it shows. */}
-        <div ref={lift} className="cf-q-hero-stage">
-          <div className="cf-q-window">
-            <div className="cf-q-window-base">
+        {/* The stage: an ember perforation horizon behind the tipped-back app frame. */}
+        <div className="cf-h-stage">
+          <div className="cf-h-horizon" aria-hidden>
+            <svg viewBox="0 0 1600 240" preserveAspectRatio="none" fill="none">
+              <defs>
+                <filter id="cf-h-blur" x="-5%" y="-60%" width="110%" height="220%">
+                  <feGaussianBlur stdDeviation="7" />
+                </filter>
+              </defs>
+              <path className="cf-h-arc-glow" d={ARC} pathLength={1000} filter="url(#cf-h-blur)" />
+              <path className="cf-h-arc" d={ARC} pathLength={1000} />
+              <path className="cf-h-bead-glow" d={ARC} pathLength={1000} filter="url(#cf-h-blur)" />
+              <path className="cf-h-bead" d={ARC} pathLength={1000} />
+            </svg>
+          </div>
+          <div className="cf-h-window">
+            <div className="cf-h-window-base">
               <Frag bare label="The Counterfoil calendar: a week of bookings across courts, lanes and tours" className="h-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/website/dark/os-calendar.jpg" alt="" width={2880} height={1800} decoding="async" fetchPriority="high" className="h-full w-full object-cover object-left-top" />
               </Frag>
             </div>
-            <div ref={panel} className="cf-q-window-panel">
+            <div ref={panel} className="cf-h-panel">
               <Frag label="The new booking panel: choose what to book for Sunday 13 December, 2:00 to 4:15 PM" className="h-full">
                 <BookingPanel />
               </Frag>
@@ -167,3 +225,5 @@ export function Hero() {
     </section>
   );
 }
+
+const ARC = "M -40 232 C 380 40 1220 40 1640 232";

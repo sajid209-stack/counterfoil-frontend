@@ -30,7 +30,7 @@ const RANGES = [
   { value: "30", label: "30 days", n: 30 },
 ] as const;
 
-function SalesFragment() {
+export function SalesFragment() {
   const ref = useRef<HTMLDivElement>(null);
   const i = useLoop(ref, 3, [2800, 2800, 3400], { rest: 2 });
   const range = RANGES[i];
