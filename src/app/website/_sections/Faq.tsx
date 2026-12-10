@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { Title, Wrap } from "../_components/quiet";
+import { Heading, Section, delay } from "../_components/ui";
 
 const QA: { q: string; a: string }[] = [
   {
@@ -29,42 +29,40 @@ const QA: { q: string; a: string }[] = [
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" aria-label="Questions" className="cf-q-section scroll-mt-20">
-      <Wrap>
-        <div className="grid gap-12 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <Title title="Questions." tail="Asked by venues before they switch." />
-          <div data-reveal className="border-b border-[var(--cf-line)]">
-            {QA.map(({ q, a }, i) => {
-              const isOpen = open === i;
-              return (
-                <div key={q} className="border-t border-[var(--cf-line)]">
-                  <h3>
-                    <button
-                      type="button"
-                      id={`faq-q-${i}`}
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-a-${i}`}
-                      onClick={() => setOpen(isOpen ? null : i)}
-                      className="flex min-h-[60px] w-full items-center justify-between gap-6 py-3 text-left text-[16px] font-[510] text-[var(--cf-fg)] transition-colors duration-200 hover:text-[var(--cf-2)]"
-                    >
-                      {q}
-                      <span aria-hidden className={cn("relative h-3.5 w-3.5 shrink-0 text-[var(--cf-body)] transition-transform duration-500 ease-[var(--cf-ease)]", isOpen && "rotate-45")}>
-                        <span className="absolute left-0 top-1/2 h-px w-3.5 -translate-y-1/2 bg-current" />
-                        <span className="absolute left-1/2 top-0 h-3.5 w-px -translate-x-1/2 bg-current" />
-                      </span>
-                    </button>
-                  </h3>
-                  <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn("grid transition-[grid-template-rows] duration-500 ease-[var(--cf-ease)]", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                    <div className="overflow-hidden">
-                      <p className={cn("max-w-[600px] pb-6 text-[15px] leading-[1.65] text-[var(--cf-body)] transition-[opacity,transform] duration-500 ease-[var(--cf-ease)]", isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>{a}</p>
-                    </div>
+    <Section id="faq">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+        <Heading title="Questions" />
+        <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">
+          {QA.map(({ q, a }, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={q} className="cf-hairline-top">
+                <h3>
+                  <button
+                    type="button"
+                    id={`faq-q-${i}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-a-${i}`}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex min-h-[60px] w-full items-center justify-between gap-6 py-3 text-left text-[17px] font-medium text-[var(--cf-fg)] transition-colors duration-200 hover:text-[var(--cf-body)]"
+                  >
+                    {q}
+                    <span aria-hidden className={cn("relative h-4 w-4 shrink-0 transition-[transform,color] duration-500 ease-[var(--cf-ease)]", isOpen && "rotate-[135deg] text-[var(--cf-accent-text)]")}>
+                      <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
+                      <span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current" />
+                    </span>
+                  </button>
+                </h3>
+                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn("grid transition-[grid-template-rows] duration-500 ease-[var(--cf-ease)]", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                  <div className="overflow-hidden">
+                    <p className={cn("cf-body max-w-[640px] pb-6 transition-[opacity,transform] duration-500 ease-[var(--cf-ease)]", isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>{a}</p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
-      </Wrap>
-    </section>
+      </div>
+    </Section>
   );
 }

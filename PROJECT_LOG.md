@@ -20200,3 +20200,10 @@ References: xtract, reflex, veylnacre and unitedcarriers. Spec and as-built: doc
 - **Process.** Hero, Journey, the marquee, Bangladesh and the footer were built by Sonnet sub-agents and reviewed
   here. Review fixed dead `#sell`/`#gate`/`#day` links and the wordmark overflowing at 320px.
 - **Verified.** 83/83 browser checks pass; tsc, eslint, tokens, i18n and build are clean.
+
+---
+
+## Website: back to v9 (2026-12-10)
+
+The owner asked to bring back v9 (smooth scroll, pinned gallery, scroll-lit text). `src/app/website` was restored
+exactly from f3d5c65; nothing outside it had changed since. v10–v14 stay in git (v14 = 31d09e2).

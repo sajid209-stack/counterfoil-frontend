@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./website.css";
-import "./_styles/quiet.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Counterfoil — runs the places that sell time" },
