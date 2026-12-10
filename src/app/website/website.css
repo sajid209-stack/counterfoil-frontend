@@ -1362,3 +1362,163 @@ html.cf-lenis body {
     transform: translate3d(0, calc(var(--d) * -1.05em), 0);
   }
 }
+
+/* ══ v10 kit ══════════════════════════════════════════════════════════════ */
+
+/* Taka: Inter has no ৳, so let it fall to Hind Siliguri, never to a system face. */
+.cf-root {
+  font-family: var(--font-inter), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* A raised band that fades in and out instead of starting on a hard line. */
+.cf-band {
+  background: linear-gradient(180deg, transparent, var(--cf-raise) 160px, var(--cf-raise) calc(100% - 160px), transparent);
+}
+
+/* Masked headings: each word rises out of its own line when the heading is
+   first seen. The h2 keeps its plain text as aria-label. */
+.cf-maskh .cf-mw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.cf-maskh .cf-mw > span {
+  display: inline-block;
+}
+.cf-ready .cf-maskh[data-reveal] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.cf-ready .cf-maskh .cf-mw > span {
+  transform: translate3d(0, 110%, 0) rotate(4deg);
+  transform-origin: 0 100%;
+  transition: transform 1000ms var(--cf-ease);
+  transition-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+.cf-ready .cf-maskh[data-shown] .cf-mw > span {
+  transform: none;
+}
+
+/* Perforation: punched holes and a dashed tear line that draws itself. */
+.cf-perf {
+  --cf-draw: clamp(0, calc((var(--cf-p, 1) - 0.15) * 2.6), 1);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 24px;
+}
+.cf-perf-hole {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--cf-line-strong);
+  background: radial-gradient(circle, rgb(0 0 0 / 0.6), transparent 70%);
+  opacity: calc(0.3 + var(--cf-draw) * 0.7);
+  transform: scale(calc(0.6 + var(--cf-draw) * 0.4));
+}
+.cf-perf-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--cf-line-strong) 0 7px, transparent 7px 14px);
+  clip-path: inset(0 calc((1 - var(--cf-draw)) * 100%) 0 0);
+}
+.cf-perf-glint {
+  position: absolute;
+  top: -2px;
+  left: calc(var(--cf-draw) * 100%);
+  width: 140px;
+  height: 5px;
+  margin-left: -140px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, rgb(255 138 76 / 0.9));
+  filter: blur(1.5px);
+  opacity: calc((1 - var(--cf-draw)) * 4);
+}
+
+/* Cursor ring (fine pointers; mounted hidden until the first move). */
+.cf-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.cf-cursor[data-on] {
+  opacity: 1;
+}
+.cf-cursor > span {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  transition:
+    transform 400ms var(--cf-ease),
+    background-color 400ms ease,
+    box-shadow 400ms ease;
+}
+.cf-cursor[data-hot] > span {
+  transform: scale(1.7);
+  background: rgb(249 74 0 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 138 76 / 0.55);
+}
+.cf-cursor[data-down] > span {
+  transform: scale(0.8);
+}
+
+/* Stacked chapters. */
+@media (min-width: 768px) {
+  .cf-stack-under {
+    position: sticky;
+    z-index: 0;
+  }
+  .cf-stack-under-inner {
+    transform-origin: 50% 100%;
+    transform: scale(calc(1 - var(--cf-cover, 0) * 0.06));
+    opacity: calc(1 - var(--cf-cover, 0) * 0.65);
+    will-change: transform, opacity;
+  }
+}
+.cf-stack-over {
+  position: relative;
+  z-index: 1;
+  background: var(--cf-raise);
+}
+@media (min-width: 768px) {
+  .cf-stack-over {
+    border-radius: 40px 40px 0 0;
+    box-shadow:
+      0 -1px 0 var(--cf-line-strong),
+      0 -60px 120px -20px rgb(0 0 0 / 0.85);
+  }
+}
+.cf-stack-over::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 160px;
+  background: linear-gradient(transparent, var(--cf-bg));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-ready .cf-maskh .cf-mw > span {
+    transform: none;
+    transition: none;
+  }
+  .cf-perf {
+    --cf-draw: 1;
+  }
+  .cf-cursor {
+    display: none;
+  }
+}

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import "../_styles/story.css";
 import { cn } from "@/lib/cn";
 import { Container, Heading } from "../_components/ui";
 import { Browser, Clip, Phone, Still } from "../_components/media";
-import { RollingNumber, scrollToTarget, useScrollProgress } from "../_components/motion";
+import { scrollToTarget, useScrollProgress } from "../_components/motion";
 
 const STEPS = [
   { title: "Book", body: "A guest picks a time online or at the desk. The calendar shows only what fits." },
@@ -29,7 +30,7 @@ function StepMedia({ i, active }: { i: number; active: boolean }) {
   }
   const p = PHONES[i - 1];
   return (
-    <Phone className="w-[calc(min(500px,58vh)*0.4613)] min-w-[190px]">
+    <Phone className="cfs-phone min-w-[190px]">
       <Still name={p.name} alt={p.alt} />
     </Phone>
   );
@@ -132,21 +133,23 @@ export function Story() {
                   </ol>
                 </div>
               </div>
-              <div className="relative h-[min(500px,58vh)] w-full" style={{ ["--cf-step" as string]: active }}>
-                <div aria-hidden className="cf-story-glow" />
-                <div aria-hidden className="cf-story-num">
-                  <RollingNumber value={String(active + 1).padStart(2, "0")} />
+              <div className="cfs-stage">
+                <div aria-hidden className="cfs-glow" />
+                <div className="cfs-window">
+                  {STEPS.map((s, i) => (
+                    <div
+                      key={s.title}
+                      aria-hidden={active !== i}
+                      data-state={active === i ? "active" : i < active ? "past" : "next"}
+                      className="cfs-item"
+                    >
+                      <StepMedia i={i} active={active === i} />
+                    </div>
+                  ))}
                 </div>
-                {STEPS.map((s, i) => (
-                  <div
-                    key={s.title}
-                    aria-hidden={active !== i}
-                    data-state={active === i ? "active" : i < active ? "past" : "next"}
-                    className="cf-stage-item absolute inset-0 flex items-center justify-center"
-                  >
-                    <StepMedia i={i} active={active === i} />
-                  </div>
-                ))}
+                <p aria-live="polite" className="cfs-caption">
+                  Step {active + 1} of {STEPS.length} · {STEPS[active].title}
+                </p>
               </div>
             </div>
           </Container>

@@ -20124,3 +20124,15 @@ more animated and scroll motion. Spec + as-built: `docs/website-v9.md`.
 - Still real product only; reduced motion shows every end state.
 - **Verified**: 28 v9 motion checks + 20 v8 checks green (incl. no x-overflow 320–1440, no console
   errors, reduced-motion states); tsc, eslint, tokens, i18n and `npm run build` clean.
+
+---
+
+## Website v10 (2026-12-10)
+
+A hard review of v9 first (docs/website-v10.md §1), then fixes and new motion. Composition: the hero frame rises into the
+first screen, the pulse dot and the Story's giant numeral (both stock tropes) are gone, raised bands fade instead of
+starting on a hard line, and ৳ renders in Hind Siliguri. Motion: headings rise word by word out of a mask; a ticket
+perforation draws itself between chapters; a new pinned **Day tour** moves a camera over the real dashboard capture
+(whole screen → stat tiles → sales chart → activity) with captions; Story swaps screens as a film reel; Pricing and the
+questions slide up over Bangladesh as a stacked panel; a soft cursor ring follows fine pointers. Reduced motion shows
+every end state. Story and Day tour were built by Sonnet sub-agents and reviewed here.

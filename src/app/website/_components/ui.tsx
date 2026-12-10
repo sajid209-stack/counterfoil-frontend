@@ -35,7 +35,7 @@ export function Section({
     <section
       id={id}
       aria-label={label}
-      className={cn("relative scroll-mt-20 py-24 md:py-36", tone === "raise" && "bg-[var(--cf-raise)]", className)}
+      className={cn("relative scroll-mt-20 py-24 md:py-36", tone === "raise" && "cf-band", className)}
     >
       {bare ? children : <Container>{children}</Container>}
     </section>
@@ -69,9 +69,22 @@ export function Heading({
           {eyebrow}
         </p>
       )}
-      <H data-reveal style={delay(70)} className={H === "h1" ? "cf-display" : "cf-h2"}>
-        {title}
-      </H>
+      {typeof title === "string" ? (
+        <H data-reveal aria-label={title} className={cn("cf-maskh", H === "h1" ? "cf-display" : "cf-h2")}>
+          {title.split(" ").map((w, i, all) => (
+            <Fragment key={i}>
+              <span aria-hidden className="cf-mw">
+                <span style={{ ["--i" as string]: i }}>{w}</span>
+              </span>
+              {i < all.length - 1 ? " " : ""}
+            </Fragment>
+          ))}
+        </H>
+      ) : (
+        <H data-reveal style={delay(70)} className={H === "h1" ? "cf-display" : "cf-h2"}>
+          {title}
+        </H>
+      )}
       {lead && (
         <p data-reveal style={delay(140)} className={cn("cf-lead mt-6", center && "mx-auto max-w-[620px]")}>
           {lead}

@@ -1,0 +1,53 @@
+/* Story stage: a vertical film reel inside a soft window. */
+.cfs-stage {
+  --cfs-h: min(640px, 72vh);
+  position: relative;
+  width: 100%;
+}
+.cfs-window {
+  position: relative;
+  height: calc(var(--cfs-h) + 112px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%);
+}
+.cfs-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+.cfs-item[data-state="active"] { opacity: 1; transform: translateY(0) scale(1); }
+.cfs-item[data-state="past"] { opacity: 0; transform: translateY(-12%) scale(0.96); pointer-events: none; }
+.cfs-item[data-state="next"] { opacity: 0; transform: translateY(12%) scale(0.96); pointer-events: none; }
+.cfs-phone { width: calc(var(--cfs-h) * 0.4613); }
+.cfs-glow {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cfs-h) / 2 + 56px);
+  width: min(560px, 100%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.14), transparent 70%);
+  pointer-events: none;
+}
+.cfs-caption {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cf-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfs-item,
+  .cfs-item[data-state="past"],
+  .cfs-item[data-state="next"] {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
+  .cfs-item[data-state="past"],
+  .cfs-item[data-state="next"] { opacity: 0; }
+}

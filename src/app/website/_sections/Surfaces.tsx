@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { Fragment, useCallback, useRef, useState } from "react";
 import { Container, delay } from "../_components/ui";
 import { Still } from "../_components/media";
 import { PinnedTrack, Spotlight } from "../_components/motion";
@@ -8,6 +8,8 @@ import { PinnedTrack, Spotlight } from "../_components/motion";
 /* v9: the platform as a pinned gallery. The stage holds still while the
    reader scrolls; the cards slide past sideways, each a real capture. */
 type Card = { kicker: string; title: string; body: string; still: string; alt: string; fit: string; phone?: boolean };
+const TITLE = "One system for the office, the till and the web.";
+
 const CARDS: Card[] = [
   { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top" },
   { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", phone: true },
@@ -43,8 +45,15 @@ export function Surfaces() {
               <p data-reveal className="cf-eyebrow mb-5">
                 The platform
               </p>
-              <h2 data-reveal style={delay(70)} className="cf-h2">
-                One system for the office, the till and the web.
+              <h2 data-reveal aria-label={TITLE} className="cf-maskh cf-h2">
+                {TITLE.split(" ").map((w, i, all) => (
+                  <Fragment key={i}>
+                    <span aria-hidden className="cf-mw">
+                      <span style={{ ["--i" as string]: i }}>{w}</span>
+                    </span>
+                    {i < all.length - 1 ? " " : ""}
+                  </Fragment>
+                ))}
               </h2>
               <p data-reveal style={delay(140)} className="cf-lead mt-6 max-w-[620px]">
                 Set prices and capacity once. The counter, your storefront and every marketplace sell from the same calendar, so nothing is ever sold twice.

@@ -7,7 +7,7 @@ const LINES = ["Start selling with", "Counterfoil today."];
 export function Close() {
   return (
     <ScrollVar className="cf-close-wrap relative">
-      <Section id="close" className="overflow-hidden border-t border-[var(--cf-line)] text-center" label="Start selling">
+      <Section id="close" className="overflow-hidden text-center" label="Start selling">
         <div aria-hidden className="cf-grid-bg" />
         <div aria-hidden className="cf-close-floor">
           <div className="cf-floor" />

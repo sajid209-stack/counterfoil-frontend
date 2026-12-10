@@ -631,3 +631,132 @@ export function ExpandOnScroll({ children, className }: { children: React.ReactN
     </div>
   );
 }
+
+/* ── v10 additions ─────────────────────────────────────────────────────────── */
+
+/**
+ * The brand's own line: the perforation a counterfoil is torn along. Two
+ * punched holes and a dashed rule that draws itself across as it scrolls
+ * through the screen (`.cf-perf`, driven by --cf-p). Decoration only.
+ */
+export function Perforation({ className }: { className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollProgress(ref);
+  return (
+    <div ref={ref} aria-hidden className={`cf-perf ${className ?? ""}`}>
+      <span className="cf-perf-hole" />
+      <span className="cf-perf-line">
+        <span className="cf-perf-glint" />
+      </span>
+      <span className="cf-perf-hole" />
+    </div>
+  );
+}
+
+/**
+ * A soft ring that trails a mouse pointer and swells over anything clickable.
+ * Fine pointers only, never under reduced motion; the native cursor stays, so
+ * nothing about pointing changes — the ring is only light following the hand.
+ */
+export function CursorRing() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia(REDUCE).matches) return;
+    let x = -100;
+    let y = -100;
+    let cx = -100;
+    let cy = -100;
+    let raf = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.2;
+      cy += (y - cy) * 0.2;
+      el.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.2 ? requestAnimationFrame(loop) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      x = e.clientX;
+      y = e.clientY;
+      if (cx < -50) {
+        cx = x;
+        cy = y;
+      }
+      el.dataset.on = "";
+      const hot = (e.target as Element | null)?.closest?.("a, button, [role=tab], [role=radio], summary");
+      if (hot) el.dataset.hot = "";
+      else delete el.dataset.hot;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    const leave = () => delete el.dataset.on;
+    const down = () => (el.dataset.down = "");
+    const up = () => delete el.dataset.down;
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+    };
+  }, []);
+  return (
+    <div ref={ref} aria-hidden className="cf-cursor">
+      <span />
+    </div>
+  );
+}
+
+/**
+ * Stacked chapters: the wrapped section stays put (sticky, its bottom edge
+ * pinned once it is taller than the screen) while the next sibling slides up
+ * over it; as it is covered it steps back and dims (--cf-cover 0 → 1).
+ * md+ and full motion only — otherwise it is an ordinary block.
+ */
+export function StackUnder({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const on = () => window.matchMedia("(min-width: 768px)").matches && !window.matchMedia(REDUCE).matches;
+    let frame = 0;
+    const size = () => {
+      el.style.top = on() ? `${Math.min(0, window.innerHeight - el.offsetHeight)}px` : "";
+      measure();
+    };
+    const measure = () => {
+      frame = 0;
+      const next = el.nextElementSibling as HTMLElement | null;
+      if (!next || !on()) {
+        el.style.setProperty("--cf-cover", "0");
+        return;
+      }
+      const vh = window.innerHeight;
+      const cover = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / vh));
+      el.style.setProperty("--cf-cover", cover.toFixed(4));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", size);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", size);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div ref={ref} className="cf-stack-under">
+      <div className="cf-stack-under-inner">{children}</div>
+    </div>
+  );
+}

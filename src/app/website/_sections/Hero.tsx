@@ -11,7 +11,7 @@ const SHINE_FROM = 4;
 export function Hero() {
   const words = HEADLINE.split(" ");
   return (
-    <section aria-label="Counterfoil" className="relative -mt-[72px] overflow-hidden pt-[150px] md:pt-[200px]">
+    <section aria-label="Counterfoil" className="relative -mt-[72px] overflow-hidden pt-[128px] md:pt-[148px]">
       {/* Light and ground: two drifting ember lights and a grid plane running toward you. */}
       <div aria-hidden className="cf-aurora" />
       <div aria-hidden className="cf-hero-floor-wrap">
@@ -22,15 +22,15 @@ export function Hero() {
         <div data-reveal className="flex justify-center">
           <Link
             href="/website#product"
-            className="cf-beam cf-link inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cf-raise)] px-4 text-[14px] text-[var(--cf-body)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)] transition-colors hover:text-[var(--cf-fg)]"
+            className="cf-beam cf-link inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cf-raise)] pl-1.5 pr-4 text-[14px] text-[var(--cf-body)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)] transition-colors hover:text-[var(--cf-fg)]"
           >
-            <span className="cf-pulse-dot" aria-hidden />
-            New: office write-offs and on-the-spot refunds
+            <span className="rounded-full bg-[var(--cf-accent)] px-2 py-0.5 text-[12px] font-semibold leading-none text-[#0a0a09]">New</span>
+            Write-offs and on-the-spot refunds
             <Arrow />
           </Link>
         </div>
 
-        <h1 aria-label={HEADLINE} className="cf-words cf-display cf-hero-title mx-auto mt-8 max-w-[900px]">
+        <h1 aria-label={HEADLINE} className="cf-words cf-display cf-hero-title mx-auto mt-7 max-w-[900px]">
           {words.map((w, i) => (
             <Fragment key={i}>
               <span aria-hidden className="cf-word">
@@ -43,10 +43,10 @@ export function Hero() {
           ))}
         </h1>
 
-        <p data-reveal style={delay(520)} className="cf-lead mx-auto mt-7 max-w-[640px]">
+        <p data-reveal style={delay(520)} className="cf-lead mx-auto mt-6 max-w-[640px]">
           Counterfoil sells tickets, sessions, courts and tours at the counter and online, checks guests in at the gate, and closes the books by night. One system for the office and the till.
         </p>
-        <div data-reveal style={delay(600)} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div data-reveal style={delay(600)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Magnetic>
             <LinkButton href="/sign-up">Start free</LinkButton>
           </Magnetic>
@@ -63,7 +63,7 @@ export function Hero() {
 
       <ScrollVar className="cf-hero-leave relative">
         <div data-reveal style={delay(760)}>
-        <div className="cf-hero-out relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
+        <div className="cf-hero-out relative mx-auto mt-12 w-full max-w-[1200px] px-3 md:mt-14 md:px-8">
           <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
           <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
           <TiltOnScroll>
