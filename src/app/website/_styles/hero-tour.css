@@ -1,0 +1,151 @@
+/* v15 hero tour: the tab pills above the frame and the crossfade between
+   recordings. Imported by _components/HeroTour.tsx. */
+
+.cf-tour-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(17 17 16 / 0.72);
+  box-shadow: inset 0 0 0 1px var(--cf-line-strong), 0 20px 50px -24px rgb(0 0 0 / 0.9);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cf-tour-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.cf-tour-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cf-body);
+  transition: color 0.3s var(--cf-ease), background-color 0.3s var(--cf-ease);
+}
+.cf-tour-tab:hover {
+  color: var(--cf-fg);
+}
+.cf-tour-tab[aria-selected="true"] {
+  color: var(--cf-fg);
+  background: var(--cf-raise-2);
+  box-shadow: inset 0 0 0 1px var(--cf-line);
+}
+.cf-tour-tab:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .cf-tour-tab {
+    min-height: 44px;
+  }
+}
+
+.cf-tour-icon {
+  position: relative;
+  color: var(--cf-faint);
+  transition: color 0.3s var(--cf-ease);
+}
+.cf-tour-tab[aria-selected="true"] .cf-tour-icon {
+  color: var(--cf-accent-text);
+}
+@media (max-width: 479px) {
+  .cf-tour-icon {
+    display: none;
+  }
+  .cf-tour-tab {
+    padding: 0 13px;
+  }
+}
+
+/* The progress fill: written as --p (0..1) from the playhead, never React state. */
+.cf-tour-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cf-tour-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(249 74 0 / 0.04), rgb(249 74 0 / 0.2));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+.cf-tour-fill::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--cf-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  opacity: 0.9;
+}
+.cf-tour-tab[aria-selected="false"] .cf-tour-fill {
+  display: none;
+}
+
+/* The route in the window bar, crossfading with the screen. */
+.cf-tour-path {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  min-width: 180px;
+  height: 22px;
+  place-items: center;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  font-size: 12px;
+  color: var(--cf-faint);
+}
+.cf-tour-path > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.5s var(--cf-ease), transform 0.6s var(--cf-ease);
+}
+.cf-tour-path > span[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Screens crossfade with a touch of scale and blur. */
+.cf-tour-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.018);
+  filter: blur(8px);
+  transition:
+    opacity 0.7s var(--cf-ease),
+    transform 0.9s var(--cf-ease),
+    filter 0.7s var(--cf-ease);
+}
+.cf-tour-layer[data-on] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-tour-layer,
+  .cf-tour-path > span,
+  .cf-tour-tab {
+    transition: none;
+  }
+}

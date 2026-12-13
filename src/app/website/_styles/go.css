@@ -1,0 +1,220 @@
+/* Counterfoil Go: the four-step till story. Prefix cf-go-. */
+
+.cf-go-steps {
+  max-width: 540px;
+  border-top: 1px solid var(--cf-line);
+}
+.cf-go-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 0 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 18px 4px 20px;
+  text-align: left;
+  color: var(--cf-faint);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--cf-line);
+  cursor: pointer;
+  transition: color 500ms var(--cf-ease);
+}
+.cf-go-step:hover,
+.cf-go-step[data-on] {
+  color: var(--cf-fg);
+}
+.cf-go-step-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-line-strong);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 500ms var(--cf-ease),
+    color 500ms var(--cf-ease),
+    border-color 500ms var(--cf-ease);
+}
+.cf-go-step[data-on] .cf-go-step-n {
+  background: var(--cf-accent);
+  border-color: var(--cf-accent);
+  color: #0a0a09;
+}
+.cf-go-step-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.cf-go-step-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 700ms var(--cf-ease),
+    opacity 500ms var(--cf-ease);
+}
+.cf-go-step-more > span {
+  overflow: hidden;
+}
+.cf-go-step[data-on] .cf-go-step-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.cf-go-step-text {
+  display: block;
+  padding-top: 8px;
+  max-width: 42ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--cf-body);
+}
+
+/* progress hairline under the active step */
+.cf-go-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cf-go-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--cf-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.cf-go-fill[data-run] {
+  animation: cf-go-fill linear forwards;
+}
+.cf-go-fill[data-run][data-held] {
+  animation-play-state: paused;
+}
+.cf-go-fill[data-full] {
+  transform: scaleX(1);
+}
+@keyframes cf-go-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cf-go-facts {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+}
+.cf-go-facts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--cf-body);
+}
+.cf-go-facts svg {
+  flex: none;
+  color: var(--cf-accent-text);
+}
+
+/* stage */
+.cf-go-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+.cf-go-phone-wrap {
+  position: relative;
+  z-index: 10;
+}
+.cf-go-screens {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.cf-go-screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(0, 9%, 0) scale(0.985);
+  filter: blur(6px);
+  transition:
+    transform 800ms var(--cf-ease),
+    opacity 600ms var(--cf-ease),
+    filter 600ms var(--cf-ease);
+}
+.cf-go-screen[data-pos="past"] {
+  transform: translate3d(0, -9%, 0) scale(0.985);
+}
+.cf-go-screen[data-pos="on"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* the ticket stub slides out beside the phone, never over it */
+.cf-go-stub {
+  position: absolute;
+  z-index: 0;
+  top: 56%;
+  left: calc(100% + 18px);
+  width: 250px;
+  display: none;
+  opacity: 0;
+  transform: translate3d(-60px, 0, 0);
+  transition:
+    transform 800ms var(--cf-ease),
+    opacity 600ms var(--cf-ease);
+  pointer-events: none;
+}
+.cf-go-stub[data-on] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 250ms;
+}
+.cf-go-stub-img {
+  display: block;
+  aspect-ratio: 1100 / 300;
+  border-radius: 14px;
+  background: url("/website/dark/go-ticket.jpg") no-repeat;
+  background-size: 107% auto;
+  background-position: 52% 47.2%;
+  box-shadow:
+    0 0 0 1px var(--cf-line-strong),
+    0 24px 60px -20px rgb(0 0 0 / 0.8),
+    0 0 50px -10px rgb(249 74 0 / 0.18);
+}
+@media (min-width: 1024px) {
+  .cf-go-stub {
+    display: block;
+  }
+  .cf-go-stage {
+    padding-right: 120px;
+  }
+}
+@media (min-width: 1280px) {
+  .cf-go-stage {
+    padding-right: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-go-screen,
+  .cf-go-stub,
+  .cf-go-step-more,
+  .cf-go-step,
+  .cf-go-step-n {
+    transition: none;
+  }
+}

@@ -20213,3 +20213,19 @@ exactly from f3d5c65; nothing outside it had changed since. v10–v14 stay in gi
 ## Website (v9): Platform section redesigned (2026-12-10)
 
 The owner asked for a more interesting and interactive "The platform" section with better use of space. The new section is "one calendar, six surfaces": a compact header, a tab rail with a sliding pill (click and arrow keys), and a pinned 3D coverflow. One large card shows each surface: the media fills two thirds of the card, and the active card plays its real recording. Cards hold still, then glide (smoothstep), so two never overlap mid-scroll. Phones get a snap carousel with synced chips; reduced motion shows a grid of stills. The section was built by a Sonnet sub-agent, and the review here fixed overlapping cards and captions mid-transition. Files: `_sections/Surfaces.tsx`, `_styles/platform.css`; the old `.cf-track-*` CSS was removed.
+
+---
+
+## Website v15 (2026-12-13) — a full company site on the v9 look
+
+Spec and as-built notes: `docs/website-v15.md`. The owner asked for the dashboard footage without the "Other apps" group and the Live switch (as in the brand book), a more interactive hero, Go and OS sections, and the parts of a proper company site that counterfoil.app has: use cases, request a demo, app-store badges, a mega-menu nav and a full footer.
+
+- **Footage:** every OS recording and still was re-filmed against production with a recorder that hides those two controls. The hero recording now hovers the chart and switches ranges and scopes, and it loops.
+- **Hero** is a product tour (Dashboard / Calendar / Orders / Analytics) with playhead-driven progress.
+- **Go** is four clickable steps driving the phone. On phones the phone sits between the heading and the steps.
+- **OS** is the app's own components as floating cards at three depths, with no frame, sidebar or background.
+- **New sections:** UseCases (nine venue types, credited photos) and GetApp + demo form.
+- **Nav and footer:** a Stripe-style morphing mega menu with a phone sheet, and a five-column footer. Links that the site does not host go to counterfoil.app.
+- **Shared links and copy** live in `src/app/website/_components/siteMap.ts`.
+- **Not done:** the App Store link stays bare until there is a listing. The demo form opens counterfoil.app/contact because there is no backend. Higgsfield-generated motion waits on the owner's MCP sign-in.
+- **Verified:** tsc, eslint and `next build` are clean. There are no console errors and no x-overflow at 1440, 1024 and 390, both on dev and on a production build.

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { Container, LinkButton, Arrow, delay } from "../_components/ui";
-import { Browser, Clip } from "../_components/media";
-import { Magnetic, PointerTilt, ScrollVar, TiltOnScroll } from "../_components/motion";
+import { HeroTour } from "../_components/HeroTour";
+import { Magnetic, ScrollVar } from "../_components/motion";
 
 const HEADLINE = "Run the places that sell time.";
 /** The last two words carry the slow ember shine. */
@@ -64,17 +64,7 @@ export function Hero() {
       <ScrollVar className="cf-hero-leave relative">
         <div data-reveal style={delay(760)}>
         <div className="cf-hero-out relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
-          <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
-          <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
-          <TiltOnScroll>
-            <PointerTilt max={3}>
-              <div className="cf-beam rounded-[14px]">
-                <Browser>
-                  <Clip name="os-hero" label="The Counterfoil OS dashboard: today's bookings, revenue and arrivals" />
-                </Browser>
-              </div>
-            </PointerTilt>
-          </TiltOnScroll>
+          <HeroTour />
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-2/5 bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
         </div>
         </div>

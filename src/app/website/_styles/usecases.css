@@ -1,0 +1,246 @@
+/* Use cases carousel. Prefix cf-uc-. */
+
+.cf-uc-nav {
+  display: flex;
+  gap: 8px;
+}
+.cf-uc-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--cf-fg);
+  background: transparent;
+  border: 1px solid var(--cf-line-strong);
+  cursor: pointer;
+  transition:
+    background-color 400ms var(--cf-ease),
+    opacity 400ms var(--cf-ease),
+    transform 400ms var(--cf-ease);
+}
+.cf-uc-nav button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.07);
+}
+.cf-uc-nav button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.cf-uc-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cf-uc-track {
+  --cf-uc-pad: max(20px, calc((100vw - 1264px) / 2 + 32px));
+  display: flex;
+  gap: 16px;
+  margin-top: 56px;
+  padding: 4px var(--cf-uc-pad) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--cf-uc-pad);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+}
+.cf-uc-track::-webkit-scrollbar {
+  display: none;
+}
+.cf-uc-track[data-drag] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.cf-uc-card {
+  position: relative;
+  flex: none;
+  width: min(78vw, 300px);
+  height: min(70vh, 520px);
+  min-height: 440px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--cf-raise);
+  box-shadow: 0 0 0 1px var(--cf-line);
+  scroll-snap-align: start;
+  isolation: isolate;
+  cursor: inherit;
+  transition:
+    width 700ms var(--cf-ease),
+    box-shadow 500ms var(--cf-ease);
+}
+.cf-uc-card[data-active] {
+  width: min(86vw, 350px);
+  box-shadow:
+    0 0 0 1px rgb(255 138 76 / 0.7),
+    0 30px 80px -40px rgb(249 74 0 / 0.35);
+}
+.cf-uc-card:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+.cf-uc-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.001);
+  transition: transform 1200ms var(--cf-ease);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.cf-uc-card:hover .cf-uc-photo,
+.cf-uc-card:focus-within .cf-uc-photo,
+.cf-uc-card[data-active] .cf-uc-photo {
+  transform: scale(1.06);
+}
+.cf-uc-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(10 10 9 / 0.95) 0%, rgb(10 10 9 / 0.75) 32%, rgb(10 10 9 / 0.1) 62%, rgb(10 10 9 / 0.35) 100%);
+}
+
+.cf-uc-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  padding: 0 22px;
+  /* park the lines below the fold; they slide up on hover or focus */
+  --cf-uc-lift: 92px;
+  transform: translate3d(0, var(--cf-uc-lift), 0);
+  transition: transform 700ms var(--cf-ease);
+}
+.cf-uc-card:hover .cf-uc-copy,
+.cf-uc-card:focus-within .cf-uc-copy,
+.cf-uc-card[data-active] .cf-uc-copy {
+  transform: none;
+}
+.cf-uc-icon {
+  color: var(--cf-accent-text);
+  margin-bottom: 14px;
+}
+.cf-uc-kind {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--cf-accent-text);
+  margin: 0 0 8px;
+}
+.cf-uc-head {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--cf-fg);
+  text-wrap: balance;
+}
+.cf-uc-sells {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--cf-line-strong);
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--cf-body);
+}
+.cf-uc-sells li {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 500ms var(--cf-ease),
+    transform 700ms var(--cf-ease);
+}
+.cf-uc-card:hover .cf-uc-sells li,
+.cf-uc-card:focus-within .cf-uc-sells li,
+.cf-uc-card[data-active] .cf-uc-sells li {
+  opacity: 1;
+  transform: none;
+}
+.cf-uc-credit {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 12px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgb(243 241 236 / 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-uc-progress {
+  position: relative;
+  height: 2px;
+  margin-top: 28px;
+  background: var(--cf-line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cf-uc-progress span {
+  --p: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  border-radius: 2px;
+  background: var(--cf-accent);
+  transform: translate3d(calc(var(--p) * 300%), 0, 0);
+}
+
+@media (hover: none) {
+  /* no hover on touch: show the lines on the active card only */
+  .cf-uc-card:not([data-active]):hover .cf-uc-copy {
+    transform: translate3d(0, var(--cf-uc-lift), 0);
+  }
+  .cf-uc-card:not([data-active]):hover .cf-uc-sells li {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  .cf-uc-card:not([data-active]):hover .cf-uc-photo {
+    transform: scale(1.001);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-uc-card,
+  .cf-uc-photo,
+  .cf-uc-copy,
+  .cf-uc-sells li {
+    transition: none;
+  }
+}
+
+/* v15 review: the cards deal in from the right, one after another, when the
+   track first reveals. `translate` (not transform) so hover and active keep theirs. */
+.cf-ready .cf-uc-track[data-reveal] .cf-uc-card {
+  opacity: 0;
+  translate: 56px 0;
+}
+.cf-ready .cf-uc-track[data-reveal][data-shown] .cf-uc-card {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 800ms var(--cf-ease) calc(var(--i, 0) * 80ms + 120ms),
+    translate 1000ms var(--cf-ease) calc(var(--i, 0) * 80ms + 120ms),
+    width 700ms var(--cf-ease),
+    box-shadow 400ms var(--cf-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-ready .cf-uc-track[data-reveal] .cf-uc-card {
+    opacity: 1;
+    translate: none;
+  }
+}

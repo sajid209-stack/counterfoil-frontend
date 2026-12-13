@@ -1,0 +1,167 @@
+/* v15: Counterfoil OS stage. No frame, no sidebar, no panel: only cards that float at three depths.
+   Layers per card: .cf-os-pos (place, depth, pointer parallax) > .cf-os-enter (entrance / exit)
+   > .cf-os-drift (idle drift) > the real component in a Frag island.
+   Only transform, opacity and filter ever animate. */
+
+.cf-os-box {
+  position: relative;
+  width: 100%;
+}
+.cf-os-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  --mx: 0;
+  --my: 0;
+}
+.cf-os-grp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cf-os-pos {
+  position: relative;
+  width: 100%;
+}
+.cf-os-pos > * {
+  width: 100%;
+}
+
+/* Cards share one shadow recipe; depth changes how far it falls. */
+.cf-os-card .cf-frag-surface {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+    var(--os-shadow);
+}
+.cf-os-d1 { --os-shadow: 0 50px 90px -30px rgb(0 0 0 / 0.95), 0 18px 36px -18px rgb(0 0 0 / 0.7); }
+.cf-os-d2 { --os-shadow: 0 34px 70px -28px rgb(0 0 0 / 0.9), 0 10px 24px -14px rgb(0 0 0 / 0.6); }
+.cf-os-d3 { --os-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8); }
+
+.cf-os-in {
+  animation: cf-os-in 800ms var(--cf-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+}
+.cf-os-out {
+  pointer-events: none;
+  animation: cf-os-out 620ms var(--cf-ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes cf-os-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 42px, 0) scale(0.95);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes cf-os-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--ox, 0px), var(--oy, -30px), 0) scale(0.9);
+    filter: blur(10px);
+  }
+}
+@keyframes cf-os-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--dy, 5px), 0);
+  }
+}
+.cf-os-lift {
+  transition: translate 450ms var(--cf-ease);
+}
+
+@media (min-width: 768px) {
+  .cf-os-box {
+    height: calc(620px * var(--os-s, 1));
+  }
+  .cf-os-stage {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 620px;
+    transform-origin: 0 0;
+    transform: scale(var(--os-s, 1));
+  }
+  .cf-os-grp {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  .cf-os-pos {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    z-index: var(--z, 1);
+    transform: translate3d(calc(var(--mx) * var(--par) * -1px), calc(var(--my) * var(--par) * -1px), 0) scale(var(--sc, 1));
+    transition: transform 700ms var(--cf-ease);
+  }
+  .cf-os-d3 .cf-os-card {
+    filter: blur(0.6px) saturate(0.95);
+    opacity: 0.94;
+  }
+  .cf-os-drift {
+    animation: cf-os-drift var(--dur, 7s) ease-in-out infinite;
+    animation-delay: var(--dl, 0s);
+  }
+  .cf-os-lift:hover {
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-os-in,
+  .cf-os-out,
+  .cf-os-drift {
+    animation: none !important;
+  }
+  .cf-os-pos {
+    transform: scale(var(--sc, 1)) !important;
+    transition: none;
+  }
+  .cf-os-lift {
+    transition: none;
+  }
+}
+
+/* The tab we just left lies over the new one while it leaves, so nothing reflows. */
+.cf-os-grp[aria-hidden] {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 0;
+}
+
+/* v15 review: a low ember light under the constellation, so the cards read as
+   floating above a ground rather than pasted on the page. Desktop only. */
+@media (min-width: 768px) {
+  .cf-os-stage::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 52%;
+    height: 70%;
+    background: radial-gradient(50% 50% at 50% 50%, rgb(249 74 0 / 0.13), rgb(249 74 0 / 0.04) 55%, transparent 75%);
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: 0;
+  }
+}

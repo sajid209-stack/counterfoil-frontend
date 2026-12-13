@@ -1,0 +1,64 @@
+/* v15 footer: a closing band, link columns, a payments strip, the legal line,
+   and the giant ember wordmark from v9 (its .cf-wordmark rules live in website.css). */
+
+.cf-ft-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14.5px;
+  color: var(--cf-body);
+  transition: color 200ms ease;
+}
+@media (min-width: 768px) {
+  .cf-ft-link {
+    min-height: 32px;
+  }
+}
+a.cf-ft-link:hover {
+  color: var(--cf-fg);
+}
+.cf-ft-link[data-soon] {
+  color: var(--cf-faint);
+}
+.cf-ft-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--cf-accent-text);
+  box-shadow: inset 0 0 0 1px rgb(255 138 76 / 0.35);
+}
+.cf-ft-pill[data-tone="soon"] {
+  color: var(--cf-faint);
+  box-shadow: inset 0 0 0 1px var(--cf-line-strong);
+}
+.cf-ft-pay {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--cf-body);
+  box-shadow: inset 0 0 0 1px var(--cf-line);
+}
+.cf-ft-social {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--cf-body);
+  transition:
+    color 200ms ease,
+    background-color 250ms ease;
+}
+.cf-ft-social:hover {
+  color: var(--cf-fg);
+  background: rgb(255 255 255 / 0.06);
+}

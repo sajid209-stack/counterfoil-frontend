@@ -1,52 +1,77 @@
+"use client";
+
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Container, LinkButton, delay } from "./ui";
+import { bookDemo, goTo } from "./Nav";
+import { FOOTER, LEGAL, PAYMENT_METHODS, SOCIAL } from "./siteMap";
+import "../_styles/footer.css";
 
-/* Every link goes somewhere real in this app. */
-const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
-  {
-    title: "Product",
-    links: [
-      { label: "Platform", href: "#product" },
-      { label: "Till", href: "#till" },
-      { label: "Pricing", href: "#pricing" },
-      { label: "Questions", href: "#faq" },
-    ],
-  },
-  {
-    title: "Get started",
-    links: [
-      { label: "Sign in", href: "/sign-in" },
-      { label: "Start free", href: "/sign-up" },
-      { label: "Live demo", href: "/" },
-    ],
-  },
-];
+/* v15 footer. Spec: docs/website-v15.md "Footer (A)". Everything it lists comes
+   from siteMap.ts. */
 
-const link = "inline-flex min-h-11 items-center text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)] md:min-h-8";
+const ICON = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+
+/* lucide ships no brand marks, so these four are drawn to its 24px stroke grid. */
+const SOCIAL_ICON: Record<string, ReactNode> = {
+  X: (
+    <svg {...ICON}>
+      <path d="M4 4h4l12 16h-4z" />
+      <path d="M4.5 19.5 10.5 13.5M13.5 10.5 19.5 4.5" />
+    </svg>
+  ),
+  LinkedIn: (
+    <svg {...ICON}>
+      <rect x="3" y="3" width="18" height="18" rx="3.5" />
+      <path d="M8 11v5M8 8v.01M12 16v-5M12 13.5a2.5 2.5 0 0 1 5 0V16" />
+    </svg>
+  ),
+  GitHub: (
+    <svg {...ICON}>
+      <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+    </svg>
+  ),
+  Instagram: (
+    <svg {...ICON}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5v.01" />
+    </svg>
+  ),
+};
 
 export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-[var(--cf-line)]">
-      <div className="mx-auto max-w-[1264px] px-5 pb-10 pt-16 md:px-8">
-        <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
-            <p className="mt-4 max-w-[300px] text-[14px] leading-relaxed text-[var(--cf-body)]">The system for places that sell time: tickets, sessions, courts and tours.</p>
+      <Container>
+        {/* top band */}
+        <div className="flex flex-col gap-8 border-b border-[var(--cf-line)] py-14 md:flex-row md:items-end md:justify-between md:py-20">
+          <p className="max-w-[640px] text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.06] tracking-[-0.035em] text-[var(--cf-fg)]">The system for the places that sell time.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <LinkButton href="/sign-up">Start free</LinkButton>
+            <button type="button" onClick={bookDemo} className="cf-btn cf-btn-ghost">
+              Book a demo
+            </button>
           </div>
-          {COLUMNS.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <p className="text-[14px] font-medium text-[var(--cf-fg)]">{c.title}</p>
+        </div>
+
+        {/* link columns */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-5">
+          {FOOTER.map((col, i) => (
+            <nav key={col.title} aria-label={col.title} data-reveal style={delay(i * 70)}>
+              <p className="text-[14px] font-medium text-[var(--cf-fg)]">{col.title}</p>
               <ul className="mt-3 flex flex-col">
-                {c.links.map((l) => (
-                  <li key={l.label}>
-                    {l.href.startsWith("#") ? (
-                      <a href={l.href} className={link}>
-                        {l.label}
-                      </a>
+                {col.links.map((l) => (
+                  <li key={l.title}>
+                    {!l.href ? (
+                      <span className="cf-ft-link" data-soon>
+                        {l.title}
+                        <span className="cf-ft-pill" data-tone="soon">
+                          Upcoming
+                        </span>
+                      </span>
                     ) : (
-                      <Link href={l.href} className={link}>
-                        {l.label}
-                      </Link>
+                      <FooterLink href={l.href} title={l.title} status={l.status} />
                     )}
                   </li>
                 ))}
@@ -54,12 +79,86 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <p className="mt-14 text-[13px] text-[var(--cf-faint)]">© 2026 Ternary Solutions</p>
-      </div>
+
+        {/* payments */}
+        <div data-reveal style={delay(360)} className="flex flex-col gap-3 border-t border-[var(--cf-line)] py-7 md:flex-row md:items-center md:gap-6">
+          <p className="text-[14px] text-[var(--cf-faint)]">Pay with</p>
+          <ul className="flex flex-wrap gap-2">
+            {PAYMENT_METHODS.map((m) => (
+              <li key={m} className="cf-ft-pay">
+                {m}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* legal and socials */}
+        <div className="flex flex-col gap-4 border-t border-[var(--cf-line)] py-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-center md:gap-x-6">
+            <p className="text-[13.5px] text-[var(--cf-faint)]">© 2026 Ternary Solutions</p>
+            <ul className="flex flex-wrap gap-x-5">
+              {LEGAL.map((l) => (
+                <li key={l.title}>
+                  <a href={l.href} className="inline-flex min-h-11 items-center text-[13.5px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)] md:min-h-8">
+                    {l.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="-mx-2.5 flex md:mx-0 md:-mr-2.5">
+            {SOCIAL.map((s) => (
+              <li key={s.name}>
+                <a href={s.href} aria-label={s.name} target="_blank" rel="noopener noreferrer" className="cf-ft-social">
+                  {SOCIAL_ICON[s.name]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Container>
+
       {/* The wordmark fills from outline to solid as the page runs out. */}
       <div className="cf-wordmark-wrap overflow-hidden">
-        <p aria-hidden className="cf-wordmark">counterfoil</p>
+        <p aria-hidden className="cf-wordmark">
+          counterfoil
+        </p>
       </div>
     </footer>
+  );
+}
+
+function FooterLink({ href, title, status }: { href: string; title: string; status?: "beta" | "upcoming" }) {
+  const body = (
+    <>
+      {title}
+      {status === "beta" && <span className="cf-ft-pill">Beta</span>}
+    </>
+  );
+  if (href.startsWith("#")) {
+    return (
+      <a
+        href={href}
+        className="cf-ft-link"
+        onClick={(e) => {
+          e.preventDefault();
+          goTo(href);
+        }}
+      >
+        {body}
+      </a>
+    );
+  }
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className="cf-ft-link">
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className="cf-ft-link">
+      {body}
+    </a>
   );
 }

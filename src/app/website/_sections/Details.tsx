@@ -5,7 +5,7 @@ import { Spotlight } from "../_components/motion";
 /* v9: a bento of real captures. The tall receipt anchors the right edge; the
    wide refund card leads. Each card lifts and its image drifts on hover. */
 const TILES = [
-  { title: "Refunds on the spot", body: "Choose who can refund without asking, booking by booking.", still: "os-refund-spot", zoom: 1.7, origin: "62% 38%", alt: "The refund setting on a booking, with who may refund without asking", span: "lg:col-span-4" },
+  { title: "Refunds on the spot", body: "Choose who can refund without asking, booking by booking.", still: "os-refund-spot", zoom: 1.7, origin: "62% 62%", alt: "The refund setting on a booking, with who may refund without asking", span: "lg:col-span-4" },
   { title: "Receipts with your logo", body: "80 mm, 58 mm or A4, with VAT shown by rate.", still: "os-receipt-crop", zoom: 1, origin: "50% 0%", alt: "A receipt with the venue logo and VAT shown by rate", span: "lg:col-span-2 lg:row-span-2", tall: true },
   { title: "E-mails in your brand", body: "Confirmations and reminders that look like you.", still: "os-emails", zoom: 1.7, origin: "80% 40%", alt: "The e-mail templates for confirmations and reminders", span: "lg:col-span-2" },
   { title: "Write-offs with a second check", body: "Large balances need another manager.", still: "os-writeoff", zoom: 1.7, origin: "78% 30%", alt: "The write-off screen clearing old balances", span: "lg:col-span-2" },

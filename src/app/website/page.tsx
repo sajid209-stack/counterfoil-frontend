@@ -13,9 +13,11 @@ import { Bangladesh } from "./_sections/Bangladesh";
 import { Pricing } from "./_sections/Pricing";
 import { Faq } from "./_sections/Faq";
 import { Close } from "./_sections/Close";
+import { UseCases } from "./_sections/UseCases";
+import { GetApp } from "./_sections/GetApp";
 
 /**
- * The Counterfoil website, v9: dark, smooth, scroll-driven. Spec: docs/website-v9.md (v8 for the base).
+ * The Counterfoil website, v15: the v9 look completed as a full site. Spec: docs/website-v15.md (v9 for motion).
  * The product is only ever real: films and captures of the running app in
  * public/website/dark. No drawn UI, no invented customers or figures.
  */
@@ -34,9 +36,11 @@ export default function WebsitePage() {
         <Story />
         <Till />
         <Office />
+        <UseCases />
         <Details />
         <Bangladesh />
         <Pricing />
+        <GetApp />
         <Faq />
         <Close />
       </main>
