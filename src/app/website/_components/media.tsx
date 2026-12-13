@@ -110,7 +110,42 @@ export function useCue<T extends { at: number }>(cues: readonly T[]) {
 export function Phone({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("rounded-[2.6rem] bg-[#1a1a19] p-[7px] shadow-[0_0_0_1px_rgb(255_255_255/0.12),0_40px_100px_-30px_rgb(0_0_0/0.9)]", className)}>
-      <div className="aspect-[393/852] overflow-hidden rounded-[2.2rem] bg-[var(--cf-raise)]">{children}</div>
+      {/* 393×906 = the iOS status bar (54pt) above a full 393×852 capture, so neither the app
+          header nor the tab bar is covered or cropped. */}
+      <div className="flex aspect-[393/906] flex-col overflow-hidden rounded-[2.2rem] bg-[#141412] [container-type:inline-size]">
+        <StatusBar />
+        <div className="relative min-h-0 flex-1">
+          <div className="absolute inset-0">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** iOS status bar at iPhone 16 proportions; every size is in cqw so it scales with the phone. */
+function StatusBar() {
+  return (
+    <div aria-hidden className="relative flex aspect-[393/54] shrink-0 items-center justify-between px-[8.4cqw] pt-[1.2cqw] text-white">
+      <span className="text-[4.3cqw] font-semibold leading-none tracking-[-0.01em]">9:41</span>
+      <span className="absolute left-1/2 top-[2.8cqw] h-[9.4cqw] w-[31.3cqw] -translate-x-1/2 rounded-full bg-black" />
+      <span className="flex items-center gap-[1.6cqw]">
+        <svg viewBox="0 0 18 12" className="h-[3cqw] w-auto" fill="currentColor">
+          <rect x="0" y="8" width="3" height="4" rx="0.8" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="0.8" />
+          <rect x="10" y="3" width="3" height="9" rx="0.8" />
+          <rect x="15" y="0" width="3" height="12" rx="0.8" />
+        </svg>
+        <svg viewBox="0 0 16 12" className="h-[3cqw] w-auto" fill="currentColor">
+          <path d="M8 2.6c2.4 0 4.6.9 6.3 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .9 10.4 10.4 0 0 0 .5 3.9l1.2 1.2A8.8 8.8 0 0 1 8 2.6Z" />
+          <path d="M8 6.1c1.4 0 2.7.5 3.7 1.4l1.2-1.2A7 7 0 0 0 8 4.4a7 7 0 0 0-4.9 1.9l1.2 1.2A5.3 5.3 0 0 1 8 6.1Z" />
+          <path d="M8 9.5c.5 0 1 .2 1.3.5L8 11.4 6.7 10c.3-.3.8-.5 1.3-.5Z" />
+        </svg>
+        <svg viewBox="0 0 27 13" className="h-[3.2cqw] w-auto">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" strokeOpacity="0.4" />
+          <rect x="2" y="2" width="20" height="9" rx="2.3" fill="currentColor" />
+          <path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" fill="currentColor" fillOpacity="0.4" />
+        </svg>
+      </span>
     </div>
   );
 }

@@ -29,7 +29,7 @@ function StepMedia({ i, active }: { i: number; active: boolean }) {
   }
   const p = PHONES[i - 1];
   return (
-    <Phone className="w-[calc(min(500px,58vh)*0.4613)] min-w-[190px]">
+    <Phone className="w-[calc(min(500px,58vh)*0.4338)] min-w-[190px]">
       <Still name={p.name} alt={p.alt} />
     </Phone>
   );
