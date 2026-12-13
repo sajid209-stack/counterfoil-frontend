@@ -1,0 +1,187 @@
+/* Get Counterfoil Go: one wide panel, copy left, two phones rising off the bottom edge. */
+.cf-gg {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--cf-line);
+  border-radius: 28px;
+  background: var(--cf-raise);
+}
+.cf-gg-copy {
+  padding: 40px 24px 0;
+}
+@media (min-width: 768px) {
+  .cf-gg-copy {
+    padding: 56px 48px 0;
+  }
+}
+@media (min-width: 1024px) {
+  .cf-gg {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+  .cf-gg-copy {
+    padding: 72px 0 72px 64px;
+  }
+}
+
+/* badge + qr */
+.cf-gg-get {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 32px;
+}
+.cf-gg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 7px 20px 7px 14px;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28);
+  transition:
+    transform 500ms var(--cf-ease),
+    box-shadow 500ms var(--cf-ease);
+}
+.cf-gg-badge:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+.cf-gg-badge span {
+  display: grid;
+  line-height: 1.05;
+  text-align: left;
+}
+.cf-gg-badge small {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+.cf-gg-badge b {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.cf-gg-qr {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .cf-gg-qr {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cf-gg-qr p {
+    max-width: 8.5rem;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--cf-faint);
+  }
+}
+.cf-gg-qr-tile {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+/* ways to get it */
+.cf-gg-ways {
+  margin-top: 40px;
+  max-width: 34rem;
+  border-top: 1px solid var(--cf-line);
+}
+.cf-gg-ways li {
+  display: grid;
+  gap: 2px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cf-line);
+}
+@media (min-width: 560px) {
+  .cf-gg-ways li {
+    grid-template-columns: 9.5rem 1fr;
+    align-items: baseline;
+  }
+}
+.cf-gg-way {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--cf-fg);
+}
+.cf-gg-detail {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--cf-faint);
+}
+
+/* phones: bleed off the bottom of the panel, rise with scroll */
+.cf-gg-stage {
+  position: relative;
+  height: 340px;
+  margin-top: 40px;
+}
+.cf-gg-back,
+.cf-gg-front {
+  position: absolute;
+  top: 0;
+  width: 170px;
+  --cf-rise: calc(max(0, 0.55 - var(--cf-p, 0.55)) * 320px);
+  --cf-drift: calc((var(--cf-p, 0.55) - 0.55) * -40px);
+  transform: translate3d(0, calc(var(--cf-rise) + var(--cf-drift)), 0);
+  will-change: transform;
+}
+.cf-gg-front {
+  left: calc(50% - 5px);
+  top: 36px;
+  z-index: 1;
+}
+.cf-gg-back {
+  left: calc(50% - 135px);
+  top: 0;
+  --cf-rise: calc(max(0, 0.55 - var(--cf-p, 0.55)) * 200px);
+}
+.cf-gg-phone {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .cf-gg-stage {
+    height: 480px;
+  }
+  .cf-gg-back,
+  .cf-gg-front {
+    width: 250px;
+  }
+  .cf-gg-front {
+    left: calc(50% - 30px);
+    top: 56px;
+  }
+  .cf-gg-back {
+    left: calc(50% - 240px);
+  }
+}
+@media (min-width: 1024px) {
+  .cf-gg-stage {
+    height: auto;
+    min-height: 560px;
+    margin-top: 0;
+  }
+  .cf-gg-front {
+    left: calc(50% - 40px);
+    top: auto;
+    bottom: -90px;
+  }
+  .cf-gg-back {
+    left: calc(50% - 250px);
+    top: auto;
+    bottom: -10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-gg-back,
+  .cf-gg-front {
+    transform: none;
+    will-change: auto;
+  }
+}

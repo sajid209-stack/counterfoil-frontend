@@ -1,0 +1,103 @@
+/* Counterfoil OS on a phone. --cf-p (0 → 1) is set by ScrollVar from the stage
+   entering the viewport. --pk-t is that progress squeezed into the first 38% of
+   the pass, --pk-s the eased (smoothstep) fan: 0 = stack, 1 = row. --k is the
+   phone's place from the centre (-2 … 2). Captions fade in after the fan. */
+
+.cf-pocket {
+  --pk-gap: 24px;
+  --pk-t: clamp(0, calc(var(--cf-p, 1) / 0.38), 1);
+  --pk-s: calc(var(--pk-t) * var(--pk-t) * (3 - 2 * var(--pk-t)));
+  --pk-cap: clamp(0, calc((var(--cf-p, 1) - 0.36) / 0.12), 1);
+}
+
+.cf-pocket-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  scroll-padding-inline: 20px;
+}
+.cf-pocket-row::-webkit-scrollbar {
+  display: none;
+}
+.cf-pocket-item {
+  flex: 0 0 64vw;
+  max-width: 280px;
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .cf-pocket-row {
+    margin-inline: -32px;
+    padding-inline: 32px;
+    scroll-padding-inline: 32px;
+  }
+  .cf-pocket-item {
+    flex-basis: 260px;
+  }
+}
+
+.cf-pocket-cap {
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--cf-fg);
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .cf-pocket-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--pk-gap);
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-block: 28px;
+    scroll-snap-type: none;
+  }
+  .cf-pocket-item {
+    max-width: none;
+    position: relative;
+    z-index: calc(10 - var(--k) * var(--k));
+  }
+  .cf-pocket-phone {
+    transform-origin: 50% 60%;
+    transform: translateX(calc(var(--k) * -1 * (100% + var(--pk-gap)) * (1 - var(--pk-s)) + var(--k) * 7% * (1 - var(--pk-s))))
+      rotate(calc(var(--k) * 3.5deg * (1 - var(--pk-s))))
+      scale(calc(1 - 0.1 * (1 - var(--pk-s))));
+    will-change: transform;
+  }
+  /* the centre phone is the hero: a little larger once fanned */
+  .cf-pocket-item[data-centre] .cf-pocket-phone {
+    transform: scale(calc(1 + 0.08 * var(--pk-s)));
+  }
+  .cf-pocket-cap {
+    opacity: var(--pk-cap);
+    transform: translateY(calc((1 - var(--pk-cap)) * 8px));
+  }
+  .cf-pocket-item[data-centre] .cf-pocket-cap {
+    margin-top: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-pocket-phone,
+  .cf-pocket-item[data-centre] .cf-pocket-phone {
+    transform: none;
+    will-change: auto;
+  }
+  .cf-pocket-item[data-centre] .cf-pocket-phone {
+    transform: scale(1.08);
+  }
+  .cf-pocket-cap {
+    opacity: 1;
+    transform: none;
+  }
+}

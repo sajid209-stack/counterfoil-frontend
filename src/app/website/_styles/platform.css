@@ -201,7 +201,20 @@
   z-index: 2;
   animation: cf-pf-float 6s ease-in-out infinite alternate;
 }
-.cf-pf-mail-phone > div {
+/* Office card: the same OS on a phone, over the right edge of the desktop frame, cut by the stage. */
+.cf-pf-media:has(> .cf-pf-os-phone) {
+  overflow: hidden;
+}
+.cf-pf-os-phone {
+  position: absolute;
+  right: 4%;
+  top: 30%;
+  width: 24%;
+  z-index: 2;
+  animation: cf-pf-float 6s ease-in-out infinite alternate;
+}
+.cf-pf-mail-phone > div,
+.cf-pf-os-phone > div {
   aspect-ratio: 393 / 906;
 }
 
@@ -448,6 +461,11 @@
     width: 27%;
     top: 64px;
   }
+  .cf-pf-os-phone {
+    width: 22%;
+    top: 72px;
+    right: 5%;
+  }
   .cf-pf-text {
     padding: 36px 32px 28px 28px;
   }
@@ -498,7 +516,8 @@
     pointer-events: auto;
   }
   .cf-pf-side,
-  .cf-pf-mail-phone {
+  .cf-pf-mail-phone,
+  .cf-pf-os-phone {
     animation: none !important;
   }
 }

@@ -13,6 +13,9 @@ import { Bangladesh } from "./_sections/Bangladesh";
 import { Pricing } from "./_sections/Pricing";
 import { Faq } from "./_sections/Faq";
 import { Close } from "./_sections/Close";
+import { Pocket } from "./_sections/Pocket";
+import { GetGo } from "./_sections/GetGo";
+import { Demo } from "./_sections/Demo";
 
 /**
  * The Counterfoil website, v9: dark, smooth, scroll-driven. Spec: docs/website-v9.md (v8 for the base).
@@ -33,10 +36,13 @@ export default function WebsitePage() {
         <Surfaces />
         <Story />
         <Till />
+        <GetGo />
         <Office />
+        <Pocket />
         <Details />
         <Bangladesh />
         <Pricing />
+        <Demo />
         <Faq />
         <Close />
       </main>

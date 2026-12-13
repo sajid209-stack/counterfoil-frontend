@@ -25,9 +25,11 @@ type Card = {
   sides?: [string, string];
   /** A recording of the real product that fits this card's caption. */
   clip?: string;
+  /** The same surface on a phone (an OS mobile capture), laid over the desktop frame. */
+  phone?: { still: string; alt: string };
 };
 const CARDS: Card[] = [
-  { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top", kind: "os", href: "/dashboard", clip: "os-hero" },
+  { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top", kind: "os", href: "/dashboard", clip: "os-hero", phone: { still: "os-m-calendar", alt: "Counterfoil OS on a phone: the week as an agenda of bookings" } },
   { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", kind: "phone", href: "/sell", clip: "go-sell", sides: ["go-sell", "go-ticket"] },
   { kicker: "Online", title: "Storefront", body: "Your own booking page, selling from the same live availability.", still: "os-catalog", alt: "The Counterfoil catalog listing every bookable item", fit: "object-left-top", kind: "os", href: "/catalog" },
   { kicker: "Planning", title: "Calendar", body: "Drag across any span and book exactly what fits it.", still: "os-calendar-panel", alt: "The Counterfoil calendar with the new booking panel open", fit: "object-right-top", kind: "os", href: "/calendar", clip: "os-calendar" },
@@ -86,6 +88,11 @@ function Media({ c, active, mode }: { c: Card; active: boolean; mode: Mode }) {
       <PointerTilt max={3} className="cf-pf-tilt">
         <Browser>{picture}</Browser>
       </PointerTilt>
+      {c.phone && (
+        <Phone className="cf-pf-os-phone">
+          <Still name={c.phone.still} alt={c.phone.alt} />
+        </Phone>
+      )}
     </div>
   );
 }

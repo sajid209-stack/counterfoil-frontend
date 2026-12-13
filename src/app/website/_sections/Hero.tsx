@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { Container, LinkButton, Arrow, delay } from "../_components/ui";
-import { Browser } from "../_components/media";
+import { Browser, Phone, Still } from "../_components/media";
 import { LiveApp } from "../_components/LiveApp";
 import { Magnetic, ScrollVar, TiltOnScroll } from "../_components/motion";
 
@@ -68,13 +68,19 @@ export function Hero() {
           <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
           <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
           {/* One screen, and it is the real app: Counterfoil OS running live on demo data. */}
-          <TiltOnScroll>
+          <TiltOnScroll className="hidden md:block">
             <div className="cf-beam rounded-[14px]">
               <Browser>
                 <LiveApp />
               </Browser>
             </div>
           </TiltOnScroll>
+          {/* On a phone, the OS as it is on a phone. */}
+          <div className="relative z-[1] mx-auto w-[76%] max-w-[320px] md:hidden">
+            <Phone>
+              <Still name="os-m-orders" eager alt="Counterfoil OS on a phone: today's orders, sales and what is still owed" />
+            </Phone>
+          </div>
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[14%] bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
         </div>
         <p className="cf-caption relative mt-6 hidden text-center lg:block">
