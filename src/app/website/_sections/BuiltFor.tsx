@@ -35,7 +35,7 @@ function Row({ items, hidden }: { items: string[]; hidden: boolean }) {
 /** Two rows of venue types drifting in opposite directions; both lean with the scroll. */
 export function BuiltFor() {
   return (
-    <section aria-label="Built for" className="relative pb-6 pt-10 md:pt-14">
+    <section id="use-cases" aria-label="Built for" className="relative scroll-mt-24 pb-6 pt-10 md:pt-14">
       <Container>
         <p data-reveal className="cf-caption mb-8 text-center">
           Built for venues that sell by the hour, the session and the day

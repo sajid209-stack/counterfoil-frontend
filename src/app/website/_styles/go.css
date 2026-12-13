@@ -1,105 +1,106 @@
-/* Counterfoil Go: the four-step till story. Prefix cf-go-. */
+/* Counterfoil Go: the sale as a filmstrip. Four phones across the container,
+   a 1px progress track under them split into four segments (one per phone,
+   same grid, same gap). The active segment fills over --go-step; its
+   animationend advances the step, so the line and the phones never drift.
+   Below 768px the strip is a snap-scroll row inside its own box. */
 
-.cf-go-steps {
-  max-width: 540px;
-  border-top: 1px solid var(--cf-line);
+.cf-go {
+  --go-step: 3.2s;
+  --go-gap: 20px;
 }
-.cf-go-step {
-  position: relative;
+
+.cf-go-strip {
   display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 0 14px;
-  width: 100%;
-  min-height: 64px;
-  padding: 18px 4px 20px;
-  text-align: left;
-  color: var(--cf-faint);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--cf-line);
-  cursor: pointer;
-  transition: color 500ms var(--cf-ease);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--go-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.cf-go-step:hover,
-.cf-go-step[data-on] {
+
+.cf-go-step {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  scroll-snap-align: start;
+}
+.cf-go-step:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 6px;
+  border-radius: 2.8rem;
+}
+
+.cf-go-phone {
+  transition:
+    transform 500ms var(--cf-ease),
+    opacity 400ms var(--cf-ease),
+    box-shadow 400ms var(--cf-ease);
+  border-radius: 2.6rem;
+}
+.cf-go-text {
+  margin-top: 22px;
+  padding-right: 8px;
+  transition: opacity 400ms var(--cf-ease);
+}
+.cf-go-num {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cf-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.cf-go-title {
+  display: block;
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--cf-fg);
 }
-.cf-go-step-n {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-top: -2px;
-  border-radius: 999px;
-  border: 1px solid var(--cf-line-strong);
-  font-size: 13px;
-  font-weight: 500;
-  transition:
-    background-color 500ms var(--cf-ease),
-    color 500ms var(--cf-ease),
-    border-color 500ms var(--cf-ease);
-}
-.cf-go-step[data-on] .cf-go-step-n {
-  background: var(--cf-accent);
-  border-color: var(--cf-accent);
-  color: #0a0a09;
-}
-.cf-go-step-title {
+.cf-go-body {
   display: block;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.cf-go-step-more {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 700ms var(--cf-ease),
-    opacity 500ms var(--cf-ease);
-}
-.cf-go-step-more > span {
-  overflow: hidden;
-}
-.cf-go-step[data-on] .cf-go-step-more {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.cf-go-step-text {
-  display: block;
-  padding-top: 8px;
-  max-width: 42ch;
-  font-size: 16px;
-  line-height: 1.55;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--cf-body);
 }
 
-/* progress hairline under the active step */
-.cf-go-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  overflow: hidden;
-  pointer-events: none;
+.cf-go-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--go-gap);
+  margin-top: 36px;
 }
-.cf-go-fill {
+.cf-go-seg {
+  position: relative;
+  height: 1px;
+  background: var(--cf-line-strong);
+  overflow: hidden;
+}
+.cf-go-seg i {
   position: absolute;
   inset: 0;
   background: var(--cf-accent);
   transform: scaleX(0);
   transform-origin: left;
 }
-.cf-go-fill[data-run] {
-  animation: cf-go-fill linear forwards;
-}
-.cf-go-fill[data-run][data-held] {
-  animation-play-state: paused;
-}
-.cf-go-fill[data-full] {
+.cf-go-seg[data-state="done"] i {
   transform: scaleX(1);
+}
+.cf-go-seg[data-state="live"] i {
+  animation: cf-go-fill var(--go-step) linear forwards;
+}
+.cf-go-seg[data-state="still"] i {
+  transform: scaleX(1);
+}
+.cf-go-seg[data-paused="true"] i {
+  animation-play-state: paused;
 }
 @keyframes cf-go-fill {
   to {
@@ -108,113 +109,66 @@
 }
 
 .cf-go-facts {
-  display: grid;
-  gap: 12px;
-  list-style: none;
-  padding: 0;
-  margin-bottom: 0;
-}
-.cf-go-facts li {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 15px;
   color: var(--cf-body);
 }
-.cf-go-facts svg {
-  flex: none;
-  color: var(--cf-accent-text);
-}
 
-/* stage */
-.cf-go-stage {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  padding: 24px 0;
-}
-.cf-go-phone-wrap {
-  position: relative;
-  z-index: 10;
-}
-.cf-go-screens {
-  position: relative;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-}
-.cf-go-screen {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: translate3d(0, 9%, 0) scale(0.985);
-  filter: blur(6px);
-  transition:
-    transform 800ms var(--cf-ease),
-    opacity 600ms var(--cf-ease),
-    filter 600ms var(--cf-ease);
-}
-.cf-go-screen[data-pos="past"] {
-  transform: translate3d(0, -9%, 0) scale(0.985);
-}
-.cf-go-screen[data-pos="on"] {
-  opacity: 1;
-  transform: none;
-  filter: none;
-}
-
-/* the ticket stub slides out beside the phone, never over it */
-.cf-go-stub {
-  position: absolute;
-  z-index: 0;
-  top: 56%;
-  left: calc(100% + 18px);
-  width: 250px;
-  display: none;
-  opacity: 0;
-  transform: translate3d(-60px, 0, 0);
-  transition:
-    transform 800ms var(--cf-ease),
-    opacity 600ms var(--cf-ease);
-  pointer-events: none;
-}
-.cf-go-stub[data-on] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 250ms;
-}
-.cf-go-stub-img {
-  display: block;
-  aspect-ratio: 1100 / 300;
-  border-radius: 14px;
-  background: url("/website/dark/go-ticket.jpg") no-repeat;
-  background-size: 107% auto;
-  background-position: 52% 47.2%;
-  box-shadow:
-    0 0 0 1px var(--cf-line-strong),
-    0 24px 60px -20px rgb(0 0 0 / 0.8),
-    0 0 50px -10px rgb(249 74 0 / 0.18);
-}
-@media (min-width: 1024px) {
-  .cf-go-stub {
-    display: block;
+/* Active phone comes forward; the others recede. */
+@media (min-width: 768px) {
+  .cf-go[data-live="true"] .cf-go-step .cf-go-phone {
+    opacity: 0.55;
   }
-  .cf-go-stage {
-    padding-right: 120px;
+  .cf-go[data-live="true"] .cf-go-step .cf-go-text {
+    opacity: 0.55;
+  }
+  .cf-go[data-live="true"] .cf-go-step[aria-current="step"] .cf-go-phone {
+    transform: translateY(-8px);
+    opacity: 1;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.34), 0 40px 100px -30px rgb(0 0 0 / 0.9);
+  }
+  .cf-go[data-live="true"] .cf-go-step[aria-current="step"] .cf-go-text {
+    opacity: 1;
   }
 }
-@media (min-width: 1280px) {
-  .cf-go-stage {
-    padding-right: 180px;
+
+@media (max-width: 767.98px) {
+  .cf-go-scroller {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin: 0 -20px;
+    padding: 12px 20px 8px;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
+  }
+  .cf-go-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .cf-go-strip {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 72vw;
+    width: max-content;
+  }
+  .cf-go-track {
+    display: none;
+  }
+  .cf-go-facts {
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 28px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-go-screen,
-  .cf-go-stub,
-  .cf-go-step-more,
-  .cf-go-step,
-  .cf-go-step-n {
+  .cf-go-phone,
+  .cf-go-text {
     transition: none;
   }
 }

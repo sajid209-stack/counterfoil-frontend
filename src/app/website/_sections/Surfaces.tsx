@@ -21,16 +21,18 @@ type Card = {
   fit: string;
   kind: Kind;
   href: string;
+  /** Real phone screens shown behind a phone card's own phone (left, right). */
+  sides?: [string, string];
   /** A recording of the real product that fits this card's caption. */
   clip?: string;
 };
 const CARDS: Card[] = [
   { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top", kind: "os", href: "/dashboard", clip: "os-hero" },
-  { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", kind: "phone", href: "/sell", clip: "go-sell" },
+  { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", kind: "phone", href: "/sell", clip: "go-sell", sides: ["go-sell", "go-ticket"] },
   { kicker: "Online", title: "Storefront", body: "Your own booking page, selling from the same live availability.", still: "os-catalog", alt: "The Counterfoil catalog listing every bookable item", fit: "object-left-top", kind: "os", href: "/catalog" },
   { kicker: "Planning", title: "Calendar", body: "Drag across any span and book exactly what fits it.", still: "os-calendar-panel", alt: "The Counterfoil calendar with the new booking panel open", fit: "object-right-top", kind: "os", href: "/calendar", clip: "os-calendar" },
-  { kicker: "Gate", title: "Check-in", body: "Arrivals by session, groups and partial check-ins handled.", still: "go-checkin", alt: "Counterfoil Go arrivals list for checking guests in", fit: "object-top", kind: "phone", href: "/checkin" },
-  { kicker: "Paper", title: "Receipts", body: "Your logo, VAT and BIN on every receipt and ticket.", still: "os-receipt-crop", alt: "A Counterfoil receipt with the venue's logo and VAT lines", fit: "object-top", kind: "paper", href: "/orders" },
+  { kicker: "Gate", title: "Check-in", body: "Arrivals by session, groups and partial check-ins handled.", still: "go-checkin", alt: "Counterfoil Go arrivals list for checking guests in", fit: "object-top", kind: "phone", href: "/checkin", sides: ["go-checkin", "go-ticket"] },
+  { kicker: "Paper", title: "Receipts and e‑mails", body: "Your logo, VAT and BIN on every receipt, ticket and e-mail.", still: "os-emails", alt: "The Counterfoil e-mail template for a booking confirmation, branded with the venue's logo", fit: "object-left-top", kind: "paper", href: "/orders" },
 ];
 const N = CARDS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -51,17 +53,31 @@ function Media({ c, active, mode }: { c: Card; active: boolean; mode: Mode }) {
 
   if (c.kind === "paper") {
     return (
-      <div className="cf-pf-media cf-pf-media-paper">
-        <div className="cf-pf-paper">{still}</div>
+      <div className="cf-pf-media cf-pf-media-mail">
+        <div className="cf-pf-mail">
+          <Browser>{still}</Browser>
+        </div>
+        <Phone className="cf-pf-mail-phone">
+          <Still name="go-ticket" alt="A Counterfoil ticket on a phone, with the venue logo and a QR code" />
+        </Phone>
       </div>
     );
   }
   if (c.kind === "phone") {
+    const [left, right] = c.sides ?? ["go-sell", "go-ticket"];
     return (
       <div className="cf-pf-media cf-pf-media-phone">
-        <PointerTilt max={3} className="cf-pf-tilt">
-          <Phone className="cf-pf-phone">{picture}</Phone>
-        </PointerTilt>
+        <div className="cf-pf-trio">
+          <Phone className="cf-pf-phone cf-pf-side cf-pf-side-l">
+            <Still name={left} alt="A neighbouring Counterfoil Go screen" />
+          </Phone>
+          <Phone className="cf-pf-phone cf-pf-side cf-pf-side-r">
+            <Still name={right} alt="A neighbouring Counterfoil Go screen, the ticket" />
+          </Phone>
+          <PointerTilt max={3} className="cf-pf-tilt cf-pf-main">
+            <Phone className="cf-pf-phone">{picture}</Phone>
+          </PointerTilt>
+        </div>
       </div>
     );
   }

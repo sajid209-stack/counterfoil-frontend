@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { Container, LinkButton, Arrow, delay } from "../_components/ui";
-import { HeroTour } from "../_components/HeroTour";
-import { Magnetic, ScrollVar } from "../_components/motion";
+import { Browser } from "../_components/media";
+import { LiveApp } from "../_components/LiveApp";
+import { Magnetic, ScrollVar, TiltOnScroll } from "../_components/motion";
 
 const HEADLINE = "Run the places that sell time.";
 /** The last two words carry the slow ember shine. */
@@ -64,9 +65,21 @@ export function Hero() {
       <ScrollVar className="cf-hero-leave relative">
         <div data-reveal style={delay(760)}>
         <div className="cf-hero-out relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
-          <HeroTour />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-2/5 bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
+          <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
+          <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
+          {/* One screen, and it is the real app: Counterfoil OS running live on demo data. */}
+          <TiltOnScroll>
+            <div className="cf-beam rounded-[14px]">
+              <Browser>
+                <LiveApp />
+              </Browser>
+            </div>
+          </TiltOnScroll>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[14%] bg-gradient-to-b from-transparent to-[var(--cf-bg)]" />
         </div>
+        <p className="cf-caption relative mt-6 hidden text-center lg:block">
+          This is the real Counterfoil OS, running on demo data. Click around.
+        </p>
         </div>
       </ScrollVar>
     </section>
