@@ -1,0 +1,153 @@
+/* Pricing page: the full comparison table. Prefix cf-pr2-. */
+
+.cf-pr2-scroll {
+  position: relative;
+  /* phones: the table scrolls inside this container, never the page */
+  overflow-x: auto;
+  border-top: 1px solid var(--cf-line);
+  -webkit-overflow-scrolling: touch;
+}
+.cf-pr2-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+  color: var(--cf-body);
+}
+.cf-pr2-table th,
+.cf-pr2-table td {
+  padding: 16px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cf-line);
+}
+.cf-pr2-table thead th {
+  background: var(--cf-bg);
+  vertical-align: bottom;
+  padding-top: 20px;
+  padding-bottom: 18px;
+}
+.cf-pr2-plan {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cf-fg);
+}
+.cf-pr2-plan-price {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--cf-body);
+  white-space: nowrap;
+}
+.cf-pr2-featured .cf-pr2-plan {
+  color: var(--cf-accent-text);
+}
+.cf-pr2-table tbody th[scope="row"] {
+  font-weight: 500;
+  color: var(--cf-fg);
+  min-width: 200px;
+}
+.cf-pr2-table .cf-pr2-first {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--cf-bg);
+  padding-left: 0;
+}
+.cf-pr2-table thead .cf-pr2-first {
+  z-index: 3;
+}
+.cf-pr2-group th {
+  padding-top: 40px;
+  padding-bottom: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--cf-accent-text);
+  border-bottom-color: var(--cf-line-strong, var(--cf-line));
+  background: var(--cf-bg);
+}
+.cf-pr2-cell-yes {
+  color: var(--cf-accent-text);
+}
+.cf-pr2-cell-no {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cf-line-strong, #3a3a37);
+}
+.cf-pr2-note {
+  margin-top: 20px;
+  max-width: 70ch;
+}
+
+@media (min-width: 1024px) {
+  /* the table fits: no inner scroller, so the header row can stick to the viewport */
+  .cf-pr2-scroll {
+    overflow: visible;
+  }
+  .cf-pr2-table {
+    min-width: 0;
+  }
+  .cf-pr2-table thead th {
+    position: sticky;
+    top: 64px;
+    z-index: 4;
+  }
+}
+
+/* FAQ: native details, hairlines */
+.cf-pr2-faq {
+  border-top: 1px solid var(--cf-line);
+}
+.cf-pr2-faq details {
+  border-bottom: 1px solid var(--cf-line);
+}
+.cf-pr2-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--cf-fg);
+}
+.cf-pr2-faq summary::-webkit-details-marker {
+  display: none;
+}
+.cf-pr2-faq summary::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 220ms ease;
+  color: var(--cf-body);
+}
+.cf-pr2-faq details[open] summary::after {
+  transform: rotate(225deg);
+  color: var(--cf-accent-text);
+}
+.cf-pr2-faq summary:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 4px;
+}
+.cf-pr2-faq p {
+  max-width: 64ch;
+  padding-bottom: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-pr2-faq summary::after {
+    transition: none;
+  }
+}

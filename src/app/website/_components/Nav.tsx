@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
 import { Still } from "./media";
 import { scrollToTarget } from "./motion";
-import { CF, COMPANY, COMPARE, PLATFORM, RESOURCES, USE_CASES, openUseCase, type LinkItem, type Status } from "./siteMap";
+import { COMPANY, COMPARE, PLATFORM, RESOURCES, USE_CASES, openUseCase, solutionHref, type LinkItem, type Status } from "./siteMap";
 import "../_styles/nav.css";
 
 /* v15 nav. Behaviour from v9 (transparent at the top, a floating glass pill once
@@ -19,6 +19,11 @@ import "../_styles/nav.css";
 /** Go to an in-page target through the smooth scroller. `#use-cases?case=<id>` also selects that card. */
 export function goTo(href: string) {
   const [hash, query] = href.split("?");
+  /* v18: on an inner page the home page's sections are not here: go home to them. */
+  if (!document.querySelector(hash)) {
+    window.location.href = `/website${href}`;
+    return;
+  }
   scrollToTarget(hash);
   const id = query ? new URLSearchParams(query).get("case") : null;
   if (id) openUseCase(id);
@@ -27,7 +32,7 @@ export function goTo(href: string) {
 /** Scroll to the demo section; if this page has none, open the company's contact page. */
 export function bookDemo() {
   if (document.getElementById("demo")) scrollToTarget("#demo");
-  else window.location.href = `${CF}/contact?topic=demo&from=website`;
+  else window.location.href = "/website#demo";
 }
 
 type MenuId = "platform" | "solutions" | "resources" | "compare" | "company";
@@ -151,7 +156,7 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
 function SolutionsPanel({ onGo }: { onGo: () => void }) {
   return (
     <div className="grid grid-cols-[220px_1fr] gap-5">
-      <MenuLink href="#use-cases" className="cf-nv-feature" onGo={onGo}>
+      <MenuLink href="/website/solutions" className="cf-nv-feature" onGo={onGo}>
         <span className="cf-nv-feature-img">
           {/* eslint-disable-next-line @next/next/no-img-element -- the repo's own demo photograph */}
           <img src="/seed/bowling.jpg" alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" />
@@ -167,22 +172,17 @@ function SolutionsPanel({ onGo }: { onGo: () => void }) {
       <ul className="grid grid-cols-3 gap-x-2 gap-y-0.5 self-start">
         {USE_CASES.map((u) => (
           <li key={u.id}>
-            <a
-              href={`#use-cases?case=${u.id}`}
+            <Link
+              href={solutionHref(u.id)}
               className="cf-nv-row"
-              onClick={(e) => {
-                e.preventDefault();
-                onGo();
-                scrollToTarget("#use-cases");
-                openUseCase(u.id);
-              }}
+              onClick={onGo}
             >
               <span className="flex items-center gap-2">
                 <u.icon aria-hidden size={15} strokeWidth={1.7} className="cf-nv-ico" />
                 <span className="text-[14px] font-medium leading-tight text-[var(--cf-fg)]">{u.name}</span>
               </span>
               <span className="mt-1 block line-clamp-2 text-[12.5px] leading-snug text-[var(--cf-body)]">{u.line}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -526,16 +526,12 @@ export function Nav() {
               </li>
             ))}
             <li>
-              <a
+              <Link
                 ref={pricingRef}
-                href="#pricing"
+                href="/website/pricing"
                 className="cf-nv-item cf-nv-plain"
                 onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
-                onClick={(e) => {
-                  e.preventDefault();
-                  close();
-                  goTo("#pricing");
-                }}
+                onClick={() => close()}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                     const all = stops();
@@ -546,7 +542,7 @@ export function Nav() {
                 }}
               >
                 Pricing
-              </a>
+              </Link>
             </li>
           </ul>
 
@@ -624,40 +620,31 @@ export function Nav() {
                 ))}
               {m.id === "solutions" &&
                 USE_CASES.map((u, k) => (
-                  <a
+                  <Link
                     key={u.id}
-                    href={`#use-cases?case=${u.id}`}
+                    href={solutionHref(u.id)}
                     className={sheetRow}
                     style={{ ["--j" as string]: k } as CSSProperties}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      closeSheet();
-                      scrollToTarget("#use-cases");
-                      openUseCase(u.id);
-                    }}
+                    onClick={closeSheet}
                   >
                     <u.icon aria-hidden size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-[var(--cf-body)]" />
                     <span className="min-w-0">
                       <span className="block text-[16px] font-medium text-[var(--cf-fg)]">{u.name}</span>
                       <span className="mt-0.5 block text-[14px] leading-snug text-[var(--cf-body)]">{u.line}</span>
                     </span>
-                  </a>
+                  </Link>
                 ))}
               {(m.id === "resources" || m.id === "compare" || m.id === "company") && LISTS[m.id].map((it, k) => <SheetEntry key={it.title} item={it} j={k} onGo={closeSheet} />)}
             </Accordion>
           ))}
           <div className="cf-nv-s-item border-b border-[var(--cf-line)]" style={{ ["--i" as string]: MENUS.length } as CSSProperties}>
-            <a
-              href="#pricing"
-              onClick={(e) => {
-                e.preventDefault();
-                closeSheet();
-                goTo("#pricing");
-              }}
+            <Link
+              href="/website/pricing"
+              onClick={closeSheet}
               className="flex min-h-14 items-center text-[22px] font-medium tracking-[-0.025em] text-[var(--cf-fg)]"
             >
               Pricing
-            </a>
+            </Link>
           </div>
         </div>
         <div className="cf-nv-sheet-foot cf-nv-s-item" style={{ ["--i" as string]: MENUS.length + 1 } as CSSProperties}>

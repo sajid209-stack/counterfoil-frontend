@@ -1,0 +1,141 @@
+/* Solutions pages (index + template). Prefix cf-so-. */
+
+.cf-so-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--cf-raise);
+  aspect-ratio: 16 / 10;
+}
+.cf-so-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--cf-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+.cf-so-credit {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--cf-faint);
+}
+
+/* index: a two-column mosaic divided by hairlines, the first entry across both */
+.cf-so-mosaic {
+  display: grid;
+  gap: 64px 56px;
+}
+@media (min-width: 900px) {
+  .cf-so-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 88px 64px;
+  }
+  .cf-so-mosaic > li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+.cf-so-item {
+  display: block;
+  padding-top: 28px;
+  border-top: 1px solid var(--cf-line);
+  color: inherit;
+}
+@media (min-width: 900px) {
+  .cf-so-mosaic > li:first-child .cf-so-item {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px;
+    align-items: end;
+  }
+}
+.cf-so-name {
+  margin-top: 22px;
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  color: var(--cf-fg);
+}
+.cf-so-line {
+  margin-top: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cf-body);
+}
+.cf-so-sells {
+  margin-top: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9375rem;
+  color: var(--cf-body);
+}
+.cf-so-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--cf-fg);
+}
+.cf-so-go .cf-arrow {
+  transition: transform 220ms ease;
+}
+@media (hover: hover) {
+  .cf-so-item:hover .cf-so-photo img {
+    transform: scale(1.03);
+  }
+  .cf-so-item:hover .cf-so-go .cf-arrow {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-so-photo img,
+  .cf-so-go .cf-arrow {
+    transition: none;
+  }
+  .cf-so-item:hover .cf-so-photo img {
+    transform: none;
+  }
+}
+.cf-so-item:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+
+/* template: what they sell, and how Counterfoil handles it */
+.cf-so-sell {
+  border-top: 1px solid var(--cf-line);
+}
+.cf-so-sell > li {
+  display: grid;
+  gap: 8px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--cf-line);
+}
+@media (min-width: 900px) {
+  .cf-so-sell > li {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: 56px;
+  }
+}
+.cf-so-sell-what {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  color: var(--cf-fg);
+}
+.cf-so-two {
+  display: grid;
+  gap: 72px;
+}
+@media (min-width: 900px) {
+  .cf-so-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+  }
+}

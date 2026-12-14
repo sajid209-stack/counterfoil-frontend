@@ -53,17 +53,18 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
   );
 }
 
-export function Pricing() {
+/** `headless`: the plans without the section's own heading (the /website/pricing page has its own h1). */
+export function Pricing({ headless = false }: { headless?: boolean } = {}) {
   const [period, setPeriod] = useState<Period>("monthly");
   return (
-    <Section id="pricing" tone="raise">
-      <Heading
+    <Section id="pricing" tone="raise" label={headless ? "Plans" : undefined} className={headless ? "!py-16 md:!py-24" : undefined}>
+      {!headless && <Heading
         align="center"
         eyebrow="Pricing"
         title="No cut of your tickets."
         lead="A marketplace takes a share of every ticket, for as long as you sell. A plan costs the same whether you sell ten tickets or ten thousand."
-      />
-      <div data-reveal style={delay(200)} className="mt-9 flex justify-center">
+      />}
+      <div data-reveal style={delay(200)} className={cn("flex justify-center", !headless && "mt-9")}>
         <PeriodToggle value={period} onChange={setPeriod} />
       </div>
 

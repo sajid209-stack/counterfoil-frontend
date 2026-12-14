@@ -1,0 +1,186 @@
+/* v18: Platform pages (index and the nine feature pages). Classes are cf-pf2-*. */
+
+/* a phone beside copy: narrow, centred, never stretched to the column */
+.cf-pf2-phone {
+  width: min(100%, 270px);
+  margin-inline: auto;
+}
+
+/* FAQ: native details, hairlines, a plus that turns into a minus */
+.cf-pf2-faq {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .cf-pf2-faq {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 64px;
+  }
+}
+.cf-pf2-faq-list {
+  border-top: 1px solid var(--cf-line);
+}
+.cf-pf2-q {
+  border-bottom: 1px solid var(--cf-line);
+}
+.cf-pf2-q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--cf-fg);
+}
+.cf-pf2-q summary::-webkit-details-marker {
+  display: none;
+}
+.cf-pf2-q summary:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.cf-pf2-q-mark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.cf-pf2-q-mark::before,
+.cf-pf2-q-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 1.5px;
+  background: var(--cf-body);
+  transition: transform 300ms var(--cf-ease), opacity 200ms;
+}
+.cf-pf2-q-mark::after {
+  transform: rotate(90deg);
+}
+.cf-pf2-q[open] .cf-pf2-q-mark::after {
+  transform: rotate(0deg);
+}
+.cf-pf2-q[open] .cf-pf2-q-mark::before,
+.cf-pf2-q[open] .cf-pf2-q-mark::after {
+  background: var(--cf-accent-text);
+}
+.cf-pf2-q p {
+  max-width: 60ch;
+  padding: 0 40px 24px 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--cf-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-pf2-q-mark::before,
+  .cf-pf2-q-mark::after {
+    transition: none;
+  }
+}
+
+/* index: a pillar is a title and blurb on the left, its items on the right */
+.cf-pf2-pillar {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .cf-pf2-pillar {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 64px;
+  }
+}
+.cf-pf2-pillar-copy {
+  max-width: 34ch;
+}
+.cf-pf2-items {
+  border-top: 1px solid var(--cf-line);
+}
+.cf-pf2-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  min-height: 80px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--cf-line);
+  color: var(--cf-fg);
+}
+a.cf-pf2-item {
+  transition: padding-left 300ms var(--cf-ease);
+}
+a.cf-pf2-item:hover {
+  padding-left: 8px;
+}
+a.cf-pf2-item:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.cf-pf2-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.cf-pf2-item-desc {
+  grid-column: 1;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--cf-body);
+}
+.cf-pf2-item-end {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--cf-body);
+}
+.cf-pf2-item-soon .cf-pf2-item-title {
+  color: var(--cf-body);
+}
+.cf-pf2-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--cf-line-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cf-body);
+}
+.cf-pf2-tag-beta {
+  color: var(--cf-accent-text);
+  border-color: rgb(255 138 76 / 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  a.cf-pf2-item {
+    transition: none;
+  }
+  a.cf-pf2-item:hover {
+    padding-left: 0;
+  }
+}
+
+/* a printed receipt: the paper itself, cropped to its top, not a window around it */
+.cf-pf2-paper {
+  width: min(100%, 300px);
+  margin-inline: auto;
+  aspect-ratio: 550 / 1200;
+  overflow: hidden;
+  padding: 16px 16px 0;
+  border-radius: 6px;
+  background: #fff;
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
+}

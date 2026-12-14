@@ -1,0 +1,50 @@
+/* Compare pages. Prefix cf-cp-. */
+.cf-cp-ours {
+  margin-top: 20px;
+  padding-left: 18px;
+  border-left: 2px solid var(--cf-accent-text);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--cf-fg);
+}
+.cf-cp-steps {
+  counter-reset: cf-step;
+  border-top: 1px solid var(--cf-line);
+}
+.cf-cp-steps > li {
+  counter-increment: cf-step;
+  display: grid;
+  gap: 6px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--cf-line);
+}
+@media (min-width: 900px) {
+  .cf-cp-steps > li {
+    grid-template-columns: 56px minmax(0, 4fr) minmax(0, 6fr);
+    gap: 24px;
+    align-items: baseline;
+  }
+}
+.cf-cp-steps > li::before {
+  content: counter(cf-step);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--cf-accent-text);
+}
+.cf-cp-step-title {
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--cf-fg);
+}
+.cf-cp-cta {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .cf-cp-cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 64px;
+  }
+}

@@ -42,9 +42,13 @@ import {
    Spec: docs/website-v15.md.
 
    Taxonomy and statuses follow counterfoil.app (the company's own site, rendered
-   2026-12-13). A link to a page this repo does not have goes to the counterfoil.app
-   page of the same name. "Upcoming" items carry no href: they are text, never a
-   dead link. */
+   2026-12-13). v18: every live page now exists here under /website (spec
+   docs/website-v18.md); only the help centre, status page and data-security
+   policy still leave the site. "Upcoming" items carry no href: they are text,
+   never a dead link. */
+
+/** The inner pages, for sitemaps and checks. */
+export const solutionHref = (id: string) => `/website/solutions/${id}`;
 
 export const CF = "https://counterfoil.app";
 
@@ -67,10 +71,10 @@ export const PLATFORM: MenuGroup[] = [
     title: "Sell",
     blurb: "Online, at the counter, one cart.",
     items: [
-      { title: "Direct online sales", desc: "A booking page on your own link, selling from live availability.", icon: Globe, href: `${CF}/platform/sell/online-sales` },
+      { title: "Direct online sales", desc: "A booking page on your own link, selling from live availability.", icon: Globe, href: `/website/platform/sell/online-sales` },
       { title: "Counter till", desc: "Tickets, sessions and add-ons rung up from one screen.", icon: Store, href: "#till" },
-      { title: "Payments", desc: "Cash, cards, bKash and Bangla QR, part payments tracked.", icon: CreditCard, href: `${CF}/platform/sell/payments` },
-      { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", icon: Repeat, href: `${CF}/platform/sell/memberships`, status: "beta" },
+      { title: "Payments", desc: "Cash, cards, bKash and Bangla QR, part payments tracked.", icon: CreditCard, href: `/website/platform/sell/payments` },
+      { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", icon: Repeat, href: `/website/platform/sell/memberships`, status: "beta" },
       { title: "Food and drink", desc: "The café on the same till as the main attraction.", icon: Utensils, status: "upcoming" },
       { title: "Merchandise", desc: "Branded goods in the same cart as the ticket.", icon: ShoppingBag, status: "upcoming" },
     ],
@@ -79,10 +83,10 @@ export const PLATFORM: MenuGroup[] = [
     title: "Operate",
     blurb: "The day, in lockstep.",
     items: [
-      { title: "Booking and ticketing", desc: "Capacity, holds and tickets that follow your real rules.", icon: TicketCheck, href: `${CF}/platform/operate/booking-ticketing` },
-      { title: "Check-in", desc: "Scan a QR or find a name. Groups and re-entry handled.", icon: ScanLine, href: `${CF}/platform/operate/check-in` },
-      { title: "Calendar", desc: "Every booking, lane and guide on one drag-to-book canvas.", icon: CalendarDays, href: `${CF}/platform/operate/calendar`, status: "beta" },
-      { title: "Access control", desc: "The right gate opens for the right ticket.", icon: DoorOpen, href: `${CF}/platform/operate/access-control` },
+      { title: "Booking and ticketing", desc: "Capacity, holds and tickets that follow your real rules.", icon: TicketCheck, href: `/website/platform/operate/booking-ticketing` },
+      { title: "Check-in", desc: "Scan a QR or find a name. Groups and re-entry handled.", icon: ScanLine, href: `/website/platform/operate/check-in` },
+      { title: "Calendar", desc: "Every booking, lane and guide on one drag-to-book canvas.", icon: CalendarDays, href: `/website/platform/operate/calendar`, status: "beta" },
+      { title: "Access control", desc: "The right gate opens for the right ticket.", icon: DoorOpen, href: `/website/platform/operate/access-control` },
       { title: "Waivers and forms", desc: "Signed before the guest arrives, kept on the booking.", icon: FileSignature, status: "upcoming" },
       { title: "Sequences", desc: "Confirmations, reminders and follow-ups that send themselves.", icon: BellRing, status: "upcoming" },
     ],
@@ -100,8 +104,8 @@ export const PLATFORM: MenuGroup[] = [
     title: "Grow",
     blurb: "Bring guests back.",
     items: [
-      { title: "Analytics", desc: "Revenue, attendance and busy hours for every venue.", icon: BarChart3, href: `${CF}/platform/grow/analytics`, status: "beta" },
-      { title: "Discounts and codes", desc: "Promotions, coupons and a cashier discount cap.", icon: PercentCircle, href: `${CF}/platform/grow/promotions`, status: "beta" },
+      { title: "Analytics", desc: "Revenue, attendance and busy hours for every venue.", icon: BarChart3, href: `/website/platform/grow/analytics`, status: "beta" },
+      { title: "Discounts and codes", desc: "Promotions, coupons and a cashier discount cap.", icon: PercentCircle, href: `/website/platform/grow/promotions`, status: "beta" },
       { title: "Loyalty", desc: "Points on every visit, spent at the counter.", icon: Gift, status: "upcoming" },
       { title: "Messaging", desc: "SMS and e-mail in your brand, from the guest's record.", icon: MessageSquare, status: "upcoming" },
       { title: "Upsells and add-ons", desc: "The right extra offered at the right moment.", icon: ShoppingCart, status: "upcoming" },
@@ -225,7 +229,7 @@ export const USE_CASES: UseCase[] = [
 export type LinkItem = { title: string; desc?: string; href?: string; status?: Status };
 
 export const RESOURCES: LinkItem[] = [
-  { title: "Blog", desc: "Notes for operators on what is working.", href: `${CF}/blog` },
+  { title: "Blog", desc: "Notes for operators on what is working.", href: "/website/blog" },
   { title: "Help centre", desc: "Step-by-step guides for every screen.", href: "https://docs.counterfoil.app/" },
   { title: "Live demo", desc: "Click around a real venue, no sign-up.", href: "/" },
   { title: "System status", desc: "Live uptime and incident history.", href: "https://status.counterfoil.app/" },
@@ -233,29 +237,29 @@ export const RESOURCES: LinkItem[] = [
 ];
 
 export const COMPARE: LinkItem[] = [
-  { title: "FareHarbor", desc: "All-in-one operations without the per-booking surcharge.", href: `${CF}/compare/fareharbor` },
-  { title: "RocketRez", desc: "The same depth, minus the long implementation.", href: `${CF}/compare/rocketrez` },
-  { title: "Tripworks", desc: "Till, marketing and analytics in one tool.", href: `${CF}/compare/tripworks` },
-  { title: "Bookeo", desc: "Bookings plus the rest of the day.", href: `${CF}/compare/bookeo` },
-  { title: "Resova", desc: "Room to grow past a starter product.", href: `${CF}/compare/resova` },
-  { title: "Xola", desc: "Lower processing rates, no booking fees.", href: `${CF}/compare/xola` },
+  { title: "FareHarbor", desc: "All-in-one operations without the per-booking surcharge.", href: `/website/compare/fareharbor` },
+  { title: "RocketRez", desc: "The same depth, minus the long implementation.", href: `/website/compare/rocketrez` },
+  { title: "Tripworks", desc: "Till, marketing and analytics in one tool.", href: `/website/compare/tripworks` },
+  { title: "Bookeo", desc: "Bookings plus the rest of the day.", href: `/website/compare/bookeo` },
+  { title: "Resova", desc: "Room to grow past a starter product.", href: `/website/compare/resova` },
+  { title: "Xola", desc: "Lower processing rates, no booking fees.", href: `/website/compare/xola` },
 ];
 
 export const COMPANY: LinkItem[] = [
-  { title: "About us", desc: "Who we are and why we build this.", href: `${CF}/about` },
-  { title: "Customer stories", desc: "How venues run their day on Counterfoil.", href: `${CF}/stories` },
-  { title: "Careers", desc: "Help build the system for places that sell time.", href: `${CF}/careers` },
-  { title: "Press and media", desc: "Releases and brand assets.", href: `${CF}/press` },
-  { title: "Contact us", desc: "Sales, support and partnerships.", href: `${CF}/contact` },
+  { title: "About us", desc: "Who we are and why we build this.", href: "/website/about" },
+  { title: "Customer stories", desc: "How venues run their day on Counterfoil.", href: "/website/stories" },
+  { title: "Careers", desc: "Help build the system for places that sell time.", href: "/website/careers" },
+  { title: "Press and media", desc: "Releases and brand assets.", href: "/website/press" },
+  { title: "Contact us", desc: "Sales, support and partnerships.", href: "/website/contact" },
 ];
 
 export const LEGAL: LinkItem[] = [
-  { title: "Privacy", href: `${CF}/legal/privacy-policy` },
-  { title: "Terms", href: `${CF}/legal/terms-of-service` },
-  { title: "Cookies", href: `${CF}/legal/cookie-policy` },
-  { title: "Accessibility", href: `${CF}/legal/accessibility-statement` },
+  { title: "Privacy", href: "/website/legal/privacy-policy" },
+  { title: "Terms", href: "/website/legal/terms-of-service" },
+  { title: "Cookies", href: "/website/legal/cookie-policy" },
+  { title: "Accessibility", href: "/website/legal/accessibility-statement" },
   { title: "Data security", href: `${CF}/legal/data-security` },
-  { title: "Refund policy", href: `${CF}/legal/refund-policy` },
+  { title: "Refund policy", href: "/website/legal/refund-policy" },
 ];
 
 export const SOCIAL = [
@@ -284,15 +288,15 @@ export const FOOTER: { title: string; links: LinkItem[] }[] = [
     links: [
       { title: "Counterfoil OS", href: "#office" },
       { title: "Counterfoil Go", href: "#till" },
-      { title: "Online booking", href: `${CF}/platform/sell/online-sales` },
-      { title: "Check-in", href: `${CF}/platform/operate/check-in` },
-      { title: "Calendar", href: `${CF}/platform/operate/calendar`, status: "beta" },
-      { title: "Memberships", href: `${CF}/platform/sell/memberships`, status: "beta" },
-      { title: "Analytics", href: `${CF}/platform/grow/analytics`, status: "beta" },
-      { title: "Pricing", href: "#pricing" },
+      { title: "Online booking", href: `/website/platform/sell/online-sales` },
+      { title: "Check-in", href: `/website/platform/operate/check-in` },
+      { title: "Calendar", href: `/website/platform/operate/calendar`, status: "beta" },
+      { title: "Memberships", href: `/website/platform/sell/memberships`, status: "beta" },
+      { title: "Analytics", href: `/website/platform/grow/analytics`, status: "beta" },
+      { title: "Pricing", href: "/website/pricing" },
     ],
   },
-  { title: "Solutions", links: USE_CASES.map((u) => ({ title: u.name, href: `#use-cases?case=${u.id}` })) },
+  { title: "Solutions", links: USE_CASES.map((u) => ({ title: u.name, href: `/website/solutions/${u.id}` })) },
   { title: "Resources", links: RESOURCES.map(({ title, href, status }) => ({ title, href, status })) },
   { title: "Compare", links: COMPARE.map(({ title, href }) => ({ title: `vs ${title}`, href })) },
   { title: "Company", links: COMPANY.map(({ title, href }) => ({ title, href })) },

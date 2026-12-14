@@ -112,7 +112,29 @@
   transform: translateY(-1px);
 }
 .cf-btn:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
+  transition-duration: 80ms;
+}
+.cf-btn:focus-visible,
+.cf-link:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 3px;
+}
+.cf-btn:disabled,
+.cf-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+/* The live app in the hero is an iframe: show where keyboard focus went. */
+.cf-root iframe:focus-visible {
+  outline: 2px solid var(--cf-accent-text);
+  outline-offset: 4px;
+}
+button.cf-btn {
+  cursor: pointer;
+  font-family: inherit;
 }
 .cf-btn-primary {
   background: var(--cf-fg);
@@ -136,6 +158,12 @@
   padding: 0 0.875rem;
   font-size: 0.875rem;
   border-radius: 9px;
+}
+/* A thumb needs 44px even where a pointer is happy with 36. */
+@media (pointer: coarse) {
+  .cf-btn-sm {
+    height: 44px;
+  }
 }
 .cf-arrow {
   transition: transform 250ms var(--cf-ease);
