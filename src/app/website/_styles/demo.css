@@ -1,4 +1,4 @@
-/* Book a demo: a day, a time, a ticket stub. */
+/* Book a demo: a grouped day / time / contact field, then a ticket stub. */
 
 .cf-demo {
   display: grid;
@@ -32,110 +32,151 @@
 .cf-demo-rows dt { font-weight: 500; color: var(--cf-fg); }
 .cf-demo-rows dd { margin: 0; color: var(--cf-body); }
 
-.cf-demo-set { margin: 0 0 28px; padding: 0; border: 0; min-width: 0; }
-.cf-demo-set legend,
-.cf-demo-label {
-  display: block;
-  margin-bottom: 12px;
-  padding: 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--cf-fg);
+/* The booking form: one grouped field (Day | Time / Contact), then the button. */
+.cf-demo-book { display: flex; flex-direction: column; justify-content: center; }
+.cf-demo-ask { margin: 0 0 16px; font-size: 15px; font-weight: 500; color: var(--cf-fg); }
+
+.cf-demo-field {
+  border-radius: 18px;
+  background: var(--cf-bg);
+  box-shadow: inset 0 0 0 1px var(--cf-line-strong);
+}
+.cf-demo-field[data-busy] { opacity: 0.6; pointer-events: none; }
+.cf-demo-when {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--cf-line-strong);
+}
+.cf-demo-when > .cf-pick + .cf-pick { border-left: 1px solid var(--cf-line-strong); }
+.cf-demo-when > .cf-pick:first-child .cf-pick-btn { border-top-left-radius: 18px; }
+.cf-demo-when > .cf-pick:last-child .cf-pick-btn { border-top-right-radius: 18px; }
+@media (max-width: 479px) {
+  .cf-demo-when { grid-template-columns: minmax(0, 1fr); }
+  .cf-demo-when > .cf-pick + .cf-pick { border-left: 0; border-top: 1px solid var(--cf-line-strong); }
+  .cf-demo-when > .cf-pick:first-child .cf-pick-btn { border-top-right-radius: 18px; }
+  .cf-demo-when > .cf-pick:last-child .cf-pick-btn { border-top-right-radius: 0; }
+  .cf-demo-when > .cf-pick:last-child .cf-pick-list { left: 0; right: auto; transform-origin: top left; }
 }
 
-.cf-demo-days {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-.cf-demo-chip,
-.cf-demo-slot { position: relative; display: block; cursor: pointer; }
-.cf-demo-chip input,
-.cf-demo-slot input {
+/* A field cell: small label on top, the value below. */
+.cf-pick,
+.cf-demo-contact { position: relative; min-width: 0; }
+.cf-pick-label {
   position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.cf-demo-chip span,
-.cf-demo-slot span {
-  display: flex;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1px var(--cf-line-strong);
+  top: 13px;
+  left: 18px;
+  z-index: 1;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--cf-body);
-  transition:
-    background-color 180ms var(--cf-ease),
-    box-shadow 180ms var(--cf-ease),
-    color 180ms var(--cf-ease),
-    transform 180ms var(--cf-ease);
+  pointer-events: none;
 }
-.cf-demo-chip span {
-  flex-direction: column;
+.cf-pick-btn {
+  display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 11px 4px;
-  font-variant-numeric: tabular-nums;
+  gap: 10px;
+  width: 100%;
+  min-height: 72px;
+  padding: 32px 16px 12px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--cf-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms var(--cf-ease);
 }
-.cf-demo-chip b { font-size: 15px; font-weight: 600; color: var(--cf-fg); }
-.cf-demo-chip small { font-size: 12.5px; white-space: nowrap; }
-.cf-demo-slot span {
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  font-size: 14px;
+.cf-pick-btn:hover,
+.cf-pick[data-open] .cf-pick-btn { background: rgb(255 255 255 / 0.04); }
+.cf-pick-btn:focus-visible { outline: 2px solid var(--cf-accent-text); outline-offset: -2px; }
+.cf-pick-icon { flex: none; width: 18px; height: 18px; color: var(--cf-accent-text); }
+.cf-pick-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.cf-demo-chip:hover input:not(:checked):not(:disabled) + span,
-.cf-demo-slot:hover input:not(:checked) + span {
-  background: rgb(255 255 255 / 0.05);
-  color: var(--cf-fg);
+.cf-pick-value small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--cf-body); }
+.cf-pick-value[data-empty] { color: var(--cf-faint); }
+.cf-pick-caret {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cf-body);
+  transition: transform 220ms var(--cf-ease);
 }
-.cf-demo-chip input:checked + span,
-.cf-demo-slot input:checked + span {
-  background: rgb(249 74 0 / 0.14);
-  box-shadow: inset 0 0 0 1px var(--cf-accent);
-  color: var(--cf-accent-text);
-}
-.cf-demo-chip input:checked + span b { color: var(--cf-accent-text); }
-.cf-demo-chip input:active:not(:disabled) + span,
-.cf-demo-slot input:active + span { transform: scale(0.97); }
-.cf-demo-chip input:focus-visible + span,
-.cf-demo-slot input:focus-visible + span {
-  outline: 2px solid var(--cf-accent-text);
-  outline-offset: 2px;
-}
-.cf-demo-chip[data-ph] { cursor: default; }
-.cf-demo-chip[data-ph] span { opacity: 0.5; }
+.cf-pick[data-open] .cf-pick-caret { transform: rotate(180deg); }
 
-.cf-demo-slots {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+/* The popover */
+.cf-pick-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: max(100%, 248px);
+  max-height: 300px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: 16px;
+  background: #171716;
+  box-shadow: inset 0 0 0 1px var(--cf-line-strong), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  transform-origin: top left;
+  animation: cf-pick-in 180ms var(--cf-ease) both;
+  scrollbar-width: thin;
 }
-@media (min-width: 640px) {
-  .cf-demo-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cf-demo-when > .cf-pick:last-child .cf-pick-list { left: auto; right: 0; transform-origin: top right; }
+.cf-pick-list[hidden] { display: none; }
+.cf-pick-head {
+  padding: 12px 12px 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cf-faint);
 }
-.cf-demo-zone { margin: 12px 0 0; font-size: 13px; color: var(--cf-faint); }
+.cf-pick-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--cf-body);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.cf-pick-opt > span { flex: 1; white-space: nowrap; }
+.cf-pick-opt small { font-size: 12.5px; color: var(--cf-faint); white-space: nowrap; }
+.cf-pick-opt[data-active] { background: rgb(255 255 255 / 0.07); color: var(--cf-fg); }
+.cf-pick-opt[aria-selected="true"] { color: var(--cf-accent-text); }
+.cf-pick-tick { flex: none; width: 16px; height: 16px; opacity: 0; }
+.cf-pick-opt[aria-selected="true"] .cf-pick-tick { opacity: 1; }
 
+/* Contact cell */
 .cf-demo-input {
   display: block;
   width: 100%;
-  height: 48px;
-  padding: 0 16px;
+  min-height: 72px;
+  padding: 32px 18px 12px;
   border: 0;
-  border-radius: 12px;
-  background: var(--cf-bg);
-  box-shadow: inset 0 0 0 1px var(--cf-line-strong);
+  border-radius: 0 0 18px 18px;
+  background: transparent;
   color: var(--cf-fg);
   font: inherit;
   font-size: 16px;
-  transition: box-shadow 180ms var(--cf-ease);
 }
 .cf-demo-input::placeholder { color: var(--cf-faint); }
-.cf-demo-input:focus-visible { outline: 2px solid var(--cf-accent-text); outline-offset: 2px; }
+.cf-demo-input:focus-visible { outline: 2px solid var(--cf-accent-text); outline-offset: -2px; }
 .cf-demo-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #ff6b5e; }
+
+.cf-demo-local { margin: 12px 2px 0; font-size: 13.5px; color: var(--cf-body); }
+.cf-demo-local b { font-weight: 500; color: var(--cf-fg); }
 .cf-demo-error {
   margin: 0;
   max-height: 0;
@@ -147,14 +188,14 @@
 }
 .cf-demo-error[data-show] { max-height: 60px; margin-top: 10px; opacity: 1; }
 
-.cf-demo-submit { width: 100%; height: 52px; font-size: 16px; cursor: pointer; border: 0; }
-.cf-demo-submit:not([data-ready]) {
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cf-body);
-  box-shadow: none;
+.cf-demo-submit { width: 100%; height: 52px; margin-top: 20px; font-size: 16px; cursor: pointer; border: 0; }
+.cf-demo-submit:disabled { opacity: 0.45; cursor: default; }
+.cf-demo-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--cf-faint); }
+
+@keyframes cf-pick-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
-.cf-demo-submit:not([data-ready]):hover { transform: none; background: rgb(255 255 255 / 0.1); box-shadow: none; }
-.cf-demo-note { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--cf-faint); }
 
 /* The ticket stub: two halves cut with notches where they meet. */
 .cf-demo-done { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
@@ -188,7 +229,6 @@
   pointer-events: none;
 }
 .cf-demo-done { align-items: stretch; }
-.cf-demo-book:has(> .cf-demo-done) { display: flex; flex-direction: column; justify-content: center; }
 /* Notches: half-discs in the panel colour cut into both edges at the perforation. */
 .cf-stub-bottom::before,
 .cf-stub-bottom::after {
@@ -211,6 +251,7 @@
 .cf-stub-day { margin-top: 14px !important; font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--cf-fg); }
 .cf-stub-time { margin-top: 8px !important; font-size: 20px; color: var(--cf-fg); font-variant-numeric: tabular-nums; }
 .cf-stub-time span { color: var(--cf-body); }
+.cf-stub-local { margin-top: 6px !important; font-size: 14px; color: var(--cf-body); }
 .cf-stub-bottom p { color: var(--cf-body); line-height: 1.55; }
 
 .cf-demo-link {
@@ -232,5 +273,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cf-stub { animation: none; }
-  .cf-demo-chip span, .cf-demo-slot span, .cf-demo-error { transition: none; }
+  .cf-pick-list { animation: none; }
+  .cf-pick-caret, .cf-pick-btn, .cf-demo-error { transition: none; }
 }
