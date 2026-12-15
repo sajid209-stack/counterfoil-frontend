@@ -118,11 +118,6 @@
 .cf-co-role {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-@media (min-width: 768px) {
-  .cf-co-role {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
-  }
-}
 .cf-co-role-link {
   display: inline-flex;
   align-items: center;

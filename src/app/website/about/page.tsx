@@ -12,9 +12,7 @@ export const metadata: Metadata = {
 
 /* Facts here come from counterfoil.app/about and /contact. Nothing else is claimed. */
 const CITIES = [
-  { city: "New York", note: "North America HQ" },
-  { city: "Toronto", note: "Canada office" },
-  { city: "Dhaka", note: "Asia HQ, and a regional sales office in Banani" },
+  { city: "New York", note: "Headquarters, 222 Broadway, New York, NY 10038" },
 ];
 
 export default function AboutPage() {
@@ -59,11 +57,11 @@ export default function AboutPage() {
               Where we work.
             </h2>
             <p data-reveal style={delay(80)} className="cf-body mt-4 max-w-[420px]">
-              We started in 2024 from offices in New York, Toronto and Dhaka, and we ship every week.
+              We started in 2024 in New York, and we ship every week.
             </p>
             <p data-reveal style={delay(140)} className="mt-6">
               <SiteLink href="/website/contact" className="cf-co-role-link">
-                Office addresses <Arrow />
+                Contact us <Arrow />
               </SiteLink>
             </p>
           </div>

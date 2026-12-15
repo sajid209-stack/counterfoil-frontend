@@ -5,7 +5,7 @@ import { Arrow } from "../_components/ui";
 import { SiteLink } from "../_components/page";
 import "../_styles/company.css";
 
-export type Role = { title: string; location: string; dept: string };
+export type Role = { title: string; location?: string; dept: string };
 
 const ALL = "All departments";
 
@@ -41,7 +41,7 @@ export function CareersBoard({ roles, href }: { roles: Role[]; href: string }) {
                 {rs.map((r) => (
                   <li key={r.title} className="cf-co-row cf-co-role">
                     <span className="cf-co-name">{r.title}</span>
-                    <span className="cf-co-sub">{r.location}</span>
+                    {r.location && <span className="cf-co-sub">{r.location}</span>}
                     <SiteLink href={href} className="cf-co-role-link">
                       <span>
                         View role<span className="sr-only">, {r.title}</span>

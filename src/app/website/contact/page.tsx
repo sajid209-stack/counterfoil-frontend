@@ -7,7 +7,7 @@ import "../_styles/company.css";
 
 export const metadata: Metadata = {
   title: "Contact | Counterfoil",
-  description: "Talk to a real person: support, sales, partnerships and press, legal and security. Counterfoil office addresses.",
+  description: "Talk to a real person: support, sales, partnerships and press, legal and security. Counterfoil's office address.",
 };
 
 /* Routes, offices and the legal-entity paragraph are counterfoil.app/contact, unchanged. */
@@ -20,9 +20,6 @@ const ROUTES = [
 
 const OFFICES = [
   { name: "North America HQ", lines: ["222 Broadway Floor 22", "New York, NY 10038, USA"] },
-  { name: "Canada Office", lines: ["15 Greenview Ave Ste 120", "Toronto, ON M4B 1V6, Canada"] },
-  { name: "Asia HQ", lines: ["36 Sonargaon Janapath Floor 3", "Uttara 12, Dhaka 1230, Bangladesh"] },
-  { name: "Regional Sales Office", lines: ["18 Kemal Ataturk Ave Floor 8", "Banani, Dhaka 1212, Bangladesh"] },
 ];
 
 export default function ContactPage() {
@@ -51,9 +48,9 @@ export default function ContactPage() {
         </ul>
       </Band>
 
-      <Band tone="raise" label="Offices">
+      <Band tone="raise" label="Office">
         <h2 data-reveal className="cf-pg-h mb-10">
-          Our global offices
+          Our office
         </h2>
         <ul className="cf-co-list">
           {OFFICES.map((o, i) => (
