@@ -17,19 +17,6 @@ const CITIES = [
   { city: "Dhaka", note: "Asia HQ, and a regional sales office in Banani" },
 ];
 
-const TEAM = [
-  { name: "Shadman Shakib", role: "Co-Founder & CEO" },
-  { name: "Sajid Islam", role: "Chief Revenue Officer, APAC" },
-  { name: "Shakil Ahmed", role: "Chief Technology Officer" },
-  { name: "Nahid Reza", role: "Founding Engineer" },
-];
-
-const initials = (n: string) =>
-  n
-    .split(" ")
-    .map((w) => w[0])
-    .join("");
-
 export default function AboutPage() {
   return (
     <SitePage>
@@ -91,34 +78,6 @@ export default function AboutPage() {
         </div>
       </Band>
 
-      <Band label="The team">
-        <div className="cf-co-split">
-          <div>
-            <h2 data-reveal className="cf-pg-h">
-              The team.
-            </h2>
-            <p data-reveal style={delay(80)} className="cf-body mt-4 max-w-[420px]">
-              A small group of operators and engineers, distributed across three time zones, building the platform we wish we&apos;d had.
-            </p>
-            <p data-reveal style={delay(140)} className="mt-6">
-              <SiteLink href="/website/careers" className="cf-co-role-link">
-                Join us <Arrow />
-              </SiteLink>
-            </p>
-          </div>
-          <ul className="cf-co-list">
-            {TEAM.map((p, i) => (
-              <li key={p.name} data-reveal style={delay(i * 70)} className="cf-co-row cf-co-person">
-                <span aria-hidden className="cf-co-avatar">
-                  {initials(p.name)}
-                </span>
-                <span className="cf-co-name">{p.name}</span>
-                <span className="cf-co-sub">{p.role}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Band>
     </SitePage>
   );
 }
