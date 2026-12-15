@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Band, FeatureRow, PageHero, Related, SitePage } from "../../_components/page";
 import { DemoButton } from "../../_components/DemoButton";
 import { LinkButton } from "../../_components/ui";
-import { COMPETITORS, MOVING, REASONS } from "../../_content/compare";
+import { COMPARE_ROWS, COMPETITORS, COUNTERFOIL_ROW, MOVING, REASONS, SOURCES_READ, THEIR_BD_PAYMENTS } from "../../_content/compare";
 import { ShotView } from "../../_content/shot";
 import "../../_styles/compare.css";
 
@@ -55,8 +55,15 @@ export default async function ComparePage({ params }: { params: Params }) {
             title={r.title}
             body={
               <>
-                <p>{r.body(c.name)}</p>
+                <p>{r.body(c)}</p>
                 <p className="cf-cp-ours">{r.ours}</p>
+                {r.cta && (
+                  <div className="mt-6">
+                    <LinkButton href={r.cta.href} variant="ghost">
+                      {r.cta.label}
+                    </LinkButton>
+                  </div>
+                )}
               </>
             }
             points={r.points}
@@ -64,12 +71,61 @@ export default async function ComparePage({ params }: { params: Params }) {
             media={<ShotView shot={r.shot} />}
           />
         ))}
-        <p className="cf-caption mt-16 max-w-[70ch]">
-          What is said about {c.name} here is Counterfoil&rsquo;s own published positioning, not a review. Check {c.name}&rsquo;s current terms for yourself.
+      </Band>
+
+      <Band tone="raise" label="Side by side">
+        <h2 data-reveal className="cf-pg-h mb-10 max-w-[24ch]">
+          Counterfoil and {c.name}, side by side.
+        </h2>
+        <div data-reveal className="cf-cp-tablewrap" role="region" aria-label={`Counterfoil and ${c.name}, side by side`} tabIndex={0}>
+          <table className="cf-cp-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">Topic</span>
+                </th>
+                <th scope="col">Counterfoil</th>
+                <th scope="col">{c.name}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map((row) => (
+                <tr key={row.key}>
+                  <th scope="row">{row.label}</th>
+                  <td>{COUNTERFOIL_ROW[row.key]}</td>
+                  <td>{row.key === "bdPayments" ? THEIR_BD_PAYMENTS : c[row.key]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-reveal className="cf-cp-strong-h">
+          Where {c.name} is strong
+        </h3>
+        <ul className="cf-cp-strong">
+          {c.strong.map((s) => (
+            <li key={s.title} data-reveal>
+              <strong>{s.title}.</strong> <span>{s.body}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="cf-caption mt-8 max-w-[70ch]">
+          Facts about {c.name} come from its own website, read {SOURCES_READ}:{" "}
+          {c.sources.map((s, i) => (
+            <span key={s.href}>
+              {i > 0 && ", "}
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                {s.label}
+              </a>
+            </span>
+          ))}
+          . Plans change, so check their current terms.
         </p>
       </Band>
 
-      <Band tone="raise" label="What moving over looks like">
+      <Band label="What moving over looks like">
         <h2 data-reveal className="cf-pg-h mb-10 max-w-[20ch]">
           What moving over looks like.
         </h2>
@@ -83,7 +139,7 @@ export default async function ComparePage({ params }: { params: Params }) {
         </ol>
       </Band>
 
-      <Band label="Talk to sales">
+      <Band tone="raise" label="Talk to sales">
         <div className="cf-cp-cta">
           <div>
             <h2 data-reveal className="cf-pg-h max-w-[22ch]">
@@ -102,7 +158,7 @@ export default async function ComparePage({ params }: { params: Params }) {
         </div>
       </Band>
 
-      <Band tone="raise" label="Keep exploring">
+      <Band label="Keep exploring">
         <Related
           title="Other comparisons"
           items={others.map((o) => ({ title: `Counterfoil vs ${o.name}`, href: `/website/compare/${o.slug}` }))}

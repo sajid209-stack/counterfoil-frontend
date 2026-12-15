@@ -237,12 +237,12 @@ export const RESOURCES: LinkItem[] = [
 ];
 
 export const COMPARE: LinkItem[] = [
-  { title: "FareHarbor", desc: "All-in-one operations without the per-booking surcharge.", href: `/website/compare/fareharbor` },
-  { title: "RocketRez", desc: "The same depth, minus the long implementation.", href: `/website/compare/rocketrez` },
-  { title: "Tripworks", desc: "Till, marketing and analytics in one tool.", href: `/website/compare/tripworks` },
-  { title: "Bookeo", desc: "Bookings plus the rest of the day.", href: `/website/compare/bookeo` },
-  { title: "Resova", desc: "Room to grow past a starter product.", href: `/website/compare/resova` },
-  { title: "Xola", desc: "Lower processing rates, no booking fees.", href: `/website/compare/xola` },
+  { title: "FareHarbor", desc: "Tours and rentals booking, side by side with Counterfoil.", href: `/website/compare/fareharbor` },
+  { title: "RocketRez", desc: "Large-attraction ticketing, side by side with Counterfoil.", href: `/website/compare/rocketrez` },
+  { title: "TripWorks", desc: "Tour and activity booking, side by side with Counterfoil.", href: `/website/compare/tripworks` },
+  { title: "Bookeo", desc: "Appointments, classes and tours, side by side with Counterfoil.", href: `/website/compare/bookeo` },
+  { title: "Resova", desc: "Activity venue booking, side by side with Counterfoil.", href: `/website/compare/resova` },
+  { title: "Xola", desc: "Tours and attractions booking, side by side with Counterfoil.", href: `/website/compare/xola` },
 ];
 
 export const COMPANY: LinkItem[] = [
