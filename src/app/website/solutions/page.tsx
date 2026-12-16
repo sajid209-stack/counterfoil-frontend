@@ -18,7 +18,7 @@ export default function SolutionsPage() {
         crumbs={[{ label: "Solutions" }]}
         eyebrow="Solutions"
         title="Built for places that sell time."
-        lead="Pick the kind of venue you run to see how Counterfoil handles what you sell, from the booking page to the gate."
+        lead="Pick the kind of venue you run to see how Counterfoil handles what you sell, from the storefront to the gate."
         actions={
           <>
             <DemoButton />

@@ -9,7 +9,7 @@ import "../_styles/platform-pages.css";
 
 export const metadata: Metadata = {
   title: "Platform — Counterfoil",
-  description: "Sell, operate, distribute and grow: everything a venue needs for the visit, from the booking page to the gate to the report.",
+  description: "Sell, operate, distribute and grow: everything a venue needs for the visit, from the storefront to the gate to the report.",
 };
 
 /** The site map keeps an in-page anchor for the counter till; from here it is the home page's section. */
@@ -51,7 +51,7 @@ export default function PlatformPage() {
         crumbs={[{ label: "Platform" }]}
         eyebrow="Platform"
         title="One platform for the whole visit."
-        lead="The booking page, the counter, the gate and the report all work from the same catalog and the same count of places. Some parts are live today, some are in beta and some are still to come, and each is marked."
+        lead="The storefront, the counter, the gate and the report all work from the same catalog and the same count of places. Some parts are live today, some are in beta and some are still to come, and each is marked."
         actions={
           <>
             <DemoButton />

@@ -12,7 +12,7 @@ export function Statement() {
         </p>
         <ScrubText
           className="cf-statement max-w-[1040px]"
-          text="Tickets in one app, bookings in another, cash in a drawer and the totals in a spreadsheet at midnight. *Counterfoil puts the whole day in one place* — the counter, the gate, the office and your booking page."
+          text="Tickets in one app, bookings in another, cash in a drawer and the totals in a spreadsheet at midnight. *Counterfoil puts the whole day in one place* — the counter, the gate, the office and your storefront."
         />
       </Container>
     </section>

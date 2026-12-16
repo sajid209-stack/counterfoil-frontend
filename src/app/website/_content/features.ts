@@ -92,13 +92,13 @@ export const FEATURES: FeatureContent[] = [
     slug: "online-sales",
     name: "Direct online sales",
     h1: "Sell online from your own page.",
-    lead: "Every venue gets a public booking page in its own name and colours. Guests pick a date, pay with bKash, a card or Bangla QR, and get a ticket with a QR code.",
-    description: "A public booking page for each venue, selling from the same live availability as your counter, with tickets sent by SMS and e-mail.",
-    hero: { device: "browser", still: "web-storefront", alt: "A venue's public booking page: Lalbagh Fort with a Book tickets button, the opening status, a price from 300 taka and bKash, card and Bangla QR listed as ways to pay" },
+    lead: "Every venue gets a public storefront in its own name and colours. Guests pick a date, pay with bKash, a card or Bangla QR, and get a ticket with a QR code.",
+    description: "A public storefront for each venue, selling from the same live availability as your counter, with tickets sent by SMS and e-mail.",
+    hero: { device: "browser", still: "web-storefront", alt: "A venue's public storefront: Lalbagh Fort with a Book tickets button, the opening status, a price from 300 taka and bKash, card and Bangla QR listed as ways to pay" },
     rows: [
       {
         title: "One catalog, two doors.",
-        body: "Each booking in your catalog is switched on for the online page, the counter, or both. You set it up once and both follow.",
+        body: "Each booking in your catalog is switched on for the storefront, the counter, or both. You set it up once and both follow.",
         points: [
           { title: "Choose where each booking is sold", body: "The catalog shows a globe for online and a till for the counter." },
           { title: "One count of places", body: "A seat sold at the gate is gone online, and the other way round." },
@@ -114,7 +114,7 @@ export const FEATURES: FeatureContent[] = [
           { title: "Price from, address and a basket", body: "The first things a guest looks for are on the first screen." },
           { title: "Pay your way", body: "bKash, card or Bangla QR." },
         ],
-        media: { device: "phone", still: "web-m-storefront", alt: "The booking page on a phone: venue name and basket at the top, a ticket illustration, Closed now opens tomorrow at 10:00 AM, a headline and Book tickets and Plan your visit buttons" },
+        media: { device: "phone", still: "web-m-storefront", alt: "The storefront on a phone: venue name and basket at the top, a ticket illustration, Closed now opens tomorrow at 10:00 AM, a headline and Book tickets and Plan your visit buttons" },
       },
       {
         title: "A ticket the moment they pay.",
@@ -137,7 +137,7 @@ export const FEATURES: FeatureContent[] = [
       { title: "Your brand on the paper", body: "Logo and wording on every e-mail.", icon: Palette },
     ],
     faq: [
-      { q: "Do I need my own website?", a: "No. Counterfoil hosts the booking page. Link to it from wherever you already have guests: your site, social pages or a QR code on a poster." },
+      { q: "Do I need my own website?", a: "No. Counterfoil hosts the storefront. Link to it from wherever you already have guests: your site, social pages or a QR code on a poster." },
       { q: "Can I put the booking flow inside my own website?", a: "Not today. Guests book on your Counterfoil page, which you link to. We do not offer an embeddable widget." },
       { q: "What stops two people buying the last place?", a: "The page and the counter draw from the same availability, and places you hold are taken off sale. A full session cannot be bought." },
       { q: "How do guests pay?", a: "With bKash, a card or Bangla QR. Cash is for the counter." },
@@ -205,7 +205,7 @@ export const FEATURES: FeatureContent[] = [
       { q: "Is VAT handled?", a: "Every line has a tax class that you set, for example standard, reduced or exempt, and receipts show the VAT." },
     ],
     related: [
-      { title: "Direct online sales", desc: "A booking page on your own link.", href: `${P}/sell/online-sales` },
+      { title: "Direct online sales", desc: "A storefront on your own link.", href: `${P}/sell/online-sales` },
       { title: "Access control", desc: "Roles, refund limits and paired tablets.", href: `${P}/operate/access-control` },
       { title: "Discounts and codes", desc: "Coupons, automatic offers and a cashier limit.", href: `${P}/grow/promotions` },
     ],
@@ -336,7 +336,7 @@ export const FEATURES: FeatureContent[] = [
     related: [
       { title: "Check-in", desc: "Scan or find a name, and admit the group.", href: `${P}/operate/check-in` },
       { title: "Calendar", desc: "Every booking, lane and guide in one view.", href: `${P}/operate/calendar` },
-      { title: "Direct online sales", desc: "A booking page on your own link.", href: `${P}/sell/online-sales` },
+      { title: "Direct online sales", desc: "A storefront on your own link.", href: `${P}/sell/online-sales` },
     ],
   },
   {

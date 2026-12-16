@@ -71,7 +71,7 @@ export const PLATFORM: MenuGroup[] = [
     title: "Sell",
     blurb: "Online, at the counter, one cart.",
     items: [
-      { title: "Direct online sales", desc: "A booking page on your own link, selling from live availability.", icon: Globe, href: `/website/platform/sell/online-sales` },
+      { title: "Direct online sales", desc: "A storefront on your own link, selling from live availability.", icon: Globe, href: `/website/platform/sell/online-sales` },
       { title: "Counter till", desc: "Tickets, sessions and add-ons rung up from one screen.", icon: Store, href: "#till" },
       { title: "Payments", desc: "Cash, cards, bKash and Bangla QR, part payments tracked.", icon: CreditCard, href: `/website/platform/sell/payments` },
       { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", icon: Repeat, href: `/website/platform/sell/memberships`, status: "beta" },

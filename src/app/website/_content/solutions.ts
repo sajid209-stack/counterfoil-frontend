@@ -15,7 +15,7 @@ export type Solution = {
 };
 
 const P = {
-  online: { title: "Direct online sales", desc: "A booking page on your own link, selling from live availability.", href: "/website/platform/sell/online-sales" },
+  online: { title: "Direct online sales", desc: "A storefront on your own link, selling from live availability.", href: "/website/platform/sell/online-sales" },
   checkin: { title: "Check-in", desc: "Scan a QR or find a name. Groups and re-entry handled.", href: "/website/platform/operate/check-in" },
   calendar: { title: "Calendar", desc: "Every booking, lane and guide on one drag-to-book canvas.", href: "/website/platform/operate/calendar" },
   members: { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", href: "/website/platform/sell/memberships" },
@@ -37,10 +37,10 @@ export const SOLUTIONS: Record<string, Solution> = {
     ],
     rows: [
       {
-        title: "Your own booking page, on your venue's look.",
+        title: "Your own storefront, on your venue's look.",
         body: "Visitors choose a date and tickets on a page that carries your name and photographs and pays by bKash, card or Bangla QR. What they buy comes out of the same capacity the counter sells from.",
         points: [{ title: "Instant confirmation, tickets by SMS" }, { title: "Opening hours stated on the page" }],
-        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public booking page for Lalbagh Fort in a light theme, with Book tickets, opening hours and a From ৳300 price." },
+        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public storefront for Lalbagh Fort in a light theme, with Book tickets, opening hours and a From ৳300 price." },
       },
       {
         title: "A gate that tells staff yes or no in one glance.",
@@ -186,7 +186,7 @@ export const SOLUTIONS: Record<string, Solution> = {
       {
         title: "Sell online from the same capacity.",
         body: "Your event page takes bKash, cards and Bangla QR, confirms instantly and texts the ticket.",
-        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public booking page with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
+        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public storefront with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
       },
     ],
     points: [
@@ -329,7 +329,7 @@ export const SOLUTIONS: Record<string, Solution> = {
       { title: "Enrolment", body: "A course is one sale with a start date." },
       { title: "Validity", body: "Choose how long a pass runs, from a week to a season." },
       { title: "Capacity", body: "A daily or per-session limit, live." },
-      { title: "Online page", body: "Your own page takes bookings from the same count." },
+      { title: "Storefront", body: "Your own storefront takes bookings from the same count." },
       { title: "Customer records", body: "Everything a person has bought, on one record." },
       { title: "Refunds", body: "Per line, with a reason." },
     ],

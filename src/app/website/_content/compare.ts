@@ -148,12 +148,12 @@ export const REASONS: Reason[] = [
   {
     title: "Made for how Bangladesh pays.",
     body: (c) => `${c.name}'s own website does not list bKash, Nagad or Bangla QR.`,
-    ours: "Counterfoil takes bKash, Bangla QR, cards and cash in taka, on your own booking page and at the counter, with a VAT receipt for every sale.",
+    ours: "Counterfoil takes bKash, Bangla QR, cards and cash in taka, on your own storefront and at the counter, with a VAT receipt for every sale.",
     points: [
       { title: "Priced in taka", body: "Reasonable plans, sized to your venue." },
       { title: "Bangla and English", body: "Every screen of the till, in both." },
     ],
-    shot: { kind: "browser", name: "web-storefront", alt: "A venue's own booking page for Lalbagh Fort with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
+    shot: { kind: "browser", name: "web-storefront", alt: "A venue's own storefront for Lalbagh Fort with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
     cta: { label: "See pricing", href: "/website/pricing" },
   },
   {
@@ -169,7 +169,7 @@ export const REASONS: Reason[] = [
   {
     title: "Built for the counter and the gate.",
     body: (c) => `${c.name} in person: ${c.inPerson}`,
-    ours: "Counterfoil Go runs on the phone or tablet you already have: sell at the counter, scan at the gate and check guests in by name, from the same live capacity as the booking page.",
+    ours: "Counterfoil Go runs on the phone or tablet you already have: sell at the counter, scan at the gate and check guests in by name, from the same live capacity as the storefront.",
     points: [
       { title: "A till for the counter", body: "Tickets, sessions and add-ons from one screen." },
       { title: "A scanner for the gate", body: "Let in or refused, readable at a glance." },
@@ -183,5 +183,5 @@ export const MOVING = [
   { title: "Talk to us", body: "A 30-minute walkthrough on your real venue, so we can see how you sell today." },
   { title: "We set up your catalogue and schedule", body: "Your tickets, tiers, sessions, resources and prices, built with you." },
   { title: "Train the counter", body: "Staff learn the till and the scanner on the devices they already carry." },
-  { title: "Go live", body: "Open the booking page and start selling from one live capacity." },
+  { title: "Go live", body: "Open the storefront and start selling from one live capacity." },
 ];
