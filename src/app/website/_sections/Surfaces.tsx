@@ -31,7 +31,7 @@ type Card = {
 const CARDS: Card[] = [
   { kicker: "Office", title: "Counterfoil OS", body: "Catalog, calendar, orders, money and reports for every venue.", still: "os-dashboard", alt: "The Counterfoil OS dashboard with today's sales, places sold and arrivals", fit: "object-left-top", kind: "os", href: "/dashboard", clip: "os-hero", phone: { still: "os-m-calendar", alt: "Counterfoil OS on a phone: the week as an agenda of bookings" } },
   { kicker: "Counter", title: "Counterfoil Go", body: "Sell, scan and check guests in from any phone or tablet.", still: "go-sell", alt: "The Counterfoil Go till on a phone, showing bookable items", fit: "object-top", kind: "phone", href: "/sell", clip: "go-sell", sides: ["go-sell", "go-ticket"] },
-  { kicker: "Online", title: "Storefront", body: "Your own page in your venue's name, selling from the same live availability.", still: "os-catalog", alt: "The Counterfoil catalog listing every bookable item", fit: "object-left-top", kind: "os", href: "/catalog" },
+  { kicker: "Online", title: "Storefront", body: "Your own page in your venue's name, selling from the same live availability.", still: "web-storefront", alt: "A venue's public storefront for Lalbagh Fort with Book tickets, opening hours and a From ৳300 price", fit: "object-left-top", kind: "os", href: "/catalog", phone: { still: "web-m-storefront", alt: "The same storefront on a phone: venue name and basket, a headline and Book tickets and Plan your visit buttons" } },
   { kicker: "Planning", title: "Calendar", body: "Drag across any span and book exactly what fits it.", still: "os-calendar-panel", alt: "The Counterfoil calendar with the new booking panel open", fit: "object-right-top", kind: "os", href: "/calendar", clip: "os-calendar" },
   { kicker: "Gate", title: "Check-in", body: "Arrivals by session, groups and partial check-ins handled.", still: "go-checkin", alt: "Counterfoil Go arrivals list for checking guests in", fit: "object-top", kind: "phone", href: "/checkin", sides: ["go-checkin", "go-ticket"] },
   { kicker: "Paper", title: "Receipts and e‑mails", body: "Your logo, VAT and BIN on every receipt, ticket and e-mail.", still: "os-emails", alt: "The Counterfoil e-mail template for a booking confirmation, branded with the venue's logo", fit: "object-left-top", kind: "paper", href: "/orders" },
@@ -261,24 +261,29 @@ export function Surfaces() {
                 style={{ ["--k" as string]: i, zIndex: 10 - Math.abs(i - idx) }}
               >
                 <span aria-hidden className="cf-pf-glow" />
+                {/* The big container holds only the product. The words sit under it. */}
                 <Spotlight className={`cf-pf-face ${mode === "stage" && active ? "cf-beam" : ""}`}>
                   <div className="cf-pf-body">
                     <Media c={c} active={active && mode !== "grid"} mode={mode} />
-                    <div className="cf-pf-text">
-                      <div className="cf-pf-kicker">
-                        <span className="cf-pf-num">{pad(i + 1)}</span>
-                        <span className="cf-caption">{c.kicker}</span>
-                      </div>
-                      <h3 id={`cf-pf-title-${i}`} className="cf-h3 cf-pf-title">
-                        {c.title}
-                      </h3>
-                      <p className="cf-body cf-pf-copy">{c.body}</p>
-                      <Link href={c.href} className="cf-pf-link">
-                        Try it in the live demo <span aria-hidden>→</span>
-                      </Link>
-                    </div>
                   </div>
                 </Spotlight>
+                <div className="cf-pf-text">
+                  <div className="cf-pf-cap-l">
+                    <div className="cf-pf-kicker">
+                      <span className="cf-pf-num">{pad(i + 1)}</span>
+                      <span className="cf-caption">{c.kicker}</span>
+                    </div>
+                    <h3 id={`cf-pf-title-${i}`} className="cf-h3 cf-pf-title">
+                      {c.title}
+                    </h3>
+                  </div>
+                  <div className="cf-pf-cap-r">
+                    <p className="cf-body cf-pf-copy">{c.body}</p>
+                    <Link href={c.href} className="cf-pf-link">
+                      Try it in the live demo <span aria-hidden>→</span>
+                    </Link>
+                  </div>
+                </div>
               </article>
             );
           })}

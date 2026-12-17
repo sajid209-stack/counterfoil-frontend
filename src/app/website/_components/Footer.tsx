@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Container, LinkButton, delay } from "./ui";
 import { bookDemo, goTo } from "./Nav";
 import { FOOTER, LEGAL, PAYMENT_METHODS, SOCIAL } from "./siteMap";
+import { AvailabilityText, BangladeshText, IpText, OtherMarksText, TrademarkText } from "./notices";
 import "../_styles/footer.css";
 
 /* v15 footer. Spec: docs/website-v15.md "Footer (A)". Everything it lists comes
@@ -95,7 +96,7 @@ export function Footer() {
         {/* legal and socials */}
         <div className="flex flex-col gap-4 border-t border-[var(--cf-line)] py-5 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-center md:gap-x-6">
-            <p className="text-[13.5px] text-[var(--cf-faint)]">© 2026 Ternary Solutions</p>
+            <p className="text-[13.5px] text-[var(--cf-faint)]">© 2026 Counterfoil, Inc. All Rights Reserved.</p>
             <ul className="flex flex-wrap gap-x-5">
               {LEGAL.map((l) => (
                 <li key={l.title}>
@@ -116,6 +117,8 @@ export function Footer() {
             ))}
           </ul>
         </div>
+
+        <LegalNotices />
       </Container>
 
       {/* The wordmark fills from outline to solid as the page runs out. */}
@@ -125,6 +128,31 @@ export function Footer() {
         </p>
       </div>
     </footer>
+  );
+}
+
+/* The small print, set quietly. The wording lives in ./notices.tsx. */
+function LegalNotices() {
+  return (
+    <section aria-label="Legal notices" data-reveal className="border-t border-[var(--cf-line)] py-9 md:py-11">
+      <div className="text-[12.5px] leading-[1.7] text-[var(--cf-faint)] lg:columns-2 lg:gap-14 [&>p]:mb-4 [&>p]:break-inside-avoid-column [&>p:last-child]:mb-0">
+        <p>
+          <TrademarkText />
+        </p>
+        <p>
+          <OtherMarksText />
+        </p>
+        <p>
+          <AvailabilityText />
+        </p>
+        <p>
+          <BangladeshText />
+        </p>
+        <p>
+          <IpText />
+        </p>
+      </div>
+    </section>
   );
 }
 

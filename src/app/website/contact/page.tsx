@@ -4,13 +4,14 @@ import { Band, SiteLink, SitePage, PageHero } from "../_components/page";
 import { Arrow, delay } from "../_components/ui";
 import { CF } from "../_components/siteMap";
 import "../_styles/company.css";
+import { BangladeshText, IpText } from "../_components/notices";
 
 export const metadata: Metadata = {
   title: "Contact | Counterfoil",
   description: "Talk to a real person: support, sales, partnerships and press, legal and security. Counterfoil's office address.",
 };
 
-/* Routes, offices and the legal-entity paragraph are counterfoil.app/contact, unchanged. */
+/* Routes and offices are counterfoil.app/contact. The legal-entity paragraphs are shared with the footer (_components/notices.tsx). */
 const ROUTES = [
   { title: "Help & support", body: "Stuck on something? Chat or email us, 24/7, real humans, fast answers.", label: "Contact support" },
   { title: "Sales", body: "Walking through Counterfoil on your real venue takes 30 minutes. Book a slot.", label: "Talk to sales", demo: true },
@@ -69,10 +70,10 @@ export default function ContactPage() {
 
         <div className="mt-16">
           <p className="cf-co-fine">
-            For all operational and distribution activities within the People&apos;s Republic of Bangladesh, the Counterfoil platform is exclusively operated and managed by Ternary Ltd. is a company registered under the Companies Act (Act XVIII) of 1994 as a Company Limited by Liability with the Registrar of Joint Stock Companies, Bangladesh having Incorporation Number C-199910/2025, with its registered office located at 36 Sonargaon Janapath Floor 2, Sector 12, Uttara, Dhaka 1230, People&apos;s Republic of Bangladesh and is duly licensed for its operations and distribution activities under Dhaka North City Corporation Trade License Number TRAD/DNCC/033535/2024, holding Business Identification Number (BIN) 006988321-0102 with the National Board of Revenue, Bangladesh.
+            <BangladeshText />
           </p>
           <p className="cf-co-fine">
-            All intellectual property rights related to Counterfoil, including its platform and content, are the exclusive property of Counterfoil, Inc. Your use of Counterfoil in Bangladesh is governed by our comprehensive Terms of Service and Privacy Policy. Any disputes arising from operations within Bangladesh shall be subject to the exclusive jurisdiction of the courts of the People&apos;s Republic of Bangladesh.
+            <IpText />
           </p>
         </div>
       </Band>

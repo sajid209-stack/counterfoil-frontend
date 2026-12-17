@@ -94,7 +94,9 @@
 }
 .cf-pf-card {
   position: relative;
+  display: flex;
   flex: none;
+  flex-direction: column;
   width: 86vw;
   scroll-snap-align: start;
 }
@@ -102,7 +104,8 @@
   display: none;
 }
 .cf-pf-face {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   border-radius: 20px;
   background: linear-gradient(180deg, var(--cf-raise-2), var(--cf-raise));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -220,9 +223,15 @@
 
 .cf-pf-text {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
-  padding: 20px 20px 22px;
+  gap: 10px;
+  padding: 18px 4px 6px;
+}
+.cf-pf-cap-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .cf-pf-kicker {
   display: flex;
@@ -240,15 +249,14 @@
   letter-spacing: -0.025em;
 }
 .cf-pf-copy {
-  margin-top: 10px;
+  margin-top: 0;
 }
 .cf-pf-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   align-self: flex-start;
-  margin-top: auto;
-  padding-top: 18px;
+  padding-top: 6px;
   min-height: 44px;
   font-size: 15px;
   font-weight: 500;
@@ -398,11 +406,14 @@
       inset 0 0 0 1px rgb(255 255 255 / 0.08),
       0 40px 100px -40px rgb(0 0 0 / 0.9);
   }
+  .cf-pf-card {
+    gap: 14px;
+  }
   .cf-pf-body {
-    grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .cf-pf-media {
-    padding: 14px 0 14px 14px;
+    padding: 14px;
   }
   .cf-pf-media .cf-frame {
     display: flex;
@@ -427,9 +438,8 @@
   }
   .cf-pf-media-phone {
     height: auto;
-    padding: 24px 0 0 14px;
-    margin: 14px 0 14px 14px;
-    padding-left: 0;
+    padding: 24px 0 0;
+    margin: 14px;
     border-radius: 12px;
     overflow: hidden;
   }
@@ -442,7 +452,7 @@
   }
   .cf-pf-media-mail {
     height: auto;
-    margin: 14px 0 14px 14px;
+    margin: 14px;
     border-radius: 12px;
   }
   .cf-pf-mail {
@@ -467,17 +477,25 @@
     right: 5%;
   }
   .cf-pf-text {
-    padding: 36px 32px 28px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 40px;
+    padding: 0 6px;
   }
   .cf-pf .cf-pf-title {
-    margin-top: 16px;
-    font-size: clamp(1.75rem, 2.6vw, 2.4rem);
+    margin-top: 6px;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
     line-height: 1.12;
   }
   .cf-pf-copy {
-    margin-top: 16px;
-    font-size: 1.1875rem;
-    line-height: 1.55;
+    max-width: 560px;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .cf-pf-link {
+    padding-top: 0;
+    min-height: 36px;
   }
 }
 
