@@ -1007,3 +1007,161 @@ html.cf-lenis body {
     transform: translate3d(0, calc(var(--d) * -1.05em), 0);
   }
 }
+
+/* ── Light: the ember glows and the shine on display text ─────────────────── */
+.cf-horizon {
+  position: absolute;
+  left: 50%;
+  width: min(1400px, 140vw);
+  height: 520px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 100%, rgb(249 74 0 / 0.28) 0%, rgb(249 74 0 / 0.08) 45%, transparent 75%);
+  filter: blur(10px);
+}
+.cf-horizon-line {
+  position: absolute;
+  left: 50%;
+  height: 1px;
+  width: min(900px, 90vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 138 76 / 0.7), transparent);
+}
+.cf-shine {
+  background: linear-gradient(100deg, var(--cf-fg) 0%, var(--cf-fg) 35%, #ffb98f 45%, var(--cf-accent) 50%, #ffb98f 55%, var(--cf-fg) 65%, var(--cf-fg) 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cf-shine 7s var(--cf-ease-io) 1.4s infinite;
+}
+@keyframes cf-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+.cf-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cf-aurora::before,
+.cf-aurora::after {
+  content: "";
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  max-width: 900px;
+  max-height: 900px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+}
+.cf-aurora::before {
+  left: 5%;
+  top: -35%;
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.9), transparent);
+  animation: cf-drift-a 22s var(--cf-ease-io) infinite alternate;
+}
+.cf-aurora::after {
+  content: "";
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  max-width: 900px;
+  max-height: 900px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+}
+@keyframes cf-drift-a {
+  to {
+    transform: translate3d(18vw, 8vh, 0) scale(1.15);
+  }
+}
+@keyframes cf-drift-b {
+  to {
+    transform: translate3d(-20vw, 12vh, 0) scale(0.9);
+  }
+}
+.cf-sunrise {
+  position: absolute;
+  left: 50%;
+  bottom: -60%;
+  width: min(1300px, 160vw);
+  height: 900px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.55), rgb(249 74 0 / 0.16) 45%, transparent 72%);
+  filter: blur(30px);
+  transform: translate3d(-50%, calc((1 - var(--cf-p, 0.5)) * 260px), 0) scale(calc(0.8 + var(--cf-p, 0.5) * 0.35));
+  opacity: calc(0.25 + var(--cf-p, 0.5) * 0.9);
+  will-change: transform, opacity;
+}
+.cf-statement-glow {
+  position: absolute;
+  right: -10%;
+  top: 20%;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.12), transparent);
+  filter: blur(40px);
+}
+.cf-bd-glow {
+  position: absolute;
+  left: -10%;
+  top: 30%;
+  width: 700px;
+  height: 500px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.1), transparent);
+  filter: blur(40px);
+}
+
+/* Story stage: a soft ember light behind the panel's screen. */
+.cf-st-glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.22), transparent);
+  filter: blur(30px);
+  transform: translate3d(-50%, -50%, 0);
+}
+
+/* Platform stage: the same light, under the product. */
+.cf-pf-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 80% at 50% 100%, rgb(249 74 0 / 0.14), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-shine,
+  .cf-aurora::before,
+  .cf-aurora::after {
+    animation: none;
+  }
+  .cf-shine {
+    background-position: 50% 0;
+  }
+  .cf-sunrise {
+    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+  }
+}

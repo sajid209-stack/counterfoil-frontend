@@ -133,6 +133,7 @@ export function Story() {
               </div>
 
               <div className="cf-st-stage">
+                <div aria-hidden className="cf-st-glow" />
                 {STEPS.map((s, i) => (
                   <div key={s.title} aria-hidden={active !== i} data-state={active === i ? "active" : "idle"} className="cf-st-item">
                     <StepMedia i={i} active={active === i} />

@@ -5,6 +5,7 @@ import { ScrubText } from "../_components/motion";
 export function Statement() {
   return (
     <section aria-label="Why Counterfoil" className="relative py-28 md:py-44">
+      <div aria-hidden className="cf-statement-glow" />
       <Container className="relative">
         <p data-reveal className="cf-eyebrow mb-8">
           Why Counterfoil
