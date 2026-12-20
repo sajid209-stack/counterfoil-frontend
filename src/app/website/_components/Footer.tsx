@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Container, LinkButton, delay } from "./ui";
 import { bookDemo, goTo } from "./Nav";
 import { FOOTER, LEGAL, PAYMENT_METHODS, SOCIAL } from "./siteMap";
@@ -131,26 +131,50 @@ export function Footer() {
   );
 }
 
-/* The small print, set quietly. The wording lives in ./notices.tsx. */
+/* The small print. Closed, it is one quiet line that says who runs the service here;
+   "See more" opens the full notices. The wording lives in ./notices.tsx. */
 function LegalNotices() {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <section aria-label="Legal notices" data-reveal className="border-t border-[var(--cf-line)] py-9 md:py-11">
-      <div className="text-[12.5px] leading-[1.7] text-[var(--cf-faint)] lg:columns-2 lg:gap-14 [&>p]:mb-4 [&>p]:break-inside-avoid-column [&>p:last-child]:mb-0">
-        <p>
-          <TrademarkText />
+    <section aria-label="Legal notices" className="border-t border-[var(--cf-line)] py-3 md:py-2">
+      <div className="flex items-center gap-4 text-[12.5px] leading-6 text-[var(--cf-faint)]">
+        <p className="min-w-0 flex-1 truncate">
+          {open ? "Legal notices" : "Operated in Bangladesh by Ternary Limited (RJSC C-199910/2025, BIN 006988321-0102). All trademarks belong to their owners. Availability varies by country."}
         </p>
-        <p>
-          <OtherMarksText />
-        </p>
-        <p>
-          <AvailabilityText />
-        </p>
-        <p>
-          <BangladeshText />
-        </p>
-        <p>
-          <IpText />
-        </p>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)] md:min-h-9"
+        >
+          {open ? "See less" : "See more"}
+          <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+            <path d="M2.5 4.5 6 8l3.5-3.5" />
+          </svg>
+        </button>
+      </div>
+      <div id={id} className="cf-ft-notes" data-open={open || undefined} inert={!open}>
+        <div>
+          <div className="pb-6 pt-3 text-[12.5px] leading-[1.7] text-[var(--cf-faint)] lg:columns-2 lg:gap-14 [&>p]:mb-4 [&>p]:break-inside-avoid-column [&>p:last-child]:mb-0">
+            <p>
+              <TrademarkText />
+            </p>
+            <p>
+              <OtherMarksText />
+            </p>
+            <p>
+              <AvailabilityText />
+            </p>
+            <p>
+              <BangladeshText />
+            </p>
+            <p>
+              <IpText />
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

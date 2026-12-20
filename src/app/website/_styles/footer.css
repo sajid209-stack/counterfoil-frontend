@@ -62,3 +62,26 @@ a.cf-ft-link:hover {
   color: var(--cf-fg);
   background: rgb(255 255 255 / 0.06);
 }
+
+/* Legal notices: closed to one line, opened with a height transition. */
+.cf-ft-notes {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 450ms var(--cf-ease),
+    opacity 300ms var(--cf-ease);
+}
+.cf-ft-notes > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.cf-ft-notes[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-ft-notes {
+    transition: none;
+  }
+}

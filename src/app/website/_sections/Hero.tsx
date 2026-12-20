@@ -6,27 +6,16 @@ import { LiveApp } from "../_components/LiveApp";
 import { Magnetic, ScrollVar, TiltOnScroll } from "../_components/motion";
 
 const HEADLINE = "Run the places that sell time.";
-/** The last two words carry the slow ember shine. */
-const SHINE_FROM = 4;
 
 export function Hero() {
   const words = HEADLINE.split(" ");
   return (
     <section aria-label="Counterfoil" className="relative -mt-[72px] overflow-hidden pt-[150px] md:pt-[200px]">
-      {/* Light and ground: two drifting ember lights and a grid plane running toward you. */}
-      <div aria-hidden className="cf-aurora" />
-      <div aria-hidden className="cf-hero-floor-wrap">
-        <div className="cf-floor" />
-      </div>
-
       <Container className="relative text-center">
         <div data-reveal className="flex justify-center">
-          <Link
-            href="/website#product"
-            className="cf-beam cf-link inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--cf-raise)] px-4 text-[14px] text-[var(--cf-body)] shadow-[inset_0_0_0_1px_var(--cf-line-strong)] transition-colors hover:text-[var(--cf-fg)]"
-          >
-            <span className="cf-pulse-dot" aria-hidden />
-            New: office write-offs and on-the-spot refunds
+          <Link href="/website#product" className="cf-link inline-flex min-h-11 items-center gap-2 text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)]">
+            <span className="text-[var(--cf-accent)]">New</span>
+            Office write-offs and on-the-spot refunds
             <Arrow />
           </Link>
         </div>
@@ -35,7 +24,7 @@ export function Hero() {
           {words.map((w, i) => (
             <Fragment key={i}>
               <span aria-hidden className="cf-word">
-                <span style={delay(120 + i * 55)} className={i >= SHINE_FROM ? "cf-shine" : undefined}>
+                <span style={delay(120 + i * 55)}>
                   {w}
                 </span>
               </span>
@@ -65,8 +54,6 @@ export function Hero() {
       <ScrollVar className="cf-hero-leave relative">
         <div data-reveal style={delay(760)}>
         <div className="cf-hero-out relative mx-auto mt-16 w-full max-w-[1200px] px-3 md:mt-20 md:px-8">
-          <div aria-hidden className="cf-horizon" style={{ top: -500 }} />
-          <div aria-hidden className="cf-horizon-line" style={{ top: 0, zIndex: 2 }} />
           {/* One screen, and it is the real app: Counterfoil OS running live on demo data. */}
           <TiltOnScroll className="hidden md:block">
             <div className="cf-beam rounded-[14px]">

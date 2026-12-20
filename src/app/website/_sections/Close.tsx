@@ -8,16 +8,11 @@ export function Close() {
   return (
     <ScrollVar className="cf-close-wrap relative">
       <Section id="close" className="overflow-hidden border-t border-[var(--cf-line)] text-center" label="Start selling">
-        <div aria-hidden className="cf-grid-bg" />
-        <div aria-hidden className="cf-close-floor">
-          <div className="cf-floor" />
-        </div>
-        <div aria-hidden className="cf-sunrise" />
         <div className="relative py-10 md:py-20">
           <h2 data-reveal className="cf-cliplines cf-display mx-auto max-w-[900px]">
             {LINES.map((l, i) => (
               <span key={l} className="cf-clipline" style={{ ["--cf-line" as string]: i }}>
-                <span>{i === 1 ? <span className="cf-shine">{l}</span> : l}</span>
+                <span>{l}</span>
               </span>
             ))}
           </h2>
