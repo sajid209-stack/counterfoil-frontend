@@ -4,7 +4,10 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { Section, delay } from "../_components/ui";
 import { Clip, Phone, Still } from "../_components/media";
 import { useInView, useReducedMotion } from "../_components/motion";
+import { STORE } from "../_components/siteMap";
+import { Qr } from "@/components/ui/Qr";
 import "../_styles/go.css";
+import "../_styles/getgo.css";
 
 const STEPS = [
   { title: "Sell", body: "Sessions, lanes, seats and passes from one screen. Sell in three taps.", shot: "go-sell", label: "Selling on the Counterfoil Go till: choosing a session and adding it to the cart" },
@@ -13,7 +16,22 @@ const STEPS = [
   { title: "Admit", body: "Scan and admit at the gate.", shot: "go-scan", label: "A scanned ticket on Counterfoil Go showing Let in" },
 ] as const;
 
-const FACTS = ["Works on any phone or tablet", "Refunds and write-offs with a manager's say-so"];
+const FACTS = [
+  ["Android", "From Google Play"],
+  ["iPhone and iPad", "Open Go in Safari, then Add to Home Screen"],
+  ["Any counter", "Phone, tablet or desktop browser"],
+] as const;
+
+function PlayMark() {
+  return (
+    <svg aria-hidden width="26" height="26" viewBox="0 0 24 24">
+      <path d="M3.6 1.8 13.4 11.6 3.6 21.4C3.2 21.2 3 20.8 3 20.3V2.9c0-.5.2-.9.6-1.1Z" fill="#00a0ff" />
+      <path d="M3.6 1.8c.3-.2.6-.2.9 0l11.7 7-2.8 2.8Z" fill="#32d27a" />
+      <path d="m3.6 21.4 9.8-9.8 2.8 2.8-11.7 6.9c-.3.2-.6.2-.9.1Z" fill="#ff3a44" />
+      <path d="m16.2 8.8 4 2.3c.7.4.7 1.4 0 1.8l-4 2.3-2.8-2.8Z" fill="#ffd400" />
+    </svg>
+  );
+}
 
 /** The sale as a filmstrip: four real Go screens side by side, a progress
  *  line under them that walks the steps, hover or focus to hold one. */
@@ -48,7 +66,7 @@ export function Till() {
           <h2 data-reveal style={delay(70)} className="cf-h2">A till that knows your calendar.</h2>
         </div>
         <p data-reveal style={delay(140)} className="cf-lead lg:col-span-5">
-          Sessions, lanes, seats and passes sell from one screen. Drag to book any length, hold a slot, take part payments, print or text the ticket.
+          Sell, book any length, print or text the ticket and scan at the gate, all from one screen. Free with every plan.
         </p>
       </div>
 
@@ -94,11 +112,29 @@ export function Till() {
           ))}
         </div>
 
-        <ul className="cf-go-facts">
-          {FACTS.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
+        <div className="cf-go-get">
+          <div className="cf-gg-get !mt-0">
+            <a className="cf-gg-badge" href={STORE.googlePlay} target="_blank" rel="noopener" aria-label="Get Counterfoil Go on Google Play">
+              <PlayMark />
+              <span>
+                <small>GET IT ON</small>
+                <b>Google Play</b>
+              </span>
+            </a>
+            <div className="cf-gg-qr">
+              <Qr value={STORE.googlePlay} size={96} className="cf-gg-qr-tile" />
+              <p>Scan to get it on Android</p>
+            </div>
+          </div>
+          <ul className="cf-go-ways">
+            {FACTS.map(([a, b]) => (
+              <li key={a}>
+                <span>{a}</span>
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </Section>
   );

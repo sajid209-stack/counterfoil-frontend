@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Section, Arrow } from "../_components/ui";
+import { Section, Arrow, LinkButton } from "../_components/ui";
 import { Picker, type PickerOption } from "../_components/Picker";
 import { CF } from "../_components/siteMap";
 import "../_styles/demo.css";
@@ -88,7 +88,8 @@ const ClockIcon = (
   </svg>
 );
 
-export function Demo() {
+/** `closing`: the page's last section. Leads with the start-free call, then offers the demo. */
+export function Demo({ closing = false }: { closing?: boolean } = {}) {
   const id = useId();
   const today = useSyncExternalStore(noop, clientToday, () => "");
   const zone = useSyncExternalStore(noop, clientZone, () => HQ);
@@ -138,13 +139,30 @@ export function Demo() {
   };
 
   return (
-    <Section id="demo">
-      <div data-reveal className="cf-demo">
+    <Section id="demo" className={closing ? "relative overflow-hidden" : undefined}>
+      {closing ? <div aria-hidden className="cf-sunrise" /> : null}
+      <div data-reveal className="cf-demo relative">
         <div className="cf-demo-copy">
-          <p className="cf-eyebrow mb-5">Book a demo</p>
-          <h2 className="cf-h2">See it on your venue.</h2>
-          <p className="cf-lead mt-6">Thirty minutes on your own schedule, ticket types and check-in, with someone from our team.</p>
-          <dl className="cf-demo-rows">
+          {closing ? (
+            <>
+              <p className="cf-eyebrow mb-5">Get started</p>
+              <h2 className="cf-h2">
+                Start selling with <span className="cf-shine">Counterfoil today.</span>
+              </h2>
+              <p className="cf-lead mt-6">Set up a venue in an afternoon. Free until you&apos;re ready.</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <LinkButton href="/sign-up">Start free</LinkButton>
+              </div>
+              <p className="cf-caption mt-10">Or see it on your own schedule first: thirty minutes with someone from our team.</p>
+            </>
+          ) : (
+            <>
+              <p className="cf-eyebrow mb-5">Book a demo</p>
+              <h2 className="cf-h2">See it on your venue.</h2>
+              <p className="cf-lead mt-6">Thirty minutes on your own schedule, ticket types and check-in, with someone from our team.</p>
+            </>
+          )}
+          <dl className={closing ? "cf-demo-rows !mt-6" : "cf-demo-rows"}>
             {ROWS.map(([t, d]) => (
               <div key={t}>
                 <dt>{t}</dt>
