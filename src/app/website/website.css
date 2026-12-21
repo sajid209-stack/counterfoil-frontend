@@ -255,12 +255,19 @@ button.cf-btn {
 /* ── reveal: blur up, once ───────────────────────────────────────────────── */
 .cf-ready [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  filter: blur(8px);
+  transform: translate3d(0, 28px, 0);
   transition:
-    opacity 900ms var(--cf-ease),
-    transform 900ms var(--cf-ease),
-    filter 900ms var(--cf-ease);
+    opacity 800ms var(--cf-ease),
+    transform 1000ms var(--cf-ease);
+  transition-delay: var(--cf-delay, 0ms);
+}
+/* Blur is repainted every frame, so only small text gets it; cards and media move on the compositor alone. */
+.cf-ready :is(h1, h2, h3, p, .cf-eyebrow)[data-reveal] {
+  filter: blur(6px);
+  transition:
+    opacity 800ms var(--cf-ease),
+    transform 1000ms var(--cf-ease),
+    filter 800ms var(--cf-ease);
   transition-delay: var(--cf-delay, 0ms);
 }
 .cf-ready [data-reveal][data-shown] {
@@ -1017,7 +1024,6 @@ html.cf-lenis body {
   transform: translateX(-50%);
   pointer-events: none;
   background: radial-gradient(50% 50% at 50% 100%, rgb(249 74 0 / 0.28) 0%, rgb(249 74 0 / 0.08) 45%, transparent 75%);
-  filter: blur(10px);
 }
 .cf-horizon-line {
   position: absolute;
@@ -1061,25 +1067,20 @@ html.cf-lenis body {
   max-width: 900px;
   max-height: 900px;
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.22;
+  opacity: 0.2;
+  will-change: transform;
 }
 .cf-aurora::before {
   left: 5%;
   top: -35%;
-  background: radial-gradient(closest-side, rgb(249 74 0 / 0.9), transparent);
+  background: radial-gradient(closest-side, rgb(249 74 0 / 0.9), rgb(249 74 0 / 0.35) 45%, transparent);
   animation: cf-drift-a 22s var(--cf-ease-io) infinite alternate;
 }
 .cf-aurora::after {
-  content: "";
-  position: absolute;
-  width: 60vw;
-  height: 60vw;
-  max-width: 900px;
-  max-height: 900px;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.22;
+  right: 0;
+  top: -10%;
+  background: radial-gradient(closest-side, rgb(255 138 76 / 0.8), rgb(255 138 76 / 0.3) 45%, transparent);
+  animation: cf-drift-b 28s var(--cf-ease-io) infinite alternate;
 }
 @keyframes cf-drift-a {
   to {
@@ -1100,7 +1101,6 @@ html.cf-lenis body {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgb(249 74 0 / 0.55), rgb(249 74 0 / 0.16) 45%, transparent 72%);
-  filter: blur(30px);
   transform: translate3d(-50%, calc((1 - var(--cf-p, 0.5)) * 260px), 0) scale(calc(0.8 + var(--cf-p, 0.5) * 0.35));
   opacity: calc(0.25 + var(--cf-p, 0.5) * 0.9);
   will-change: transform, opacity;
@@ -1114,7 +1114,6 @@ html.cf-lenis body {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgb(249 74 0 / 0.12), transparent);
-  filter: blur(40px);
 }
 .cf-bd-glow {
   position: absolute;
@@ -1125,7 +1124,6 @@ html.cf-lenis body {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgb(249 74 0 / 0.1), transparent);
-  filter: blur(40px);
 }
 
 /* Story stage: a soft ember light behind the panel's screen. */
@@ -1138,7 +1136,6 @@ html.cf-lenis body {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, rgb(249 74 0 / 0.22), transparent);
-  filter: blur(30px);
   transform: translate3d(-50%, -50%, 0);
 }
 
