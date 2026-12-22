@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Section, delay } from "../_components/ui";
 import { Clip, Phone, Still } from "../_components/media";
@@ -114,6 +115,10 @@ export function Till() {
 
         <div className="cf-go-get">
           <div className="cf-gg-get !mt-0">
+            {/* Apple's own artwork, unaltered (App Store Marketing Guidelines). No iOS listing exists yet: the link is the bare App Store, as on counterfoil.app. */}
+            <a className="cf-gg-apple" href={STORE.appStore} target="_blank" rel="noopener" aria-label="Download Counterfoil Go on the App Store">
+              <Image src="/website/app-store-badge.svg" alt="" width={120} height={40} unoptimized />
+            </a>
             <a className="cf-gg-badge" href={STORE.googlePlay} target="_blank" rel="noopener" aria-label="Get Counterfoil Go on Google Play">
               <PlayMark />
               <span>

@@ -185,3 +185,20 @@
     will-change: auto;
   }
 }
+
+/* App Store badge: Apple artwork at the same height as the Play badge (min 40px, clear space 1/4 height). */
+.cf-gg-apple {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 500ms var(--cf-ease);
+}
+.cf-gg-apple img {
+  height: 52px;
+  width: auto;
+}
+.cf-gg-apple:hover {
+  transform: translate3d(0, -2px, 0);
+}
+.cf-gg-get {
+  flex-wrap: wrap;
+}
