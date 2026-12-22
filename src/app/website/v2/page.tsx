@@ -4,7 +4,7 @@ import { Nav } from "../_components/Nav";
 import { Footer } from "../_components/Footer";
 import { Faq } from "../_sections/Faq";
 import { Demo } from "../_sections/Demo";
-import { Foil } from "./_parts/Foil";
+import { Crowd } from "./_parts/Crowd";
 import { Hero } from "./_parts/Hero";
 import { Venues } from "./_parts/Venues";
 import { Day } from "./_parts/Day";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: { absolute: "Counterfoil: version 2" 
 
 /**
  * Counterfoil website, version 2. Same product, same real captures and the same facts as v1, told over one
- * strip of foil, the foil in Counterfoil, that turns down the page and catches the light. Spec: docs/website-v19.md.
+ * crowd of light, a point for every guest, that regroups down the page until the house is full. Spec: docs/website-v19.md.
  * v1 stays at /website.
  */
 export default function WebsiteV2() {
@@ -28,7 +28,7 @@ export default function WebsiteV2() {
     <div id="cf-root" className="cf-root cf-v2">
       <RevealRoot rootId="cf-root" />
       <SmoothScroll rootId="cf-root" glide />
-      <Foil />
+      <Crowd />
       <Nav />
       <main>
         <Hero />

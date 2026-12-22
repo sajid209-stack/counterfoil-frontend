@@ -20270,3 +20270,12 @@ Owner feedback: great, but the background animation needs to be unique, creative
 
 - `Engraving.tsx` is gone. `Foil.tsx` draws one 3D strip of ember foil, perforated and torn like a ticket, that bends from shape to shape down the page and catches a moving light.
 - The foil stays dark behind text, including the FAQ and demo sections shared with version 1, and behind the menu.
+
+---
+
+## Website version 2: a crowd of particles replaces the foil (2026-12-22)
+
+Owner feedback: great, but the background animation should be unique, smooth, modern and made of particles. Only the background changed. Spec: docs/website-v19.md, "Full house".
+
+- `Foil.tsx` is gone. `Crowd.tsx` draws one point of light per guest: an arena behind the product that regroups into rows, a vortex, a gate, huddles, a queue, a clock and a full house.
+- All movement is worked out on the graphics card; slow machines draw fewer points.

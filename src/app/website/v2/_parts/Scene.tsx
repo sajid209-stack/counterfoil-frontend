@@ -15,7 +15,7 @@ const top = Math.max(...POINTS.map((p) => p.value));
 const dots = POINTS.map((p, i) => [(i / (POINTS.length - 1)) * W, H - 6 - (p.value / top) * (H - 16)]);
 const line = dots.map(([x, y], i) => (i ? `C${((dots[i - 1][0] + x) / 2).toFixed(1)} ${dots[i - 1][1].toFixed(1)} ${((dots[i - 1][0] + x) / 2).toFixed(1)} ${y.toFixed(1)} ` : "M") + `${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
-/** The office and the gate, drawn rather than filmed so the foil can show faintly through them. Same demo venue and
+/** The office and the gate, drawn rather than filmed so the crowd can show faintly through them. Same demo venue and
  *  figures as the app; each guest let in on the phone is counted on the dashboard. */
 export function Scene() {
   const root = useRef<HTMLDivElement>(null);

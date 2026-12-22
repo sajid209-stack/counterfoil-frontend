@@ -1,11 +1,11 @@
-/* Counterfoil website v2. One strip of foil, one panel material, one type scale. Spec: docs/website-v19.md */
+/* Counterfoil website v2. One crowd of light, one panel material, one type scale. Spec: docs/website-v19.md */
 .cf-v2 {
   --v2-panel: rgb(20 19 18 / 0.94);
   --v2-edge: inset 0 0 0 1px rgb(255 255 255 / 0.09);
   --cf-faint: #8b877f; /* v1's faint is 3.6:1 on black; captions here sit near moving lines */
 }
-.cf-v2-foil { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
-.cf-v2-foil[data-on] { opacity: 1; }
+.cf-v2-crowd { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+.cf-v2-crowd[data-on] { opacity: 1; }
 .cf-v2 > main { position: relative; z-index: 1; }
 .cf-v2 > footer { position: relative; z-index: 1; background: var(--cf-bg); }
 
@@ -36,7 +36,7 @@
 .cf-v2-scene { --p: 0; --mx: 0; --my: 0; }
 .cf-v2-glassy { position: relative; perspective: 1700px; }
 .cf-v2-win, .cf-v2-gate {
-  /* A trace of the foil, no more: the figures come first. */
+  /* A trace of the crowd, no more: the figures come first. */
   background: rgb(18 17 16 / 0.88);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 50px 90px -40px rgb(0 0 0 / 0.8);
   transition: transform 900ms var(--cf-ease);

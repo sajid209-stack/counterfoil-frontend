@@ -6,7 +6,7 @@ import { Magnetic } from "../../_components/motion";
 import { Scene } from "./Scene";
 import { reduced, useGlide } from "./useScrollRaf";
 
-/** The office and the gate, in front of the foil. Each guest let in on the phone sends a glint down it. */
+/** The office and the gate, on the stage of the arena. Each guest let in on the phone sends a ripple up the seats. */
 export function Hero() {
   const scene = useRef<HTMLDivElement>(null);
   useGlide(() => (reduced() ? 0 : Math.min(1, scrollY / (innerHeight * 0.9))), (p) => scene.current?.style.setProperty("--p", p.toFixed(4)));

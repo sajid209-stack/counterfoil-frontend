@@ -1,20 +1,21 @@
-# Website version 2, "Foil" (v19)
+# Website version 2, "Full house" (v19)
 
 `/website/v2`. Version 1 stays at `/website`. Same product, prices and facts; its own composition.
 
 ## The idea
-The foil in Counterfoil. One long strip of ember metal foil turns down the page in real depth and catches a moving studio
-light. It has a ticket's perforation, torn edge and fine engraving, so it could only belong here. It sweeps behind the
-product, circles the logo mark, wraps the till, widens with the pricing slider and closes round your own counter. It is
-never cut or swapped, only bent into its next shape. Tried and dropped: strands (too close to a reference), drawn tickets
-(clip art), flat line engraving (quiet).
+Every point of light is a guest. One crowd of particles takes its seats in an arena with the product on its stage, then
+regroups down the page: rows of an open day, a rush through the logo, a gate round the till, one huddle per person selling,
+a queue beside the questions, a clock behind the demo form and, at the end, a full house round your own counter. Grey seats
+are empty, ember ones are taken, white is the crowd wave. If a new shape cannot be explained as guests in a venue, leave it
+out: that is what keeps it from being a stock particle effect. Tried and dropped: strands, drawn tickets, line engraving,
+metal foil.
 
 ## How
-- `v2/_parts/Foil.tsx`: WebGL2, no dependency. A pose is eight points (x, y, z, turn) plus a width and a light level, tied
-  to a section in `STOPS`, so any one glides into any other. The foil goes dark behind text (`HUSH`) and behind the menu.
-  `cf-guest` events send a glint down it. Resolution drops by itself on a slow machine.
-- Light, not paint: the colour comes from a reflected studio. Copper base, near-white flashes, gold to rose to violet edge.
-  Keep the bright flashes; without them it reads as red cloth.
+- `v2/_parts/Crowd.tsx`: WebGL2 points, no dependency. 46,000 on desktop, 20,000 on phones. Each point works out its own
+  place in the vertex shader from the form, the time and the scroll, so nothing is simulated or uploaded per frame. A pose is
+  a form plus centre, size, tilt, fill and light, tied to a section in `STOPS`.
+- Points leave for the next shape at different moments and on a curve. The pointer parts the crowd. `cf-guest` sends a ripple
+  up the seats. The crowd goes dark behind text (`HUSH`) and the menu. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.
