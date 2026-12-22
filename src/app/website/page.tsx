@@ -2,8 +2,7 @@ import { RevealRoot, SmoothScroll } from "./_components/motion";
 import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
 import { Hero } from "./_sections/Hero";
-import { BuiltFor } from "./_sections/BuiltFor";
-import { Surfaces } from "./_sections/Surfaces";
+import { UseCases } from "./_sections/UseCases";
 import { Till } from "./_sections/Till";
 import { Office } from "./_sections/Office";
 import { Details } from "./_sections/Details";
@@ -25,8 +24,7 @@ export default function WebsitePage() {
       <Nav />
       <main>
         <Hero />
-        <BuiltFor />
-        <Surfaces />
+        <UseCases />
         <Till />
         <Office />
         <Details />

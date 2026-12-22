@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { Heading, Section, delay } from "../_components/ui";
+import { Section, delay } from "../_components/ui";
 
 const QA: { q: string; a: string }[] = [
   {
@@ -15,9 +15,9 @@ const QA: { q: string; a: string }[] = [
   },
   {
     q: "Which payments does it take?",
-    a: "bKash, Bangla QR, SSLCOMMERZ, Stripe for cards abroad, a card terminal and cash. Prices, VAT and change are worked in taka.",
+    a: "Cards through Stripe, a card terminal, cash, and the local wallets where you operate, such as bKash and Bangla QR in Bangladesh. Prices, tax and change are worked in your currency.",
   },
-  { q: "Is it in Bangla?", a: "Yes. The till speaks Bangla and English, on every screen." },
+  { q: "Which languages does it speak?", a: "English and Bangla today, on every screen of the till." },
   {
     q: "Does it take a cut of my tickets?",
     a: "Not on the monthly plans: they cost the same whether you sell ten tickets or ten thousand. The Events plan is the exception, at 6% of ticket revenue with nothing monthly.",
@@ -31,7 +31,14 @@ export function Faq() {
   return (
     <Section id="faq">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
-        <Heading title="Questions" />
+        <div>
+          <p data-reveal className="cf-eyebrow mb-5">
+            FAQ
+          </p>
+          <h2 data-reveal style={delay(70)} className="cf-h2">
+            Questions, <span className="cf-shine">answered.</span>
+          </h2>
+        </div>
         <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">
           {QA.map(({ q, a }, i) => {
             const isOpen = open === i;

@@ -135,3 +135,27 @@ export function Arrow() {
     </svg>
   );
 }
+
+/** How every section opens: eyebrow and title on the left, one-sentence lead on the right.
+ *  `shine` is the closing phrase of the title; it carries the slow ember shine. */
+export function SectionHead({ eyebrow, title, shine, lead, className }: { eyebrow: ReactNode; title: string; shine: string; lead?: ReactNode; className?: string }) {
+  const i = title.lastIndexOf(shine);
+  return (
+    <div className={cn("grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end", className)}>
+      <div className="lg:col-span-7">
+        <p data-reveal className="cf-eyebrow mb-5">
+          {eyebrow}
+        </p>
+        <h2 data-reveal style={delay(70)} className="cf-h2">
+          {i < 0 ? title : title.slice(0, i)}
+          {i >= 0 && <span className="cf-shine">{shine}</span>}
+        </h2>
+      </div>
+      {lead && (
+        <p data-reveal style={delay(140)} className="cf-lead lg:col-span-5 lg:pb-1">
+          {lead}
+        </p>
+      )}
+    </div>
+  );
+}

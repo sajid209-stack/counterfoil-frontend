@@ -18,7 +18,7 @@ export function Hero() {
 
       <Container className="relative text-center">
         <div data-reveal className="flex justify-center">
-          <Link href="/website#product" className="cf-link inline-flex min-h-11 items-center gap-2 text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)]">
+          <Link href="/website#office" className="cf-link inline-flex min-h-11 items-center gap-2 text-[14px] text-[var(--cf-body)] transition-colors hover:text-[var(--cf-fg)]">
             <span className="text-[var(--cf-accent)]">New</span>
             Office write-offs and on-the-spot refunds
             <Arrow />

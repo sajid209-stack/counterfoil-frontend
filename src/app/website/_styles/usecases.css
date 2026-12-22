@@ -1,0 +1,44 @@
+/* Use cases: glass tiles on a quiet ember field. */
+.cf-uc-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .cf-uc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cf-uc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.cf-uc {
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition: border-color 400ms var(--cf-ease), transform 600ms var(--cf-ease), box-shadow 400ms var(--cf-ease);
+}
+.cf-uc:hover,
+.cf-uc[data-lit] {
+  border-color: rgb(249 74 0 / 0.45);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 24px 60px -30px rgb(249 74 0 / 0.35);
+}
+@media (hover: hover) {
+  .cf-uc:hover { transform: translate3d(0, -4px, 0); }
+}
+.cf-uc-in {
+  display: flex;
+  height: 100%;
+  min-height: 220px;
+  flex-direction: column;
+  padding: 26px;
+}
+.cf-uc-icon {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--cf-accent-text);
+  background: rgb(249 74 0 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(249 74 0 / 0.25);
+}

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Section, delay } from "../_components/ui";
+import { Section, SectionHead, delay } from "../_components/ui";
 import { Clip, Phone, Still } from "../_components/media";
 import { useInView, useReducedMotion } from "../_components/motion";
 import { STORE } from "../_components/siteMap";
@@ -61,15 +61,7 @@ export function Till() {
 
   return (
     <Section id="till">
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-10">
-        <div className="lg:col-span-7">
-          <p data-reveal className="cf-eyebrow mb-5">Counterfoil Go</p>
-          <h2 data-reveal style={delay(70)} className="cf-h2">A till that knows your calendar.</h2>
-        </div>
-        <p data-reveal style={delay(140)} className="cf-lead lg:col-span-5">
-          Sell, book any length, print or text the ticket and scan at the gate, all from one screen. Free with every plan.
-        </p>
-      </div>
+      <SectionHead eyebrow="Counterfoil Go" title="A till that knows your calendar." shine="your calendar." lead="Sell, book any length, print or text the ticket and scan at the gate. Free with every plan." />
 
       <div className="cf-go mt-14 md:mt-20" data-live={live} data-reveal style={delay(200)}>
         <div className="cf-go-scroller" onPointerLeave={() => setHeld(false)}>

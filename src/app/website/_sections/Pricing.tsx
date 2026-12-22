@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Heading, LinkButton, Section, delay } from "../_components/ui";
+import { LinkButton, Section, SectionHead, delay } from "../_components/ui";
 import { RollingNumber, Spotlight } from "../_components/motion";
 import { EVENTS_LINES, PLANS, taka } from "./PricingData";
 
@@ -58,12 +58,14 @@ export function Pricing({ headless = false }: { headless?: boolean } = {}) {
   const [period, setPeriod] = useState<Period>("monthly");
   return (
     <Section id="pricing" tone="raise" label={headless ? "Plans" : undefined} className={headless ? "!py-16 md:!py-24" : undefined}>
-      {!headless && <Heading
-        align="center"
-        eyebrow="Pricing"
-        title="No cut of your tickets."
-        lead="A marketplace takes a share of every ticket, for as long as you sell. A plan costs the same whether you sell ten tickets or ten thousand."
-      />}
+      {!headless && (
+        <SectionHead
+          eyebrow="Pricing"
+          title="No cut of your tickets."
+          shine="your tickets."
+          lead="A marketplace takes a share of every ticket, for as long as you sell. A plan costs the same whether you sell ten tickets or ten thousand."
+        />
+      )}
       <div data-reveal style={delay(200)} className={cn("flex justify-center", !headless && "mt-9")}>
         <PeriodToggle value={period} onChange={setPeriod} />
       </div>

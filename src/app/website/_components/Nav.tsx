@@ -120,7 +120,7 @@ function Entry({ item, icon: Icon, onGo, compact = false }: { item: LinkItem; ic
 function PlatformPanel({ onGo }: { onGo: () => void }) {
   return (
     <div className="grid grid-cols-[220px_1fr] gap-5">
-      <MenuLink href="#product" className="cf-nv-feature self-start" onGo={onGo}>
+      <MenuLink href="#office" className="cf-nv-feature self-start" onGo={onGo}>
         <span className="cf-nv-feature-img h-[200px] flex-none">
           <Still name="os-dashboard" alt="" className="absolute left-0 top-0 h-auto! w-[185%]! max-w-none" />
         </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Check } from "lucide-react";
 import { Section, Arrow, LinkButton } from "../_components/ui";
 import { Picker, type PickerOption } from "../_components/Picker";
 import { CF } from "../_components/siteMap";
@@ -75,6 +76,8 @@ const ROWS = [
   ["New York hours", "10 AM to 5 PM ET, shown in your time too"],
 ] as const;
 
+const START = ["Free until you are ready", "Set up a venue in an afternoon", "Sells on any phone, tablet or desktop"] as const;
+
 const CalIcon = (
   <svg aria-hidden viewBox="0 0 20 20" className="cf-pick-icon">
     <rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -141,7 +144,7 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
   return (
     <Section id="demo" className={closing ? "relative overflow-hidden" : undefined}>
       {closing ? <div aria-hidden className="cf-sunrise" /> : null}
-      <div data-reveal className="cf-demo relative">
+      <div data-reveal data-closing={closing ? "" : undefined} className="cf-demo relative">
         <div className="cf-demo-copy">
           {closing ? (
             <>
@@ -150,10 +153,17 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
                 Start selling with <span className="cf-shine">Counterfoil today.</span>
               </h2>
               <p className="cf-lead mt-6">Set up a venue in an afternoon. Free until you&apos;re ready.</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <ul className="cf-start-list">
+                {START.map((x) => (
+                  <li key={x}>
+                    <Check aria-hidden size={16} strokeWidth={2} />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
                 <LinkButton href="/sign-up">Start free</LinkButton>
               </div>
-              <p className="cf-caption mt-10">Or see it on your own schedule first: thirty minutes with someone from our team.</p>
             </>
           ) : (
             <>
@@ -162,7 +172,8 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
               <p className="cf-lead mt-6">Thirty minutes on your own schedule, ticket types and check-in, with someone from our team.</p>
             </>
           )}
-          <dl className={closing ? "cf-demo-rows !mt-6" : "cf-demo-rows"}>
+          {closing ? null : (
+          <dl className="cf-demo-rows">
             {ROWS.map(([t, d]) => (
               <div key={t}>
                 <dt>{t}</dt>
@@ -170,9 +181,16 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
               </div>
             ))}
           </dl>
+          )}
         </div>
 
         <div className="cf-demo-book">
+          {closing ? (
+            <div className="cf-demo-head">
+              <p className="cf-eyebrow mb-3">Or book a demo</p>
+              <p className="cf-demo-title">Thirty minutes on your own setup.</p>
+            </div>
+          ) : null}
           {done && day ? (
             <div role="status" className="cf-demo-done">
               <div className="cf-stub">
@@ -263,6 +281,16 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
               </p>
             </form>
           )}
+          {closing ? (
+            <dl className="cf-demo-rows cf-demo-rows-tight">
+              {ROWS.map(([t, d]) => (
+                <div key={t}>
+                  <dt>{t}</dt>
+                  <dd>{d}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </Section>

@@ -276,3 +276,59 @@
   .cf-pick-list { animation: none; }
   .cf-pick-caret, .cf-pick-btn, .cf-demo-error { transition: none; }
 }
+
+/* ── Get started: glass stage over the sunrise ── */
+.cf-demo[data-closing] {
+  border-radius: 32px;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02) 60%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.1), 0 50px 140px -60px rgb(249 74 0 / 0.35);
+}
+.cf-demo[data-closing] .cf-demo-copy .cf-h2 {
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 1.02;
+}
+.cf-start-list {
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cf-start-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--cf-body);
+}
+.cf-start-list svg {
+  flex-shrink: 0;
+  padding: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--cf-accent-text);
+  background: rgb(249 74 0 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(249 74 0 / 0.3);
+}
+.cf-demo[data-closing] .cf-demo-book {
+  justify-content: flex-start;
+  padding: 28px;
+  border-radius: 24px;
+  background: rgb(10 10 10 / 0.45);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+@media (min-width: 640px) {
+  .cf-demo[data-closing] .cf-demo-book { padding: 36px; }
+}
+.cf-demo-title {
+  margin: 0 0 24px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cf-fg);
+}
+.cf-demo-rows-tight { margin: 24px 0 0; }
+.cf-demo-rows-tight > div { padding: 12px 0; }
+.cf-demo-rows-tight > div:last-child { border-bottom: 0; }

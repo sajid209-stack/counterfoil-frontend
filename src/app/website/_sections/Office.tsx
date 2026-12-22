@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ResourceTimeline, type TimelineSpan } from "@/components/ui/ResourceTimeline";
 import { AreaChart, type ChartPoint } from "@/components/ui/charts";
-import { Container, Section, delay } from "../_components/ui";
+import { Container, Section, SectionHead, delay } from "../_components/ui";
 import { CountUp } from "../_components/motion";
 import { Clip } from "../_components/media";
 
@@ -219,24 +219,12 @@ export function Office() {
   return (
     <Section id="office" tone="raise" bare>
       <Container>
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p data-reveal className="cf-eyebrow mb-5">
-              Counterfoil OS
-            </p>
-            <h2 data-reveal style={delay(70)} className="cf-h2">
-              See the whole day from one place.
-            </h2>
-          </div>
-          <p data-reveal style={delay(140)} className="cf-lead lg:col-span-5 lg:pb-1">
-            Bookings, money, people and stock, live, for every venue you run.
-          </p>
-        </div>
+        <SectionHead eyebrow="Counterfoil OS" title="See the whole day from one place." shine="one place." lead="Bookings, money, people and stock, live, for every venue you run." />
 
         <div className="cf-os-glass relative mt-12 md:mt-16">
           <div aria-hidden className="cf-os-aura" />
           <div data-reveal style={delay(120)} className="cf-os-stage">
-            <Clip name="os-hero" label="Counterfoil OS running: the dashboard with today's bookings, revenue and arrivals" className="h-full w-full object-cover object-left-top" />
+            <Clip name="os-orders" label="Counterfoil OS running: the orders list, opening an order to see what was sold and what is still owed" className="h-full w-full object-cover object-left-top" />
             <div aria-hidden className="cf-os-stage-fade" />
           </div>
 
