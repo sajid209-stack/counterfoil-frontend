@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   AppWindow,
   Sparkles,
+  Waypoints,
   Boxes,
   CalendarDays,
   ChartNoAxesColumn,
@@ -150,6 +151,9 @@ export const NAV_OPEN: readonly NavDestination[] = [
   { href: "/website", key: "website", icon: AppWindow },
   /* The second design of the same website: a stream of light down the page, glass that leans, blocks that settle. */
   { href: "/website/v2", key: "websiteV2", icon: Sparkles },
+  /* Counterfoil Rails: the panel a marketplace (Turfly) runs its sales of Counterfoil venues from.
+     A separate product with its own sign-in, so it leaves OS like the others. */
+  { href: "/rails", key: "rails", icon: Waypoints },
 ];
 
 /** One Settings entry, opening on the first section. Settings has no index
