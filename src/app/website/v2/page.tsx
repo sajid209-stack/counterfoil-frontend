@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { RevealRoot, SmoothScroll } from "../_components/motion";
 import { Nav } from "../_components/Nav";
 import { Footer } from "../_components/Footer";
-import { Pricing } from "../_sections/Pricing";
 import { Faq } from "../_sections/Faq";
 import { Demo } from "../_sections/Demo";
 import { Intro } from "./_parts/Intro";
@@ -14,7 +13,12 @@ import { Wall } from "./_parts/Wall";
 import { GoRail } from "./_parts/GoRail";
 import { Depth } from "./_parts/Depth";
 import { Index } from "./_parts/Index";
+import { Field } from "./_parts/Field";
+import { Meter } from "./_parts/Meter";
+import { Finale } from "./_parts/Finale";
 import "../_styles/v2.css";
+import "../_styles/v2-meter.css";
+import "../_styles/v2-finale.css";
 
 export const metadata: Metadata = { title: { absolute: "Counterfoil: version 2" } };
 
@@ -29,6 +33,7 @@ export default function WebsiteV2() {
     <div id="cf-root" className="cf-root cf-v2">
       <RevealRoot rootId="cf-root" />
       <SmoothScroll rootId="cf-root" />
+      <Field />
       <div aria-hidden className="cf-grain" />
       <Intro />
       <Stream />
@@ -38,7 +43,7 @@ export default function WebsiteV2() {
         <Chapter n="01">
           <Plate />
         </Chapter>
-        <Chapter n="02" bg="orbs">
+        <Chapter n="02">
           <Wall />
         </Chapter>
         <Chapter n="03">
@@ -50,13 +55,14 @@ export default function WebsiteV2() {
         <Chapter n="05" bg="dots">
           <Index />
         </Chapter>
-        <Chapter n="06" bg="orbs">
-          <Pricing />
+        <Chapter n="06">
+          <Meter />
         </Chapter>
         <Chapter n="07" bg="dots">
           <Faq />
         </Chapter>
-        <Chapter n="08" bg="rings">
+        <Finale />
+        <Chapter n="08">
           <Demo closing />
         </Chapter>
       </main>

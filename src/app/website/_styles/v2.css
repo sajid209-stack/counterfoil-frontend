@@ -287,49 +287,53 @@
 .cf-v2-bg-dots > i:nth-child(3), .cf-v2-bg-dots > i:nth-child(4) { display: none; }
 @keyframes cf-v2-dots { to { transform: translate3d(30px, 30px, 0); } }
 
-/* ── plate ── */
-.cf-v2-plate-wrap { position: relative; height: 250vh; margin-top: 24px; }
-.cf-v2-plate-stick {
-  position: sticky;
-  top: 0;
-  display: grid;
-  height: 100vh;
-  place-items: center;
-  overflow: hidden;
-}
+/* ── plate: the mark opens into a vivid ember plate with a window drawn on it ── */
+.cf-v2-plate-wrap { position: relative; height: 280vh; margin-top: 24px; }
+.cf-v2-plate-stick { position: sticky; top: 0; display: grid; height: 100vh; place-items: center; overflow: hidden; }
 .cf-v2-plate {
   position: relative;
-  width: 92px;
-  height: 92px;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
   border-radius: 28px;
   overflow: hidden;
-  z-index: 2;
-  box-shadow: 0 50px 140px -40px rgb(249 74 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  background: linear-gradient(150deg, #ff7a3d 0%, #f94a00 42%, #e03f00 100%);
+  box-shadow: 0 60px 160px -40px rgb(249 74 0 / 0.65), 0 0 0 1px rgb(255 160 110 / 0.35) inset, 0 1px 0 rgb(255 220 200 / 0.5) inset;
   will-change: width, height;
 }
-.cf-v2-plate-glass { position: absolute; inset: 0; background: linear-gradient(155deg, #1a1a18, #0d0d0c); }
-.cf-v2-plate-ember { position: absolute; inset: 0; background: linear-gradient(155deg, #ff6a2a, #f94a00 55%, #d63d00); }
-.cf-v2-plate-mark { position: absolute; left: 50%; top: 50%; width: 36px; height: auto; transform: translate(-50%, -50%); }
-.cf-v2-plate-body { position: absolute; inset: 0; opacity: 0; }
+.cf-v2-plate-sheen {
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%);
+  animation: cf-v2-sheen 7s var(--cf-ease-io) infinite;
+  pointer-events: none;
+}
+@keyframes cf-v2-sheen { 0% { transform: translate3d(-40%, 0, 0); } 60%, 100% { transform: translate3d(40%, 0, 0); } }
+.cf-v2-plate-win {
+  position: absolute;
+  inset: 5.5% 4.5% 15% 4.5%;
+  overflow: hidden;
+  border-radius: 22px;
+  opacity: 0;
+  background: rgb(10 10 9 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(10 10 9 / 0.28), 0 30px 60px -30px rgb(10 10 9 / 0.6);
+}
+.cf-v2-plate-body { position: absolute; inset: 0; opacity: 0; background: #0d0d0c; }
 .cf-v2-plate-cap {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 4.5% 0;
+  height: 15%;
   margin: 0;
-  padding: 56px 28px 22px;
-  font-size: 15px;
-  color: var(--cf-body);
-  background: linear-gradient(to top, rgb(10 10 9 / 0.92), transparent);
-}
-.cf-v2-cursor {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 3;
-  margin: 0 0 0 0;
+  display: flex;
+  align-items: center;
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0a0a09;
   opacity: 0;
-  will-change: transform;
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
 }
+.cf-v2-plate-mark { position: absolute; left: 50%; top: 50%; z-index: 3; width: 38px; height: auto; transform: translate(-50%, -50%); }
+.cf-v2-cursor { position: absolute; left: 50%; top: 50%; z-index: 4; opacity: 0; will-change: transform; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5)); }
 
 /* ── venue rails ── */
 .cf-v2-rails { display: grid; gap: 14px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
@@ -377,7 +381,7 @@
 }
 .cf-v2-go-stick > * { position: relative; z-index: 1; }
 .cf-v2-go-stick > .cf-v2-bg { position: absolute; z-index: 0; }
-.cf-v2-go-text { display: flex; gap: 28px; padding-left: max(24px, calc((100vw - 1200px) / 2 + 32px)); }
+.cf-v2-go-text { display: flex; gap: 28px; padding-left: max(24px, calc((100vw - 1264px) / 2 + 32px)); }
 .cf-v2-go-bar { width: 2px; flex-shrink: 0; border-radius: 2px; background: rgb(255 255 255 / 0.1); overflow: hidden; }
 .cf-v2-go-bar > span { display: block; height: 100%; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, var(--cf-accent), #ffb98f); }
 .cf-v2-go-text ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -443,4 +447,19 @@
   .cf-v2-bg > i, .cf-v2-rail { animation: none !important; }
   .cf-v2-plate-wrap, .cf-v2-go-wrap { height: auto; }
   .cf-v2-plate-stick, .cf-v2-go-stick { position: static; height: auto; padding: 40px 0; }
+}
+
+/* ═══ v2, part three: the shader field under everything ═══ */
+.cf-v2-field { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; opacity: 0; transition: opacity 1.6s var(--cf-ease); }
+.cf-v2-field[data-on] { opacity: 1; }
+.cf-v2 > main, .cf-v2 > footer { position: relative; z-index: 1; }
+.cf-v2 .cf-v2-hero { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-v2-plate-sheen { animation: none; }
+}
+
+/* pinned stages run edge to edge, so their light is never cut at the content column */
+.cf-v2-plate-stick, .cf-v2-go-stick { width: 100vw; margin-left: calc(50% - 50vw); }
+@media (max-width: 1279px) {
+  .cf-v2 .cf-v2-node { display: none; }
 }

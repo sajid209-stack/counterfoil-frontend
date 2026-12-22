@@ -428,6 +428,8 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 /* version switch */
 .cf-nv-ver {
   display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 32px;
   align-items: center;
   gap: 8px;
