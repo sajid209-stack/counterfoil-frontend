@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { RevealRoot, SmoothScroll } from "../_components/motion";
 import { Nav } from "../_components/Nav";
-import { Footer } from "../_components/Footer";
 import { Faq } from "../_sections/Faq";
 import { Demo } from "../_sections/Demo";
 import { Crowd } from "./_parts/Crowd";
@@ -13,6 +12,7 @@ import { GoRail } from "./_parts/GoRail";
 import { Index } from "./_parts/Index";
 import { Meter } from "./_parts/Meter";
 import { Close } from "./_parts/Close";
+import { Foot } from "./_parts/Foot";
 import "../_styles/v2.css";
 import "../_styles/v2-meter.css";
 
@@ -42,7 +42,7 @@ export default function WebsiteV2() {
         <Demo />
         <Close />
       </main>
-      <Footer band={false} />
+      <Foot />
     </div>
   );
 }

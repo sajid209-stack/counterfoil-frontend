@@ -14,7 +14,7 @@ import "../_styles/footer.css";
 const ICON = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 /* lucide ships no brand marks, so these four are drawn to its 24px stroke grid. */
-const SOCIAL_ICON: Record<string, ReactNode> = {
+export const SOCIAL_ICON: Record<string, ReactNode> = {
   X: (
     <svg {...ICON}>
       <path d="M4 4h4l12 16h-4z" />
@@ -136,7 +136,7 @@ export function Footer({ band = true }: { band?: boolean } = {}) {
 
 /* The small print. Closed, it is one quiet line that says who runs the service here;
    "See more" opens the full notices. The wording lives in ./notices.tsx. */
-function LegalNotices() {
+export function LegalNotices() {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -183,7 +183,7 @@ function LegalNotices() {
   );
 }
 
-function FooterLink({ href, title, status }: { href: string; title: string; status?: "beta" | "upcoming" }) {
+export function FooterLink({ href, title, status }: { href: string; title: string; status?: "beta" | "upcoming" }) {
   const body = (
     <>
       {title}

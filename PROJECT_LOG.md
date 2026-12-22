@@ -20285,3 +20285,5 @@ Follow-up, same day: the crowd used to go dark in a box round each piece of text
 The pricing shape was a set of glowing balls and looked out of place. It is now a theatre in the same seat lights: thirty rows, one lit per person on the slider.
 
 Later the same day, "Small things, done properly" was rebuilt: a pinned deck of screens driven by the scroll, with a camera move into each detail and a reel of titles. The old view cropped the captures at both sides. Small screens get cards that settle over one another.
+
+Version 2 got its own footer: no divider lines or pills, and the crowd's last act is to take its seats and spell "counterfoil". Version 1 keeps its footer; both share the links, icons and legal notices.

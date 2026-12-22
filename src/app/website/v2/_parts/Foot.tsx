@@ -1,0 +1,66 @@
+"use client";
+
+import { Container, delay } from "../../_components/ui";
+import { FooterLink, LegalNotices, SOCIAL_ICON } from "../../_components/Footer";
+import { FOOTER, LEGAL, PAYMENT_METHODS, SOCIAL } from "../../_components/siteMap";
+
+/** The links, without lines or boxes, and under them the crowd takes its seats and spells the name (Crowd.tsx, `#name`).
+ *  The plain text name only shows where the crowd cannot run. */
+export function Foot() {
+  return (
+    <footer className="cf-v2-foot">
+      <Container>
+        <div className="cf-v2-foot-links">
+          {FOOTER.map((col, i) => (
+            <nav key={col.title} aria-label={col.title} data-reveal style={delay(i * 70)}>
+              <p>{col.title}</p>
+              <ul>
+                {col.links.map((l) => (
+                  <li key={l.title}>
+                    {l.href ? (
+                      <FooterLink href={l.href} title={l.title} status={l.status} />
+                    ) : (
+                      <span className="cf-ft-link" data-soon>
+                        {l.title}
+                        <span className="cf-ft-pill" data-tone="soon">Upcoming</span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="cf-v2-foot-end">
+          <div className="cf-v2-foot-row">
+            <p>Pay with {PAYMENT_METHODS.slice(0, -1).join(", ")} or {PAYMENT_METHODS.at(-1)?.toLowerCase()}.</p>
+            <ul className="cf-v2-foot-social">
+              {SOCIAL.map((s) => (
+                <li key={s.name}>
+                  <a href={s.href} aria-label={s.name} target="_blank" rel="noopener noreferrer" className="cf-ft-social">
+                    {SOCIAL_ICON[s.name]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="cf-v2-foot-row">
+            <p>© 2026 Counterfoil, Inc. All Rights Reserved.</p>
+            <ul className="cf-v2-foot-legal">
+              {LEGAL.map((l) => (
+                <li key={l.title}>
+                  <a href={l.href}>{l.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <LegalNotices />
+        </div>
+      </Container>
+      <div id="name" aria-hidden className="cf-v2-foot-name">
+        <p>counterfoil</p>
+      </div>
+    </footer>
+  );
+}

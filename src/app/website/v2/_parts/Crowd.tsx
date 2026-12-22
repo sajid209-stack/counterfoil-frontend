@@ -6,11 +6,11 @@ import { clamp, damp, reduced } from "./useScrollRaf";
 /**
  * Every point of light is a guest. One crowd takes its seats in an arena behind the product, then regroups down the page:
  * rows of an open day, a rush through the logo, a gate round the till, a theatre with a lit row for each person selling, a queue, a clock, and
- * at the end a full house. Grey seats are empty; ember ones are taken.
+ * a full house, and under the last links the seats they take spell the name. Grey seats are empty; ember ones are taken.
  *
  * Each point works out its own place in the vertex shader, so nothing is simulated or uploaded per frame.
  */
-const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6 } as const;
+const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6, name: 7 } as const;
 type Pose = {
   form: number;
   /** Centre and size in px. */
@@ -96,20 +96,63 @@ const STOPS: Stop[] = [
   { sel: "#faq", copy: "h2", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }, c) => ({ shade: W < 1024 ? below(b, 60) : [0, c.y + c.h + 24, 0, c.y + c.h + 330], form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
   { sel: "#demo", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H }) => ({ shade: LIT, form: FORM.clock, x: W / 2, y: b.y + b.h * 0.5, r: Math.max(W * 0.33, Math.min(b.h * 0.5, H * 0.52)), pitch: 0, yaw: 0, roll: 0, fill: 0.7, light: 0.95 }) },
   {
-    sel: "#start", copy: ".cf-v2-close-copy",
-    hold: (y, h, H) => [y + H * 0.34, y + h * 9],
+    sel: "#start", copy: ".cf-v2-close-copy", dip: 0.88,
+    hold: (y, h, H) => [y + H * 0.34, y + h - H * 0.3],
     // A full house round your own counter. Stacked below 1024px, so there it goes behind the lower half.
     at: (b, { W, H }, c) => W < 1024
       ? { shade: below(c, 190), form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
       : { shade: beside(c, 0.72, 1.45), form: FORM.arena, x: W / 2 + 0.285 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
   },
+  {
+    // The last seats: empty ones in grey, and the taken ones light up from left to right as the page runs out.
+    sel: "#name",
+    hold: (y, h, H) => [y + h - H * 0.5 - h * 0.55, y + h],
+    at: (b, { W, H }) => ({ shade: [0, b.y - 30, 0, b.y + b.h * 0.24], form: FORM.name, x: W / 2, y: b.y + b.h * 0.5, r: nameWidth(W) / 2, pitch: 0, yaw: 0, roll: 0, fill: clamp((H - b.y) / b.h - 0.12, 0, 0.88) / 0.88, light: 1 }),
+  },
 ];
+
+const nameWidth = (W: number) => Math.min(W - 40, 1560);
+/**
+ * Seats on a grid for the name, in units of half its width: x, y and 1 for a seat in a letter, 0 for one outside, -1 for a
+ * guest without a seat. Letters come first, so a slow machine that draws fewer points still spells the whole name.
+ */
+function nameSeats(W: number, total: number, font: string) {
+  const out = new Float32Array(total * 3);
+  for (let i = 0; i < total; i++) out[i * 3 + 2] = -1;
+  const width = nameWidth(W), pitch = width < 700 ? 2.9 : Math.max(4.4, width / 270);
+  const wide = Math.round(width / pitch), tall = Math.round(wide * 0.27);
+  const c = document.createElement("canvas");
+  const k = 4;
+  c.width = wide * k; c.height = tall * k;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  if (!g) return out;
+  g.font = `600 100px ${font}`;
+  if ("letterSpacing" in g) g.letterSpacing = "-4px";
+  const m = g.measureText("counterfoil"), left = -m.actualBoundingBoxLeft, span = m.actualBoundingBoxRight - left, up = m.actualBoundingBoxAscent;
+  const s = (c.width - k * 2) / span;
+  g.setTransform(s, 0, 0, s, k - left * s, c.height / 2 + (up * s) / 2);
+  g.fillText("counterfoil", 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height).data;
+  const seats: [number, number, number][] = [];
+  for (let y = 0; y < tall; y++) for (let x = 0; x < wide; x++) {
+    const inside = px[((y * k + k / 2) * c.width + x * k + k / 2) * 4 + 3] > 127;
+    seats.push([((x + 0.5) / wide) * 2 - 1, ((y + 0.5 - tall / 2) / wide) * 2, inside ? 1 : 0]);
+  }
+  seats.sort((a, b) => b[2] - a[2]);
+  // Outside the letters, seats are picked at random if there are not guests enough for all of them.
+  const letters = seats.findIndex((q) => !q[2]);
+  for (let i = letters; i < seats.length; i++) { const j = i + Math.floor(Math.random() * (seats.length - i)), q = seats[i]; seats[i] = seats[j]; seats[j] = q; }
+  seats.slice(0, total).forEach((q, i) => out.set(q, i * 3));
+  return out;
+}
 
 
 const VERT = `#version 300 es
 precision highp float;
 #define TAU 6.28318531
 layout(location=0) in vec4 a;            // rank 0..1, golden angle 0..1, two randoms
+layout(location=1) in vec3 n;            // seat in the name
+float faint, grow=1.;                    // below 1 for seats that must stay in the background; size of the dots in the name
 uniform int form[2]; uniform vec4 P[2], Q[2];   // x y r fill / pitch yaw roll light
 uniform vec4 S[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born;
 out vec4 tint; out float soft;
@@ -195,9 +238,23 @@ vec4 clock(float fill){
   float back=a.y*a.y*4.6, th=hand-back+top, q=floor(a.x*26.)/26., r=q<.4?.2+q:1.07+(q-.4)*.95;
   return vec4(cos(th)*r,sin(th)*r,(a.z-.5)*.03,(1.5*exp(-back*3.)+.75*step(a.z,fill))*exp(-back*.42)-.03);
 }
+vec4 name(float fill){
+  if(n.z<0.) return vec4(0.,0.,0.,-1.);
+  float wave=pow(.5+.5*cos(n.x*2.6-t*.55+n.y*1.6),90.);
+  float y=n.y-.012*wave;
+  if(n.z<.5){                              // empty seats, thinning out away from the letters
+    faint=.20*smoothstep(1.,.86,abs(n.x))*smoothstep(.27,.10,abs(n.y))+.25*wave*smoothstep(.27,.1,abs(n.y));
+    return vec4(n.x,y,0.,0.);
+  }
+  float on=smoothstep(0.,.10,fill*1.2-(n.x*.5+.5)-a.z*.10);
+  faint=mix(.42,1.,on);
+  float front=on*(1.-on)*4.;
+  return vec4(n.x,y,0.,on*(.86+.2*sin(t*.9+a.w*40.))+front*1.1+.75*wave*on);
+}
 vec4 place(int f,float fill){
+  faint=1.;
   if(f==0) return arena(fill); if(f==1) return rows(fill); if(f==2) return rush(fill); if(f==3) return gate(fill);
-  if(f==4) return theatre(fill); if(f==5) return queue(fill); return clock(fill);
+  if(f==4) return theatre(fill); if(f==5) return queue(fill); if(f==6) return clock(fill); return name(fill);
 }
 float shade(int i,vec2 s){
   vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
@@ -210,7 +267,10 @@ vec4 stand(int i){
   return vec4(q*P[i].z+vec3(P[i].xy,0.),p.w);
 }
 void main(){
-  vec4 p=stand(0); float light=Q[0].w, away=0., e=0.;
+  vec4 p=stand(0); float light=Q[0].w*faint, away=0., e=0.;
+  // Dots keep the same share of their seat at any size of the name.
+  float big=P[form[0]==7?0:1].z<350.?.95:max(1.35,P[form[0]==7?0:1].z/440.);
+  if(form[0]==7) grow=big;
   if(u>0.){
     // They do not all leave at once, and they take a curve to get there.
     e=clamp(u*1.55-a.w*.55,0.,1.); e=e*e*e*(e*(e*6.-15.)+10.);
@@ -218,7 +278,8 @@ void main(){
     vec3 way=b.xyz-p.xyz;
     p.w=max(p.w,0.)*(1.-e)+max(b.w,0.)*e-(p.w<0.?1.-e:0.)-(b.w<0.?e:0.);
     p.xyz=mix(p.xyz,b.xyz,e)+away*(vec3(-way.y,way.x,length(way.xy)*.5)*(.10+.12*(a.z-.5))+vec3(sin(p.y*.006+a.z*6.),cos(p.x*.006+a.w*6.),sin(a.z*9.+t))*38.);
-    light=mix(light,Q[1].w,e);
+    light=mix(light,Q[1].w*faint,e);
+    if(form[1]==7) grow=mix(1.,big,e);
   }
   // On load they walk in from all round.
   float in_=clamp(born*1.5-a.z*.5,0.,1.); in_=1.-pow(1.-in_,4.);
@@ -235,7 +296,7 @@ void main(){
 
   float lit=max(p.w,0.), hot=smoothstep(1.,2.1,lit);
   // Close and far points fall out of focus: larger, softer, no brighter.
-  float blur=abs(z-60.)*(z>60.?.0085:.0016), core=mix(1.5,2.15,clamp(lit,0.,1.))*(.75+.5*a.z)*(1.+.7*hot)*f;
+  float blur=abs(z-60.)*(z>60.?.0085:.0016), core=mix(1.5,2.15,clamp(lit,0.,1.))*(.75+.5*a.z)*(1.+.7*hot)*f*grow;
   float size=core+blur;
   float seen=(p.w<0.?0.:1.)*in_*hush*light*min(1.,(core*core)/(size*size)*1.6)*smoothstep(3200.,300.,-z)*(1.+.5*away);
   vec3 ember=mix(vec3(1.,.225,.02),vec3(1.,.52,.16),fract(a.z*3.7)*fract(a.z*3.7));
@@ -287,6 +348,14 @@ export function Crowd() {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, seats, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    const names = gl.createBuffer(), family = getComputedStyle(canvas).fontFamily;
+    let namedAt = 0;
+    const seatName = () => {
+      if (namedAt === W) return;
+      namedAt = W;
+      gl.bindBuffer(gl.ARRAY_BUFFER, names); gl.bufferData(gl.ARRAY_BUFFER, nameSeats(W, total, family), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0.039, 0.039, 0.035, 1);
 
@@ -358,9 +427,11 @@ export function Crowd() {
       else if (!document.hidden) frame = requestAnimationFrame(loop);
     };
     const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
-    const onSize = () => { size(); if (still) go(); };
+    const onSize = () => { size(); seatName(); if (still) go(); };
     const onGuest = () => { beat = 0; };
-    size();
+    size(); seatName();
+    // Once more in the real typeface, if it was still on its way.
+    document.fonts?.ready.then(() => { namedAt = 0; seatName(); if (still) go(); });
     addEventListener("resize", onSize);
     addEventListener("cf-guest", onGuest);
     document.addEventListener("visibilitychange", go);

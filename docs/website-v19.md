@@ -24,6 +24,9 @@ metal foil.
   camera moves in on the detail the text names, then it tips away. Titles turn on a reel beside it and can be clicked. Zoom
   points land on a panel's edge, never through a menu. Below 1024px, and with reduced motion, the same six are cards.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.
+- `Foot.tsx`: links without lines or pills; pointing at one dims the rest. Under them the crowd spells the name on a grid of
+  seats: grey is empty, ember is taken, filling left to right as the page runs out. `nameSeats` samples the real typeface and
+  puts letters first, so a machine that draws fewer points still gets the whole name. Without WebGL it is plain text.
 
 ## Rules
 - Screens are solid. The hero window lets 12% through and nothing else is see-through.
