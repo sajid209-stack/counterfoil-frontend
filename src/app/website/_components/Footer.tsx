@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { Container, LinkButton, delay } from "./ui";
-import { bookDemo, goTo } from "./Nav";
+import { bookDemo, goTo, onThisPage } from "./Nav";
 import { FOOTER, LEGAL, PAYMENT_METHODS, SOCIAL } from "./siteMap";
 import { AvailabilityText, BangladeshText, IpText, OtherMarksText, TrademarkText } from "./notices";
 import "../_styles/footer.css";
@@ -206,7 +206,16 @@ export function FooterLink({ href, title, status }: { href: string; title: strin
   }
   if (href.startsWith("/")) {
     return (
-      <Link href={href} className="cf-ft-link">
+      <Link
+        href={href}
+        className="cf-ft-link"
+        onClick={(e) => {
+          const here = onThisPage(href);
+          if (!here) return;
+          e.preventDefault();
+          goTo(here);
+        }}
+      >
         {body}
       </Link>
     );

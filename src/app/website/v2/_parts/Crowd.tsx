@@ -5,12 +5,12 @@ import { clamp, damp, reduced } from "./useScrollRaf";
 
 /**
  * Every point of light is a guest. One crowd takes its seats in an arena behind the product, then regroups down the page:
- * rows of an open day, a rush through the logo, a gate round the till, a theatre with a lit row for each person selling, a queue, a clock, and
+ * rows of an open day, a rush through the logo, a gate round the till, the tracks a booking rides, a theatre with a lit row for each person selling, a queue, a clock, and
  * a full house, and under the last links the seats they take spell the name. Grey seats are empty; ember ones are taken.
  *
  * Each point works out its own place in the vertex shader, so nothing is simulated or uploaded per frame.
  */
-const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6, name: 7 } as const;
+const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6, name: 7, rails: 8 } as const;
 type Pose = {
   form: number;
   /** Centre and size in px. */
@@ -25,7 +25,7 @@ type Pose = {
 };
 type Shade = [x0: number, y0: number, x1: number, y1: number];
 type Box = { x: number; y: number; w: number; h: number };
-type View = { W: number; H: number; phone: boolean; people: number };
+type View = { W: number; H: number; phone: boolean; people: number; travel: number; still: boolean };
 type Stop = {
   sel: string;
   /** The copy the crowd must not compete with. */
@@ -73,6 +73,13 @@ const STOPS: Stop[] = [
     at: (b, v, c) => v.phone
       ? { shade: LIT, form: FORM.gate, x: v.W * 0.5, y: v.H * 0.5, r: v.H * 0.4, pitch: 0, yaw: -0.2, roll: 0, fill: 0.6, light: 0.13 }
       : { shade: beside(c, 0.75, 1.55), form: FORM.gate, x: v.W / 2 + column(v.W) * 0.24, y: pinned(b, v.H) + v.H * 0.5, r: v.H * 0.5, pitch: 0.04, yaw: -0.42, roll: 0, fill: 0.6, light: 1 },
+  },
+  {
+    // The ground the slot rides over: `fill` is how many stations it has passed, `r` the distance between two.
+    // Not on small screens or with reduced motion: there is text where the tracks would cross.
+    sel: "#rails", dip: 0.7,
+    hold: (y, h, H) => [y + H * 0.42, y + h - H * 0.5],
+    at: (b, { W, H, travel, still }) => ({ shade: LIT, form: FORM.rails, x: W / 2, y: pinned(b, H) + H * 0.7, r: W < 1024 ? 520 : Math.min(W * 0.62, 940), pitch: 0.62, yaw: 0, roll: 0, fill: travel, light: W < 1024 || still ? 0.05 : 1 }),
   },
   {
     sel: "#details", copy: ".cf-v2-reel", dip: 0.6,
@@ -238,6 +245,30 @@ vec4 clock(float fill){
   float back=a.y*a.y*4.6, th=hand-back+top, q=floor(a.x*26.)/26., r=q<.4?.2+q:1.07+(q-.4)*.95;
   return vec4(cos(th)*r,sin(th)*r,(a.z-.5)*.03,(1.5*exp(-back*3.)+.75*step(a.z,fill))*exp(-back*.42)-.03);
 }
+vec4 rails(float at){
+  float x=mod(a.y*3.-at,3.)-1.5, w=x+at, side=a.z<.5?-1.:1.;
+  float open=.5-.5*cos(w*TAU); open*=open;     // tracks part between two stations and meet again at each
+  float went=smoothstep(.02,-.04,x), dusk=smoothstep(1.5,1.,abs(x));
+  if(a.w<.13){                                 // the main line, lit as far as the slot has come
+    float run=pow(.5+.5*cos(w*TAU*1.5-t*1.4),40.);
+    faint=dusk*mix(.55,1.,went);
+    return vec4(x,0.,side*.017,went*.85+run*.7*went);
+  }
+  if(a.w<.23){                                 // its sleepers
+    float s=(floor(w*30.)+.5)/30.;
+    faint=dusk*.5;
+    return vec4(s-at,.004,(a.z*2.-1.)*.034,went*.6);
+  }
+  float k=1.+floor(fract(a.x*41.)*6.), z=-k*.125*open*(1.+.12*sin(w*2.+k));
+  if(a.w<.86){                                 // every other marketplace's line
+    faint=dusk*mix(.62,.22,k/6.)*smoothstep(.0,.12,open);
+    return vec4(x,0.,z+side*.011,step(fract(k*.37),.62)*.6*went);
+  }
+  float go_=mod(a.y*3.+t*(.05+.06*a.z)-at,3.)-1.5, ww=go_+at;   // guests on their way
+  open=.5-.5*cos(ww*TAU); open*=open;
+  faint=smoothstep(1.5,1.,abs(go_))*.9*step(a.w,.95);
+  return vec4(go_,-.004,-k*.125*open*(1.+.12*sin(ww*2.+k)),1.3);
+}
 vec4 name(float fill){
   if(n.z<0.) return vec4(0.,0.,0.,-1.);
   float wave=pow(.5+.5*cos(n.x*2.6-t*.55+n.y*1.6),90.);
@@ -254,7 +285,7 @@ vec4 name(float fill){
 vec4 place(int f,float fill){
   faint=1.;
   if(f==0) return arena(fill); if(f==1) return rows(fill); if(f==2) return rush(fill); if(f==3) return gate(fill);
-  if(f==4) return theatre(fill); if(f==5) return queue(fill); if(f==6) return clock(fill); return name(fill);
+  if(f==4) return theatre(fill); if(f==5) return queue(fill); if(f==6) return clock(fill); if(f==7) return name(fill); return rails(fill);
 }
 float shade(int i,vec2 s){
   vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
@@ -369,6 +400,7 @@ export function Crowd() {
     };
 
     const els = STOPS.map((s) => document.querySelector<HTMLElement>(s.sel));
+    const travelEl = document.querySelector<HTMLElement>("[data-travel]");
     const peopleEl = document.querySelector<HTMLElement>("[data-people]");
     const copyEls = STOPS.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
     const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = STOPS.map(empty), copies = STOPS.map(empty);
@@ -394,7 +426,7 @@ export function Crowd() {
       mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt);
 
       els.forEach((el, k) => measure(el, boxes[k]));
-      const view = { W, H: vh, phone: W < 768, people };
+      const view = { W, H: vh, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
       let k = 0, u = 0;
       for (let j = 0; j < STOPS.length; j++) {
         const [from, to] = STOPS[j].hold(boxes[j].y + y0, boxes[j].h, vh);

@@ -4,7 +4,7 @@
 
 ## The idea
 Every point of light is a guest. One crowd of particles takes its seats in an arena with the product on its stage, then
-regroups down the page: rows of an open day, a rush through the logo, a gate round the till, a theatre that lights one row
+regroups down the page: rows of an open day, a rush through the logo, a gate round the till, the tracks a booking rides, a theatre that lights one row
 per person selling,
 a queue beside the questions, a clock behind the demo form and, at the end, a full house round your own counter. Grey seats
 are empty, ember ones are taken, white is the crowd wave. If a new shape cannot be explained as guests in a venue, leave it
@@ -20,6 +20,12 @@ metal foil.
   screen towards the copy (`shade`) and dips between some shapes (`dip`). Never darken a box round text: it reads as a card. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
+- `Rails.tsx`: Counterfoil Rails for venues. The section holds still while one booking rides four stations: list, sell, admit,
+  get paid. `data-travel` drives both the stations and the crowd's `rails` form: tracks that part between stations and meet at
+  each, lit as far as the booking has come. The marketplace's own site is the only light panel, because it is not ours. Below
+  1024px the line runs down the side. After it, a block for marketplaces with a real capture of `/rails`
+  (`rails-overview.jpg`, the demo marketplace's name replaced by "Your marketplace"). Do not name a partner, and do not
+  mention what is switched off or Counterfoil's own fee. The menu's Rails section is `RAILS` in `siteMap.ts`.
 - `Index.tsx`: six details as a deck of screens. The section holds still; the front screen is whole when it arrives, the
   camera moves in on the detail the text names, then it tips away. Titles turn on a reel beside it and can be clicked. Zoom
   points land on a panel's edge, never through a menu. Below 1024px, and with reduced motion, the same six are cards.

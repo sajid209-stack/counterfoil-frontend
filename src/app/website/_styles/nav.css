@@ -452,3 +452,11 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 .cf-nv-ver:hover { color: var(--cf-fg); box-shadow: inset 0 0 0 1px rgb(249 74 0 / 0.6); }
 /* the full bar needs 1200px; under that the version switch gives way first */
 @media (min-width: 1024px) and (max-width: 1199px) { .cf-nv-bar .cf-nv-ver { display: none; } .cf-nv-bar { gap: 12px; } }
+
+/* Counterfoil Rails: its own section inside the Platform panel, under the overview */
+.cf-nv-rails {
+  margin-top: 12px;
+  padding: 16px 0 8px;
+  border-radius: 14px;
+  background: rgb(249 74 0 / 0.1);
+}

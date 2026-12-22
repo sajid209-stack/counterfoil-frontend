@@ -2,6 +2,7 @@ import {
   Banknote,
   BarChart3,
   BellRing,
+  BookOpen,
   Boxes,
   CalendarDays,
   ClipboardCheck,
@@ -14,6 +15,7 @@ import {
   Globe,
   Landmark,
   Layers,
+  LayoutDashboard,
   type LucideIcon,
   MessageSquare,
   Network,
@@ -25,6 +27,7 @@ import {
   Sparkles,
   Store,
   TicketCheck,
+  TrainTrack,
   Trophy,
   Users,
   Utensils,
@@ -113,6 +116,17 @@ export const PLATFORM: MenuGroup[] = [
     ],
   },
 ];
+
+/** Counterfoil Rails has its own section in the Platform menu. */
+export const RAILS: MenuGroup = {
+  title: "Rails",
+  blurb: "Marketplaces sell, you stay in charge.",
+  items: [
+    { title: "How Rails works", desc: "List, sell, admit and get paid: one booking, followed.", icon: TrainTrack, href: "/website/v2#rails" },
+    { title: "Rails panel", desc: "Sales, commission and payouts for a marketplace.", icon: LayoutDashboard, href: "/rails" },
+    { title: "Integration guide", desc: "Sell Counterfoil venues through one API.", icon: BookOpen, href: "/rails/developers/guide" },
+  ],
+};
 
 export type UseCase = {
   id: string;
@@ -289,6 +303,7 @@ export const FOOTER: { title: string; links: LinkItem[] }[] = [
       { title: "Counterfoil OS", href: "#office" },
       { title: "Counterfoil Go", href: "#till" },
       { title: "Online booking", href: `/website/platform/sell/online-sales` },
+      { title: "Counterfoil Rails", href: "/website/v2#rails" },
       { title: "Check-in", href: `/website/platform/operate/check-in` },
       { title: "Calendar", href: `/website/platform/operate/calendar`, status: "beta" },
       { title: "Memberships", href: `/website/platform/sell/memberships`, status: "beta" },

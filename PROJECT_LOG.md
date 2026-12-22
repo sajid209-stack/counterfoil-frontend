@@ -20368,3 +20368,10 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - The shared Pagination component prints "1–20 of 64" with an en dash. It lives outside
   Rails and is shared with the OS, so it was left unchanged.
 - All Rails data is still demo data in `_lib/data.ts`. Nothing is wired to an API yet.
+
+## Website v2: Counterfoil Rails section (2026-12-23)
+
+- New section after the till: one booking rides four stations (list, sell, admit, get paid) over tracks of light, then a block
+  for marketplaces that links to `/rails` and the integration guide.
+- Platform menu (desktop and phone) has a Counterfoil Rails section, on both versions of the site; the footer links to it too.
+- Copy follows the owner's Rails brief. Partner names, internals and switched-off features are left out on purpose.

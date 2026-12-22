@@ -9,6 +9,7 @@ import { Venues } from "./_parts/Venues";
 import { Day } from "./_parts/Day";
 import { Stub } from "./_parts/Stub";
 import { GoRail } from "./_parts/GoRail";
+import { Rails } from "./_parts/Rails";
 import { Index } from "./_parts/Index";
 import { Meter } from "./_parts/Meter";
 import { Close } from "./_parts/Close";
@@ -36,6 +37,7 @@ export default function WebsiteV2() {
         <Day />
         <Stub />
         <GoRail />
+        <Rails />
         <Index />
         <Meter />
         <Faq />

@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
 import { Still } from "./media";
 import { scrollToTarget } from "./motion";
-import { COMPANY, COMPARE, PLATFORM, RESOURCES, USE_CASES, openUseCase, solutionHref, type LinkItem, type Status } from "./siteMap";
+import { COMPANY, COMPARE, PLATFORM, RAILS, RESOURCES, USE_CASES, openUseCase, solutionHref, type LinkItem, type Status } from "./siteMap";
 import "../_styles/nav.css";
 
 /* v15 nav. Behaviour from v9 (transparent at the top, a floating glass pill once
@@ -27,6 +27,12 @@ function VersionLink() {
       {v2 ? "Version 1" : "Version 2"}
     </Link>
   );
+}
+
+/** The part of `href` after this page's own address, if that is where it points: "/website/v2#rails" is "#rails" on v2. */
+export function onThisPage(href: string) {
+  const [path, hash] = href.split("#");
+  return hash && path === window.location.pathname ? `#${hash}` : null;
 }
 
 export function goTo(href: string) {
@@ -80,7 +86,18 @@ function MenuLink({ href, className, onGo, children, style }: { href: string; cl
   }
   if (href.startsWith("/")) {
     return (
-      <Link href={href} className={className} style={style} onClick={onGo}>
+      <Link
+        href={href}
+        className={className}
+        style={style}
+        onClick={(e) => {
+          onGo();
+          const here = onThisPage(href);
+          if (!here) return;
+          e.preventDefault();
+          goTo(here);
+        }}
+      >
         {children}
       </Link>
     );
@@ -132,8 +149,9 @@ function Entry({ item, icon: Icon, onGo, compact = false }: { item: LinkItem; ic
 function PlatformPanel({ onGo }: { onGo: () => void }) {
   return (
     <div className="grid grid-cols-[220px_1fr] gap-5">
-      <MenuLink href="#office" className="cf-nv-feature self-start" onGo={onGo}>
-        <span className="cf-nv-feature-img h-[200px] flex-none">
+      <div className="self-start">
+      <MenuLink href="#office" className="cf-nv-feature" onGo={onGo}>
+        <span className="cf-nv-feature-img h-[132px] flex-none">
           <Still name="os-dashboard" alt="" className="absolute left-0 top-0 h-auto! w-[185%]! max-w-none" />
         </span>
         <span className="relative block p-4 pt-3">
@@ -144,6 +162,23 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
           <span className="mt-1 block text-[12.5px] leading-snug text-[var(--cf-body)]">The four pillars of running an experience business, under one roof.</span>
         </span>
       </MenuLink>
+      <section aria-labelledby="cf-nv-rails" className="cf-nv-rails">
+        <p id="cf-nv-rails" className="px-4 pb-1.5 text-[15px] font-medium text-[var(--cf-fg)]">
+          Counterfoil {RAILS.title}
+          <span className="mt-1 block text-[12.5px] font-normal leading-snug text-[var(--cf-body)]">{RAILS.blurb}</span>
+        </p>
+        <ul>
+          {RAILS.items.map((it) => (
+            <li key={it.title}>
+              <MenuLink href={it.href!} className="cf-nv-row flex! items-center gap-2.5 px-4!" onGo={onGo}>
+                <it.icon aria-hidden size={15} strokeWidth={1.7} className="cf-nv-ico" />
+                <span className="text-[14px] font-medium leading-tight text-[var(--cf-fg)]">{it.title}</span>
+              </MenuLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+      </div>
       <div className="grid grid-cols-4 gap-x-2">
         {PLATFORM.map((g) => (
           <div key={g.title} className="min-w-0">
@@ -621,7 +656,7 @@ export function Nav() {
           {MENUS.map((m, i) => (
             <Accordion key={m.id} id={m.id} label={m.label} index={i} open={acc === m.id} onToggle={() => setAcc(acc === m.id ? null : m.id)}>
               {m.id === "platform" &&
-                PLATFORM.map((g, gi) => (
+                [...PLATFORM.slice(0, 3), { ...RAILS, title: "Counterfoil Rails" }, ...PLATFORM.slice(3)].map((g, gi) => (
                   <div key={g.title} className={cn(gi > 0 && "mt-3")}>
                     <p className="cf-nv-s-link pb-1 text-[13px] font-medium text-[var(--cf-faint)]" style={{ ["--j" as string]: gi * 3 } as CSSProperties}>
                       {g.title}
