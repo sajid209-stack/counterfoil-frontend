@@ -2,10 +2,6 @@ import type { Metadata } from "next";
 import { RevealRoot, SmoothScroll } from "../_components/motion";
 import { Nav } from "../_components/Nav";
 import { Footer } from "../_components/Footer";
-import { UseCases } from "../_sections/UseCases";
-import { Till } from "../_sections/Till";
-import { Office } from "../_sections/Office";
-import { Details } from "../_sections/Details";
 import { Pricing } from "../_sections/Pricing";
 import { Faq } from "../_sections/Faq";
 import { Demo } from "../_sections/Demo";
@@ -13,6 +9,11 @@ import { Intro } from "./_parts/Intro";
 import { Stream } from "./_parts/Stream";
 import { Hero2 } from "./_parts/Hero2";
 import { Chapter } from "./_parts/Chapter";
+import { Plate } from "./_parts/Plate";
+import { Wall } from "./_parts/Wall";
+import { GoRail } from "./_parts/GoRail";
+import { Depth } from "./_parts/Depth";
+import { Index } from "./_parts/Index";
 import "../_styles/v2.css";
 
 export const metadata: Metadata = { title: { absolute: "Counterfoil: version 2" } };
@@ -35,24 +36,27 @@ export default function WebsiteV2() {
       <main>
         <Hero2 />
         <Chapter n="01">
-          <UseCases />
+          <Plate />
         </Chapter>
-        <Chapter n="02">
-          <Till />
+        <Chapter n="02" bg="orbs">
+          <Wall />
         </Chapter>
         <Chapter n="03">
-          <Office />
+          <GoRail />
         </Chapter>
-        <Chapter n="04">
-          <Details />
+        <Chapter n="04" bg="beams">
+          <Depth />
         </Chapter>
-        <Chapter n="05">
+        <Chapter n="05" bg="dots">
+          <Index />
+        </Chapter>
+        <Chapter n="06" bg="orbs">
           <Pricing />
         </Chapter>
-        <Chapter n="06">
+        <Chapter n="07" bg="dots">
           <Faq />
         </Chapter>
-        <Chapter n="07">
+        <Chapter n="08" bg="rings">
           <Demo closing />
         </Chapter>
       </main>

@@ -5,6 +5,7 @@ import { Fragment, useRef, type PointerEvent } from "react";
 import { Container, LinkButton, Arrow, delay } from "../../_components/ui";
 import { Clip, Phone, Still } from "../../_components/media";
 import { Magnetic } from "../../_components/motion";
+import { Backdrop } from "./Backdrop";
 
 const HEADLINE = "Run the places that sell time.";
 const SHINE_FROM = 4;
@@ -52,6 +53,7 @@ export function Hero2() {
   return (
     <section aria-label="Counterfoil" className="cf-v2-hero relative -mt-[72px] overflow-hidden pt-[150px] md:pt-[190px]">
       <div aria-hidden className="cf-aurora" />
+      <Backdrop kind="beams" />
       <Container className="relative text-center">
         <div data-reveal className="flex justify-center">
           <Link href="/website/v2#office" className="cf-v2-pill">
