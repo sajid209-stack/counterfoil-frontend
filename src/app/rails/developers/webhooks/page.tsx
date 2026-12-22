@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Eye, Plus, RefreshCw, Send } from "lucide-react";
 import {
-  Button, Card, Checkbox, ConfirmDialog, DataTable, EmptyState, FormField, Modal, Notice, PageShell, Pagination, Select, Sheet, StatusPill, Switch, useToast, type Column,
+  Button, Checkbox, ConfirmDialog, DataTable, EmptyState, FormField, Modal, Notice, PageShell, Pagination, Select, Sheet, Switch, useToast, type Column,
 } from "@/components/ui";
 import { PageToolbar } from "@/components/ui/PageShell";
 import {
@@ -12,10 +12,11 @@ import {
 } from "../../_lib/data";
 import { date, when } from "../../_lib/format";
 import { OrderSheet } from "../../_parts/OrderSheet";
-import { CodeBlock, MonoChip } from "../_parts/CodeBlock";
+import { CodeBlock } from "../_parts/CodeBlock";
 import { CodeTabs } from "../_parts/CodeTabs";
 import { CopyButton, IdWithCopy } from "../_parts/Copy";
 import { DevNav } from "../_parts/DevNav";
+import { Panel, Rows, Section, StatusDot } from "../../_components/kit";
 
 const PAGE_SIZE = 15;
 const ALL_EVENTS = WEBHOOK_EVENTS.map((e) => e.id);
@@ -47,7 +48,7 @@ function randomSecret(tail: string) {
   crypto.getRandomValues(bytes);
   return "whsec_" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + tail;
 }
-const ms = (d: WebhookDelivery) => (d.ms == null ? "–" : d.ms >= 1000 ? `${d.ms / 1000} s` : `${d.ms} ms`);
+const ms = (d: WebhookDelivery) => (d.ms == null ? "No time" : d.ms >= 1000 ? `${d.ms / 1000} s` : `${d.ms} ms`);
 const response = (d: WebhookDelivery) => (d.responseCode == null ? "No answer" : `${d.responseCode} · ${ms(d)}`);
 
 function bodyFor(d: WebhookDelivery) {
@@ -113,13 +114,13 @@ export default function Page() {
       render: (d) => {
         const o = d.orderId ? orderById(d.orderId) : undefined;
         return o ? (
-          <button type="button" onClick={(e) => { e.stopPropagation(); setOrderId(o.id); }} className="whitespace-nowrap rounded-control font-mono text-sm text-brand-foreground underline-offset-2 hover:underline">
+          <button type="button" onClick={(e) => { e.stopPropagation(); setOrderId(o.id); }} className="whitespace-nowrap rounded-control text-sm font-medium text-brand-foreground underline-offset-2 hover:underline">
             {o.number}
           </button>
-        ) : <span className="text-muted">–</span>;
+        ) : <span className="text-muted">None</span>;
       },
     },
-    { key: "status", header: "Status", render: (d) => <span className="inline-flex whitespace-nowrap"><StatusPill tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusPill></span> },
+    { key: "status", header: "Status", render: (d) => <span className="inline-flex whitespace-nowrap"><StatusDot tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusDot></span> },
     { key: "attempts", header: "Attempts", render: (d) => <span className="whitespace-nowrap">{d.attempts} of 9</span> },
     { key: "response", header: "Response", render: (d) => <span className="whitespace-nowrap">{response(d)}</span> },
     { key: "eventId", header: "Event ID", render: (d) => <span className="whitespace-nowrap font-mono text-sm text-muted">{d.eventId}</span> },
@@ -130,17 +131,21 @@ export default function Page() {
       <div className="flex flex-col gap-major">
         <DevNav />
 
-        <section aria-labelledby="endpoints-h" className="flex flex-col gap-section">
-          <div className="flex items-center justify-between gap-section">
-            <h2 id="endpoints-h" className="text-md font-semibold text-fg">Endpoints</h2>
-            <Button variant="secondary" size="sm" icon={<Plus size={16} aria-hidden />} onClick={() => setAdding(true)}>Add endpoint</Button>
-          </div>
-          {endpoints.length === 0 ? (
-            <Card><EmptyState title="No endpoints" message="Add the address on your server that should hear from Rails." action={<Button onClick={() => setAdding(true)}>Add endpoint</Button>} /></Card>
-          ) : (
-            endpoints.map((e) => (
-              <Card key={e.id} as="article" aria-label={e.url}>
-                <div className="flex flex-col gap-section">
+        <Section
+          id="endpoints"
+          title="Endpoints"
+          aside={<Button variant="secondary" size="sm" icon={<Plus size={16} aria-hidden />} onClick={() => setAdding(true)}>Add endpoint</Button>}
+        >
+          <Panel>
+            <Rows label="Endpoints">
+              {endpoints.length === 0 && (
+                <li className="flex flex-col items-center gap-comfortable px-card py-major text-center">
+                  <p className="text-base text-muted">No endpoints. Add the address on your server that should hear from Rails.</p>
+                  <Button onClick={() => setAdding(true)}>Add endpoint</Button>
+                </li>
+              )}
+              {endpoints.map((e) => (
+                <li key={e.id} aria-label={e.url} className="flex flex-col gap-section px-card py-section">
                   <div className="flex flex-wrap items-start justify-between gap-section">
                     <div className="flex min-w-0 flex-col gap-inline">
                       <span className="flex min-w-0 items-center gap-inline"><span className="min-w-0 break-all font-mono text-base text-fg">{e.url}</span><CopyButton text={e.url} label="endpoint URL" /></span>
@@ -150,9 +155,9 @@ export default function Page() {
                   </div>
                   <div className="flex flex-col gap-inline">
                     <span className="text-sm text-muted">Sends</span>
-                    {e.events.length === ALL_EVENTS.length ? <span className="text-base text-fg">All events</span> : <span className="flex flex-wrap gap-inline">{e.events.map((ev) => <MonoChip key={ev}>{ev}</MonoChip>)}</span>}
+                    {e.events.length === ALL_EVENTS.length ? <span className="text-base text-fg">All events</span> : <span className="break-words font-mono text-sm leading-relaxed text-fg">{e.events.join("  ")}</span>}
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-section border-t border-hairline pt-section">
+                  <div className="flex flex-wrap items-center justify-between gap-section">
                     <div className="flex flex-col gap-inline">
                       <span className="text-sm text-muted">Signing secret</span>
                       <span className="font-mono text-sm text-fg">whsec_••••{e.secretTail}</span>
@@ -164,17 +169,13 @@ export default function Page() {
                       <Button variant="secondary" size="sm" icon={<RefreshCw size={16} aria-hidden />} onClick={() => setRolling(e)}>Roll secret</Button>
                     </div>
                   </div>
-                </div>
-              </Card>
-            ))
-          )}
-        </section>
+                </li>
+              ))}
+            </Rows>
+          </Panel>
+        </Section>
 
-        <section aria-labelledby="deliveries-h" className="flex flex-col gap-section">
-          <div className="flex flex-col gap-inline">
-            <h2 id="deliveries-h" className="text-md font-semibold text-fg">Recent deliveries</h2>
-            <p className="text-sm text-muted">Delivered webhooks are kept for 30 days. Open one to see what was sent.</p>
-          </div>
+        <Section id="deliveries" title="Recent deliveries" description="Delivered webhooks are kept for 30 days. Open one to see what was sent.">
           <PageToolbar>
             <div className="flex flex-wrap items-center gap-tight">
               <Select aria-label="Event" size="sm" className="w-full sm:w-56" value={event} onChange={(v) => { setEvent(v); setPage(1); }} options={[{ value: "all", label: "All events" }, ...WEBHOOK_EVENTS.map((e) => ({ value: e.id, label: e.id }))]} />
@@ -182,54 +183,57 @@ export default function Page() {
             </div>
           </PageToolbar>
           <DataTable
-            columns={columns}
-            rows={pageRows}
-            getRowId={(d) => d.id}
-            onRowClick={(d) => setOpenId(d.id)}
-            renderCard={(d) => {
-              const o = d.orderId ? orderById(d.orderId) : undefined;
-              return (
-                <div className="flex flex-col gap-tight">
-                  <div className="flex items-center justify-between gap-section">
-                    <span className="min-w-0 break-all font-mono text-sm font-medium text-fg">{d.event}</span>
-                    <StatusPill tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusPill>
+              columns={columns}
+              rows={pageRows}
+              getRowId={(d) => d.id}
+              onRowClick={(d) => setOpenId(d.id)}
+              cardVariant="list"
+              renderCard={(d) => {
+                const o = d.orderId ? orderById(d.orderId) : undefined;
+                return (
+                  <div className="flex flex-col gap-tight">
+                    <div className="flex items-center justify-between gap-section">
+                      <span className="min-w-0 break-all font-mono text-sm font-medium text-fg">{d.event}</span>
+                      <StatusDot tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusDot>
+                    </div>
+                    <p className="text-sm text-muted">{when(d.at)}{o && <> · <span className="font-medium">{o.number}</span></>}</p>
+                    <p className="text-sm text-muted">Attempt {d.attempts} of 9 · {response(d)}</p>
                   </div>
-                  <p className="text-sm text-muted">{when(d.at)}{o && <> · <span className="font-mono">{o.number}</span></>}</p>
-                  <p className="text-sm text-muted">Attempt {d.attempts} of 9 · {response(d)}</p>
-                </div>
-              );
-            }}
-            minWidth="62rem"
-            height="page"
-            emptyState={
-              <EmptyState title="No deliveries match" message="Try another event or status." action={filtered ? <Button variant="secondary" onClick={() => { setEvent("all"); setStatus("all"); setPage(1); }}>Clear filters</Button> : undefined} />
-            }
-          />
+                );
+              }}
+              minWidth="62rem"
+              height="page"
+              emptyState={
+                <EmptyState title="No deliveries match" message="Try another event or status." action={filtered ? <Button variant="secondary" onClick={() => { setEvent("all"); setStatus("all"); setPage(1); }}>Clear filters</Button> : undefined} />
+              }
+            />
           <Pagination page={current} pageSize={PAGE_SIZE} total={rows.length} onPageChange={setPage} />
-        </section>
+        </Section>
 
-        <Card title="What to do with each event">
-          <ul className="divide-y divide-hairline">
-            {WEBHOOK_EVENTS.map((e) => (
-              <li key={e.id} className="grid gap-inline py-comfortable first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-major">
-                <span className="font-mono text-sm text-fg">{e.id}</span>
-                <span className="text-base text-fg">{e.doThis}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <Section id="events" title="What to do with each event">
+          <Panel>
+            <ul className="flex flex-col divide-y divide-hairline">
+              {WEBHOOK_EVENTS.map((e) => (
+                <li key={e.id} className="grid gap-inline px-card py-comfortable sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-major">
+                  <span className="break-all font-mono text-sm text-fg">{e.id}</span>
+                  <span className="text-base text-fg">{e.doThis}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </Section>
 
-        <Card title="Check every request">
+        <Section id="verify" title="Check every request">
           <div className="flex flex-col gap-section">
-            <p className="max-w-prose text-base text-fg">
+            <p className="max-w-prose text-base text-fg-secondary">
               Anyone can post to your address, so check the signature before you act. Sign <span className="font-mono text-sm">{"`${timestamp}.${body}`"}</span> with your signing secret using HMAC-SHA256 and compare it with the <span className="font-mono text-sm">v1</span> value in <span className="font-mono text-sm">Counterfoil-Signature</span>. Refuse anything older than five minutes. Use the raw body, not parsed JSON.
             </p>
-            <p className="max-w-prose text-base text-fg">
+            <p className="max-w-prose text-base text-fg-secondary">
               The same event can arrive twice. Remember each <span className="font-mono text-sm">Counterfoil-Event-Id</span> and skip repeats.
             </p>
             <CodeTabs label="signature check" tabs={[{ id: "ts", label: "TypeScript", code: TS_SAMPLE }, { id: "py", label: "Python", code: PY_SAMPLE }]} />
           </div>
-        </Card>
+        </Section>
       </div>
 
       <DeliverySheet
@@ -366,13 +370,13 @@ function DeliverySheet({ delivery: d, onClose, onOrder }: { delivery: WebhookDel
         <div className="flex flex-col">
           <Block title="Summary">
             <div className="flex flex-wrap items-center gap-tight">
-              <StatusPill tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusPill>
+              <StatusDot tone={STATUS[d.status].tone}>{STATUS[d.status].label}</StatusDot>
               <span className="text-sm text-muted">{when(d.at)} · attempt {d.attempts} of 9</span>
             </div>
             <dl className="grid gap-comfortable">
               <KV label="Event ID"><IdWithCopy value={d.eventId} label="event ID" /></KV>
               <KV label="Order">
-                {o ? <button type="button" onClick={() => onOrder(o.id)} className="w-fit rounded-control font-mono text-sm text-brand-foreground underline-offset-2 hover:underline">{o.number}</button> : <span className="text-muted">None</span>}
+                {o ? <button type="button" onClick={() => onOrder(o.id)} className="w-fit rounded-control text-sm font-medium text-brand-foreground underline-offset-2 hover:underline">{o.number}</button> : <span className="text-muted">None</span>}
                 {o && <span className="text-sm text-muted">{venueById(o.venueId)?.name}</span>}
               </KV>
               <KV label="Your server's answer">{response(d)}</KV>

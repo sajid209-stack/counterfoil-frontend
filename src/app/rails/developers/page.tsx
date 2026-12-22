@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, KeyRound, Plus } from "lucide-react";
-import { Button, Card, Checkbox, ConfirmDialog, DateField, EmptyState, Field, FormField, Modal, Notice, PageShell, SegmentedControl, StatusPill, useToast } from "@/components/ui";
+import { ChevronDown, Plus } from "lucide-react";
+import { Button, Checkbox, ConfirmDialog, DateField, Field, FormField, Modal, Notice, PageShell, SegmentedControl, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { CREDENTIALS, LIMITS, RAILS_NOW, SCOPES, type Credential, type Scope } from "../_lib/data";
 import { ago, date } from "../_lib/format";
 import { CopyButton, IdWithCopy } from "./_parts/Copy";
-import { MonoChip } from "./_parts/CodeBlock";
+import { KeyValues, Panel, Rows, Section, StatusDot } from "../_components/kit";
 import { DevNav } from "./_parts/DevNav";
 
 const DAY_MS = 86_400_000;
@@ -58,53 +58,54 @@ export default function Page() {
     <PageShell
       title="API credentials"
       description="A credential is how your server signs in to Rails. Swap it for a 15-minute token at POST /rails/v2/auth/token."
-      actions={<Button icon={<Plus size={16} aria-hidden />} onClick={() => setCreating(true)}>New credential</Button>}
     >
       <div className="flex flex-col gap-major">
         <DevNav />
 
-        <section aria-label="Active credentials" className="flex flex-col gap-section">
-          {active.length === 0 ? (
-            <Card>
-              <EmptyState
-                icon={<KeyRound size={20} strokeWidth={1.5} aria-hidden />}
-                title="No active credentials"
-                message="Create one so your server can sign in to Rails."
-                action={<Button onClick={() => setCreating(true)}>New credential</Button>}
-              />
-            </Card>
-          ) : (
-            active.map((c) => <CredentialCard key={c.id} cred={c} onRevoke={() => setRevoking(c)} />)
-          )}
-          <p className="text-sm text-muted">To rotate one, create a new credential, deploy it, then revoke the old one.</p>
-        </section>
+        <Section
+          title="Credentials"
+          id="creds"
+          description="To rotate one, create a new credential, deploy it, then revoke the old one."
+          aside={<Button size="sm" icon={<Plus size={16} aria-hidden />} onClick={() => setCreating(true)}>New credential</Button>}
+        >
+          <Panel>
+            <Rows label="Active credentials">
+              {active.length === 0 && (
+                <li className="flex flex-col items-center gap-comfortable px-card py-major text-center">
+                  <p className="text-base text-muted">No active credentials. Create one so your server can sign in to Rails.</p>
+                  <Button onClick={() => setCreating(true)}>New credential</Button>
+                </li>
+              )}
+              {active.map((c) => <CredentialRow key={c.id} cred={c} onRevoke={() => setRevoking(c)} />)}
+            </Rows>
+          </Panel>
+        </Section>
 
         {revoked.length > 0 && (
-          <section aria-label="Revoked credentials" className="flex flex-col gap-section">
+          <section aria-label="Revoked credentials" className="flex flex-col gap-tight">
             <button
               type="button"
               aria-expanded={showRevoked}
               onClick={() => setShowRevoked((v) => !v)}
-              className="flex h-11 w-fit items-center gap-tight rounded-control text-sm font-medium text-fg"
+              className="flex min-h-11 w-fit items-center gap-tight rounded-control text-sm font-medium text-fg md:min-h-9"
             >
               <ChevronDown size={16} strokeWidth={1.5} aria-hidden className={cn("transition-transform duration-quick", !showRevoked && "-rotate-90")} />
               Revoked
               <span className="text-muted">{revoked.length}</span>
             </button>
-            {showRevoked && revoked.map((c) => <CredentialCard key={c.id} cred={c} />)}
+            {showRevoked && (
+              <Panel>
+                <Rows>{revoked.map((c) => <CredentialRow key={c.id} cred={c} />)}</Rows>
+              </Panel>
+            )}
           </section>
         )}
 
-        <Card title="Limits">
-          <dl className="grid gap-x-major gap-y-comfortable sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-            {LIMITS.map((l) => (
-              <div key={l.what} className="grid gap-inline sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline">
-                <dt className="text-sm text-muted">{l.what}</dt>
-                <dd className="text-base text-fg">{l.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+        <Section title="Limits" id="limits">
+          <Panel>
+            <KeyValues className="px-card" items={LIMITS.map((l) => ({ key: l.what, label: l.what, value: l.value }))} />
+          </Panel>
+        </Section>
       </div>
 
       <ConfirmDialog
@@ -136,22 +137,19 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function CredentialCard({ cred: c, onRevoke }: { cred: Credential; onRevoke?: () => void }) {
+function CredentialRow({ cred: c, onRevoke }: { cred: Credential; onRevoke?: () => void }) {
   const left = c.expiresOn ? daysLeft(c.expiresOn) : null;
   const soon = c.status === "active" && left !== null && left <= 14;
   return (
-    <Card
-      as="article"
-      title={
-        <span className="flex flex-wrap items-center gap-tight">
-          <span>{c.name}</span>
-          <StatusPill tone={c.environment === "production" ? "info" : "neutral"}>{c.environment === "production" ? "Production" : "Staging"}</StatusPill>
-          <StatusPill tone={c.status === "active" ? "success" : "neutral"}>{c.status === "active" ? "Active" : "Revoked"}</StatusPill>
-        </span>
-      }
-      actions={onRevoke ? <Button variant="destructive" size="sm" onClick={onRevoke} aria-label={`Revoke ${c.name}`}>Revoke</Button> : undefined}
-      className={cn(c.status === "revoked" && "opacity-90")}
-    >
+    <li className="flex flex-col gap-section px-card py-section">
+      <div className="flex flex-wrap items-center justify-between gap-x-section gap-y-tight">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-section gap-y-inline">
+          <h3 className="text-base font-semibold text-fg">{c.name}</h3>
+          <span className="text-sm text-muted">{c.environment === "production" ? "Production" : "Staging"}</span>
+          <StatusDot tone={c.status === "active" ? "success" : "neutral"}>{c.status === "active" ? "Active" : "Revoked"}</StatusDot>
+        </div>
+        {onRevoke && <Button variant="secondary" size="sm" onClick={onRevoke} aria-label={`Revoke ${c.name}`}>Revoke</Button>}
+      </div>
       <dl className="grid gap-x-major gap-y-section sm:grid-cols-2 xl:grid-cols-3">
         <Fact label="Credential ID"><IdWithCopy value={c.id} label={`${c.name} credential ID`} /></Fact>
         <Fact label="Last used">{c.lastUsedAt ? <span title={date(c.lastUsedAt)}>{ago(c.lastUsedAt)}</span> : <span className="text-muted">Never</span>}</Fact>
@@ -164,28 +162,24 @@ function CredentialCard({ cred: c, onRevoke }: { cred: Credential; onRevoke?: ()
               {left !== null && left >= 0 && <span className={cn("ml-tight", soon ? "text-warning" : "text-muted")}>{left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}</span>}
             </span>
           ) : (
-            "Never"
+            <span className="text-muted">Never</span>
           )}
         </Fact>
         <Fact label="Allowed IP addresses">
-          {c.allowedIps.length ? (
-            <span className="flex flex-wrap gap-inline">{c.allowedIps.map((ip) => <MonoChip key={ip}>{ip}</MonoChip>)}</span>
-          ) : (
-            "Any address"
-          )}
+          {c.allowedIps.length ? <span className="break-all font-mono text-sm">{c.allowedIps.join(", ")}</span> : <span className="text-muted">Any address</span>}
         </Fact>
         <Fact label="Created">{date(c.createdAt)} by {c.createdBy}</Fact>
         <div className="flex min-w-0 flex-col gap-inline sm:col-span-2 xl:col-span-3">
           <dt className="text-sm text-muted">What it can do</dt>
-          <dd className="flex flex-wrap gap-inline">{c.scopes.map((s) => <MonoChip key={s}>{s}</MonoChip>)}</dd>
+          <dd className="break-words font-mono text-sm leading-relaxed text-fg">{c.scopes.join("  ")}</dd>
         </div>
       </dl>
-      {soon && c.status === "active" && (
-        <Notice tone="warning" size="sm" className="mt-section">
+      {soon && (
+        <p className="text-sm text-warning">
           {left === 0 ? "This credential stops working at the end of today." : `This credential stops working in ${left} ${left === 1 ? "day" : "days"}.`} Create a new one and deploy it first.
-        </Notice>
+        </p>
       )}
-    </Card>
+    </li>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Card, DataTable, EmptyState, FilterSearch, Notice, PageShell, Pagination, Select, Sheet, StatStrip, StatusPill, Switch, type Column } from "@/components/ui";
+import { Button, DataTable, EmptyState, FilterSearch, Notice, PageShell, Pagination, Select, Sheet, Switch, type Column } from "@/components/ui";
 import { PageToolbar } from "@/components/ui/PageShell";
 import { API_CALLS, CREDENTIALS, ERROR_CODES, RAILS_NOW, type ApiCall } from "../../_lib/data";
 import { day, timeSec, when } from "../../_lib/format";
@@ -9,6 +9,7 @@ import { ApiPath, CodeBlock } from "../_parts/CodeBlock";
 import { CopyButton, IdWithCopy } from "../_parts/Copy";
 import { DevNav } from "../_parts/DevNav";
 import { cn } from "@/lib/cn";
+import { Figures, Section, StatusDot } from "../../_components/kit";
 
 const PAGE_SIZE = 25;
 const HOUR = 3_600_000;
@@ -25,7 +26,7 @@ function median(xs: number[]) {
 }
 
 function MethodBadge({ method }: { method: ApiCall["method"] }) {
-  return <span className="inline-flex w-14 shrink-0 justify-center rounded-control border border-hairline bg-subtle py-inline font-mono text-xs font-medium text-fg">{method}</span>;
+  return <span className="inline-flex w-14 shrink-0 font-mono text-xs font-medium text-muted">{method}</span>;
 }
 
 /** The time a call took, with a thin bar against one second. */
@@ -103,7 +104,7 @@ export default function Page() {
       header: "Status",
       render: (c) => (
         <div className="flex flex-col items-start gap-inline">
-          <StatusPill tone={tone(c.status)}>{c.status}</StatusPill>
+          <StatusDot tone={tone(c.status)}>{c.status}</StatusDot>
           {c.errorCode && <span className="font-mono text-xs text-muted">{c.errorCode}</span>}
         </div>
       ),
@@ -136,17 +137,16 @@ export default function Page() {
           </div>
         </PageToolbar>
 
-        <StatStrip
-          columns={4}
+        <Figures
           items={[
-            { key: "calls", label: "Calls", value: rows.length.toLocaleString("en-IN"), context: filtered ? `of ${API_CALLS.length} in 14 days` : "In the last 14 days" },
-            { key: "errors", label: "Errors", value: `${stats.errors} · ${rows.length ? Math.round((stats.errors / rows.length) * 1000) / 10 : 0}%`, context: "Status 400 and above", tone: stats.errors ? "warning" : undefined },
+            { key: "calls", label: "Calls", value: rows.length.toLocaleString("en-IN"), note: filtered ? `of ${API_CALLS.length} in 14 days` : "In the last 14 days" },
+            { key: "errors", label: "Errors", value: `${stats.errors} · ${rows.length ? Math.round((stats.errors / rows.length) * 1000) / 10 : 0}%`, note: "Status 400 and above", tone: stats.errors ? "warning" : undefined },
             { key: "median", label: "Median time", value: `${stats.median} ms` },
-            { key: "slow", label: "Slowest path", value: stats.slow ? `${stats.slow.ms} ms` : "–", context: stats.slow ? <span className="break-all font-mono text-xs">{stats.slow.path}</span> : undefined },
+            { key: "slow", label: "Slowest path", value: stats.slow ? `${stats.slow.ms} ms` : "None", note: stats.slow ? <span title={stats.slow.path} className="block truncate font-mono text-xs">{stats.slow.path}</span> : undefined },
           ]}
         />
 
-        <Card title="Calls by hour" actions={<span className="text-sm text-muted">Last 24 hours</span>}>
+        <Section id="hours" title="Calls by hour" aside="Last 24 hours">
           {rows.length === 0 ? (
             <p className="text-sm text-muted">Nothing to chart for these filters.</p>
           ) : (
@@ -155,7 +155,7 @@ export default function Page() {
                 {hours.map((h, i) => (
                   <div key={i} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-px" title={`${h.ok + h.err} calls${h.err ? `, ${h.err} errors` : ""}`}>
                     {h.err > 0 && <span className="block w-full rounded-t-xs bg-danger" style={{ height: `${(h.err / peak) * 100}%` }} />}
-                    {h.ok > 0 && <span className={cn("block w-full bg-ember-solid", h.err === 0 && "rounded-t-xs")} style={{ height: `${(h.ok / peak) * 100}%` }} />}
+                    {h.ok > 0 && <span className={cn("block w-full bg-strong", h.err === 0 && "rounded-t-xs")} style={{ height: `${(h.ok / peak) * 100}%` }} />}
                     {h.ok + h.err === 0 && <span className="block h-px w-full bg-line" />}
                   </div>
                 ))}
@@ -163,17 +163,18 @@ export default function Page() {
               <div className="mt-tight flex justify-between text-xs text-muted"><span>24 hours ago</span><span>Now</span></div>
             </div>
           )}
-        </Card>
+        </Section>
 
         <DataTable
           columns={columns}
           rows={pageRows}
           getRowId={(c) => c.requestId}
           onRowClick={(c) => setOpenId(c.requestId)}
+          cardVariant="list"
           renderCard={(c) => (
             <div className="flex flex-col gap-tight">
               <div className="flex items-center justify-between gap-section">
-                <div className="flex min-w-0 items-center gap-tight"><MethodBadge method={c.method} /><StatusPill tone={tone(c.status)}>{c.status}</StatusPill></div>
+                <div className="flex min-w-0 items-center gap-tight"><MethodBadge method={c.method} /><StatusDot tone={tone(c.status)}>{c.status}</StatusDot></div>
                 <span className="text-sm text-muted">{c.ms} ms</span>
               </div>
               <ApiPath path={c.path} />
@@ -204,7 +205,7 @@ function CallSheet({ call: c, onClose }: { call: ApiCall | null; onClose: () => 
         <div className="flex flex-col">
           <section className="flex flex-col gap-section border-b border-hairline px-gutter py-major">
             <div className="flex flex-wrap items-center gap-tight">
-              <StatusPill tone={tone(c.status)}>{c.status}</StatusPill>
+              <StatusDot tone={tone(c.status)}>{c.status}</StatusDot>
               <span className="text-sm text-muted">{when(c.at)} · {c.ms} ms</span>
             </div>
             <dl className="grid gap-comfortable">

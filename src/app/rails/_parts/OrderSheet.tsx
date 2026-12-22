@@ -2,15 +2,9 @@
 
 import { useState } from "react";
 import { ArrowLeft, Copy, Undo2 } from "lucide-react";
-import { ActivityList, Button, ConfirmDialog, FactGrid, Notice, Sheet, StatusPill, useToast, type ActivityItem } from "@/components/ui";
-import {
-  ORDER_STATUS,
-  collectedOn,
-  catalogById,
-  locationById,
-  venueById,
-  type RailsOrder,
-} from "../_lib/data";
+import { Button, ConfirmDialog, Notice, Sheet, useToast } from "@/components/ui";
+import { StatusDot } from "../_components/kit";
+import { ORDER_STATUS, collectedOn, catalogById, locationById, venueById, type RailsOrder } from "../_lib/data";
 import { date, day, minutes, money, pct, time, when } from "../_lib/format";
 
 /** Shared by Overview, Sales and Customers: one way to name a venue and draw a status. */
@@ -18,21 +12,28 @@ export const venueName = (id: string) => venueById(id)?.name ?? "Venue";
 
 export function OrderStatusPill({ status }: { status: RailsOrder["status"] }) {
   const s = ORDER_STATUS[status];
-  return <StatusPill tone={s.tone}>{s.label}</StatusPill>;
+  return <StatusDot tone={s.tone}>{s.label}</StatusDot>;
 }
 
-/** "Sat 26 Dec, 5:00 pm · 90 min" without the weekday: the slot, as a person says it. */
+/** "26 Dec, 5:00 pm": the slot, as a person says it. */
 export const slotText = (o: RailsOrder) => `${day(o.slot.date)}, ${time(`${o.slot.date}T${o.slot.start}:00+06:00`)}`;
 
 const GATEWAY = { bkash: "bKash", nagad: "Nagad", card: "Card" } as const;
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-comfortable border-t border-hairline px-gutter py-major first:border-t-0">
+    <section className="flex flex-col gap-comfortable">
       <h3 className="text-md font-semibold text-fg">{title}</h3>
       {children}
     </section>
   );
+}
+
+interface TimelineItem {
+  id: string;
+  title: string;
+  time: string;
+  detail?: React.ReactNode;
 }
 
 /**
@@ -62,7 +63,7 @@ export function OrderSheet({ order, onClose, back }: { order: RailsOrder | null;
     }
   };
 
-  const events: ActivityItem[] = (o?.events ?? []).map((e, i) => ({
+  const events: TimelineItem[] = (o?.events ?? []).map((e, i) => ({
     id: `${i}`,
     title: e.text,
     time: when(e.at),
@@ -72,7 +73,29 @@ export function OrderSheet({ order, onClose, back }: { order: RailsOrder | null;
       </>
     ) : undefined,
   }));
-  if (o && isReported) events.push({ id: "demo-refund", title: "Refund reported. Tickets stopped working, the debt dropped.", time: "Just now", detail: <>Sent <span className="font-mono">order.refunded</span> to your server</> });
+  if (o && isReported)
+    events.push({
+      id: "demo-refund",
+      title: "Refund reported. Tickets stopped working, the debt dropped.",
+      time: "Just now",
+      detail: (
+        <>
+          Sent <span className="font-mono">order.refunded</span> to your server
+        </>
+      ),
+    });
+
+  const saleKept = !!o && !isReported && (o.status === "fulfilled" || o.status === "partially_paid");
+  const refundedAmt = o ? (isReported ? refund : o.refunded) : 0;
+  const receipt: { key: string; label: string; value: React.ReactNode; strong?: boolean }[] = o
+    ? [
+        { key: "total", label: "Total", value: money(o.total) },
+        { key: "paid", label: "Paid", value: isReported || o.status === "refunded" ? <span className="text-muted line-through">{money(o.paid)}</span> : money(o.paid) },
+        ...(refundedAmt > 0 ? [{ key: "ref", label: "Refunded to buyer", value: money(refundedAmt) }] : []),
+        { key: "comm", label: saleKept ? `Commission kept at ${pct(o.commissionBps)}` : "Commission kept", value: saleKept ? money(o.commission) : <span className="text-muted">No commission</span> },
+        { key: "net", label: "Owed to venue", value: saleKept ? money(o.netToVenue) : <span className="text-muted">None</span>, strong: true },
+      ]
+    : [];
 
   return (
     <>
@@ -99,20 +122,16 @@ export function OrderSheet({ order, onClose, back }: { order: RailsOrder | null;
         }
       >
         {o && (
-          <div className="flex flex-col">
-            <div className="flex flex-col gap-tight px-gutter pb-major pt-section">
+          <div className="flex flex-col gap-major px-gutter pb-major pt-section">
+            <div className="flex flex-col gap-tight">
               {back && (
-                <button
-                  type="button"
-                  onClick={back.onBack}
-                  className="-ml-inline inline-flex min-h-11 w-fit items-center gap-inline text-sm text-muted hover:text-fg md:min-h-0"
-                >
+                <button type="button" onClick={back.onBack} className="-ml-inline inline-flex min-h-11 w-fit items-center gap-inline text-sm text-muted hover:text-fg md:min-h-0">
                   <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
                   {back.label}
                 </button>
               )}
-              <div className="flex flex-wrap items-center gap-tight">
-                <StatusPill tone={st.tone}>{st.label}</StatusPill>
+              <div className="flex flex-wrap items-center justify-between gap-x-section gap-y-inline">
+                <StatusDot tone={st.tone}>{st.label}</StatusDot>
                 <span className="text-sm text-muted">Placed {when(o.placedAt)}</span>
               </div>
               <p className="text-base text-muted">{st.means}</p>
@@ -125,55 +144,46 @@ export function OrderSheet({ order, onClose, back }: { order: RailsOrder | null;
               {o.failReason && <p className="text-base text-fg">{o.failReason}.</p>}
             </div>
 
-            <Section title="Money">
-              <FactGrid
-                columns={2}
-                tone="primary"
-                facts={[
-                  { key: "total", label: "Total", value: money(o.total) },
-                  { key: "paid", label: "Paid", value: money(o.paid) },
-                  { key: "comm", label: `Commission at ${pct(o.commissionBps)}`, value: money(o.commission) },
-                  { key: "net", label: "Net to venue", value: money(o.netToVenue) },
-                  { key: "min", label: "Smallest first payment", value: money(o.minSettle) },
-                  { key: "ref", label: "Refunded", value: money(isReported ? refund : o.refunded) },
-                  { key: "payby", label: "Pay by", value: when(o.payBy), span: 2 },
-                ]}
-              />
-              <p className="text-sm text-muted">The commission rate was fixed when the order was placed. A later rate change never rewrites it.</p>
-            </Section>
+            <Block title="Money">
+              <dl className="flex flex-col divide-y divide-hairline">
+                {receipt.map((r) => (
+                  <div key={r.key} className="flex items-baseline justify-between gap-section py-comfortable first:pt-0">
+                    <dt className={r.strong ? "text-base font-semibold text-fg" : "text-base text-muted"}>{r.label}</dt>
+                    <dd className={r.strong ? "text-base font-semibold text-fg" : "text-base text-fg"}>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-sm text-muted">
+                The rate was fixed when the order was placed, so a later change never rewrites it.
+                {o.status === "awaiting_payment" || o.status === "partially_paid" ? ` Pay by ${when(o.payBy)}.` : ""}
+              </p>
+            </Block>
 
-            <Section title="Slot">
-              <FactGrid
-                columns={2}
-                facts={[
-                  { key: "venue", label: "Venue", value: venue?.name },
-                  { key: "loc", label: "Location", value: loc ? `${loc.name}, ${loc.area}` : undefined },
-                  { key: "cat", label: "Catalog", value: cat?.name },
-                  { key: "dur", label: "Duration", value: minutes(o.slot.durationMinutes) },
-                  { key: "date", label: "Date", value: date(o.slot.date) },
-                  { key: "time", label: "Starts", value: time(`${o.slot.date}T${o.slot.start}:00+06:00`) },
-                ]}
-              />
-            </Section>
+            <Block title="Slot">
+              <p className="text-base text-fg">
+                {venue?.name}
+                {loc ? `${loc.name !== venue?.name ? `, ${loc.name}` : ""}, ${loc.area}` : ""}
+              </p>
+              <p className="text-base text-muted">
+                {cat?.name ? `${cat.name} · ` : ""}
+                {date(o.slot.date)}, {time(`${o.slot.date}T${o.slot.start}:00+06:00`)} · {minutes(o.slot.durationMinutes)}
+              </p>
+            </Block>
 
-            <Section title="Buyer">
-              <FactGrid
-                columns={2}
-                facts={[
-                  { key: "name", label: "Name", value: o.buyer.name },
-                  { key: "phone", label: "Phone", value: o.buyer.phone },
-                ]}
-              />
+            <Block title="Buyer">
+              <p className="text-base text-fg">
+                {o.buyer.name} <span className="text-muted">{o.buyer.phone}</span>
+              </p>
               <p className="text-sm text-muted">Turfly keeps the full record. Venue staff see a name and a masked phone.</p>
-            </Section>
+            </Block>
 
-            <Section title="Payments">
+            <Block title="Payments">
               {o.payments.length === 0 ? (
                 <p className="text-base text-muted">No payment recorded yet.</p>
               ) : (
-                <ul className="flex flex-col">
+                <ul className="flex flex-col divide-y divide-hairline">
                   {o.payments.map((p) => (
-                    <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-section gap-y-inline border-b border-hairline py-comfortable first:pt-0 last:border-0 last:pb-0">
+                    <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-section gap-y-inline py-comfortable first:pt-0">
                       <div className="flex min-w-0 flex-col gap-inline">
                         <span className="text-base font-medium text-fg">{GATEWAY[p.gateway]}</span>
                         <span className="break-all font-mono text-sm text-muted">{p.reference}</span>
@@ -186,28 +196,40 @@ export function OrderSheet({ order, onClose, back }: { order: RailsOrder | null;
                   ))}
                 </ul>
               )}
-            </Section>
+            </Block>
 
-            <Section title="Tickets">
+            <Block title="Tickets">
               {o.tickets.length === 0 ? (
                 <p className="text-base text-muted">No tickets yet. They are issued once the first payment is recorded.</p>
               ) : (
-                <ul className="flex flex-col">
+                <ul className="flex flex-col divide-y divide-hairline">
                   {o.tickets.map((t) => (
-                    <li key={t.code} className="flex items-center justify-between gap-section border-b border-hairline py-comfortable first:pt-0 last:border-0 last:pb-0">
+                    <li key={t.code} className="flex items-center justify-between gap-section py-comfortable first:pt-0">
                       <span className="font-mono text-base text-fg">{t.code}</span>
-                      <StatusPill tone={isReported || t.state === "void" ? "neutral" : t.state === "used" ? "info" : "success"}>
+                      <StatusDot tone={isReported || t.state === "void" ? "neutral" : t.state === "used" ? "info" : "success"}>
                         {isReported || t.state === "void" ? "Stopped" : t.state === "used" ? "Used" : "Valid"}
-                      </StatusPill>
+                      </StatusDot>
                     </li>
                   ))}
                 </ul>
               )}
-            </Section>
+            </Block>
 
-            <Section title="Timeline">
-              <ActivityList items={events} />
-            </Section>
+            <Block title="Timeline">
+              <ol className="flex flex-col">
+                {events.map((e, i) => (
+                  <li key={e.id} className="relative flex gap-comfortable pb-section last:pb-0">
+                    {i < events.length - 1 && <span aria-hidden className="absolute bottom-0 left-0.5 top-3 w-px bg-hairline" />}
+                    <span aria-hidden className="relative mt-2 size-1.5 shrink-0 rounded-full bg-strong" />
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-base text-fg">{e.title}</span>
+                      <span className="text-sm text-muted">{e.time}</span>
+                      {e.detail && <span className="text-sm text-muted">{e.detail}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Block>
           </div>
         )}
       </Sheet>

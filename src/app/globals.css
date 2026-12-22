@@ -988,6 +988,26 @@
   animation: go-scrim-in var(--duration-standard) var(--ease-counterfoil) backwards;
 }
 
+/* Counterfoil Rails (docs/rails.md, motion). A page arrives with a 4px rise and
+   a fade on the house curve, so a route change reads as the same surface
+   settling rather than a repaint; bars grow from their start edge so a figure
+   is seen being measured. Named classes, not arbitrary animate-[] utilities
+   (those built locally and failed on Vercel). The reduced-motion block below
+   collapses both. */
+@keyframes rails-rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rails-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.rails-enter { animation: rails-rise var(--duration-standard) var(--ease-counterfoil) backwards; }
+.rails-grow { transform-origin: left center; animation: rails-grow var(--duration-considered) var(--ease-counterfoil) 80ms backwards; }
+/* Rails pages reserve the phone dock's height at their foot (the OS rule). */
+.rails-dock-clear { padding-bottom: var(--os-fab-clear); }
+@media (min-width: 48rem) { .rails-dock-clear { padding-bottom: 0; } }
+
 /* F8 — wrong-PIN shake (120ms, run twice). */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }

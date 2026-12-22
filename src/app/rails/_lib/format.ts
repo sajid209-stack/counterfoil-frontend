@@ -1,8 +1,15 @@
-import { formatMoney, formatMoneyCompact } from "@/lib/format";
+import { formatMoney, formatMoneyCompact, formatPriceShort } from "@/lib/format";
 import { RAILS_NOW, type Minor } from "./data";
 
-/** Rails sells in taka: the marketplace and its venues are in Bangladesh. */
-export const money = (minor: Minor) => formatMoney(minor, "BDT");
+/**
+ * Rails sells in taka: the marketplace and its venues are in Bangladesh.
+ * Whole taka drop the ".00" (৳62,100); paisa show only when there are some
+ * (৳1,412.50). A column of ".00" is ink that says nothing.
+ */
+export const money = (minor: Minor) =>
+  minor % 100 === 0 ? `${minor < 0 ? "−" : ""}${formatPriceShort(Math.abs(minor), "BDT")}` : formatMoney(minor, "BDT");
+/** Always two decimals, for the one place an accounting statement wants them. */
+export const moneyExact = (minor: Minor) => formatMoney(minor, "BDT");
 export const moneyShort = (minor: Minor) => formatMoneyCompact(minor, "BDT");
 
 /** 1000 → "10%", 1250 → "12.5%". */

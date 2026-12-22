@@ -2,10 +2,9 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, DataTable, EmptyState, FilterSearch, PageShell, Pagination, SegmentedControl, Select, StatStrip, type Column } from "@/components/ui";
-import { PageToolbar } from "@/components/ui/PageShell";
+import { Button, DataTable, EmptyState, FilterSearch, PageShell, Pagination, SegmentedControl, Select, type Column } from "@/components/ui";
 import { ORDERS, ORDER_STATUS, RAILS_NOW, VENUES, collectedOn, commissionOn, type OrderStatus, type RailsOrder } from "../_lib/data";
-import { minutes, money, when } from "../_lib/format";
+import { date, minutes, money, when } from "../_lib/format";
 import { OrderSheet, OrderStatusPill, slotText, venueName } from "../_parts/OrderSheet";
 
 const PAGE_SIZE = 20;
@@ -14,7 +13,7 @@ const RANGES = [
   { value: "7", label: "Last 7 days" },
   { value: "14", label: "Last 14 days" },
   { value: "21", label: "Last 21 days" },
-  { value: "all", label: "All" },
+  { value: "all", label: "All time" },
 ];
 const STATUS_ORDER: OrderStatus[] = ["placing", "awaiting_payment", "partially_paid", "fulfilled", "expired", "failed", "payment_stranded", "refunded"];
 const STATUS_OPTIONS = [{ value: "all", label: "All statuses" }, ...STATUS_ORDER.map((s) => ({ value: s, label: ORDER_STATUS[s].label }))];
@@ -80,16 +79,25 @@ function Sales() {
   };
 
   const columns: Column<RailsOrder>[] = [
-    { key: "number", header: "Order", mono: true, render: (o) => <span className="whitespace-nowrap">{o.number}</span> },
-    { key: "placed", header: "Placed", render: (o) => <span className="whitespace-nowrap">{when(o.placedAt)}</span> },
-    { key: "venue", header: "Venue", render: (o) => <span className="min-w-32">{venueName(o.venueId)}</span> },
     {
-      key: "slot",
-      header: "Slot",
+      key: "order",
+      header: "Order",
       render: (o) => (
         <div className="flex flex-col">
-          <span className="whitespace-nowrap">{slotText(o)}</span>
-          <span className="text-sm text-muted">{minutes(o.slot.durationMinutes)}</span>
+          <span className="whitespace-nowrap font-medium text-fg">{o.number}</span>
+          <span className="whitespace-nowrap text-sm text-muted">{when(o.placedAt)}</span>
+        </div>
+      ),
+    },
+    {
+      key: "venue",
+      header: "Venue",
+      render: (o) => (
+        <div className="flex flex-col">
+          <span className="min-w-32">{venueName(o.venueId)}</span>
+          <span className="whitespace-nowrap text-sm text-muted">
+            {slotText(o)} · {minutes(o.slot.durationMinutes)}
+          </span>
         </div>
       ),
     },
@@ -103,79 +111,89 @@ function Sales() {
         </div>
       ),
     },
-    { key: "status", header: "Status", render: (o) => <span className="inline-flex whitespace-nowrap"><OrderStatusPill status={o.status} /></span> },
-    { key: "total", header: "Total", align: "right", render: (o) => money(o.total) },
     {
-      key: "paid",
-      header: "Paid",
+      key: "status",
+      header: "Status",
+      render: (o) => (
+        <span className="inline-flex whitespace-nowrap">
+          <OrderStatusPill status={o.status} />
+        </span>
+      ),
+    },
+    {
+      key: "amount",
+      header: "Amount",
       align: "right",
-      /* A refunded order's money went back to the buyer: strike it so the column never reads as money held. */
-      render: (o) =>
-        o.status === "refunded" && o.paid ? (
-          <span className="text-muted line-through" aria-label={`${money(o.paid)}, refunded`}>{money(o.paid)}</span>
-        ) : o.paid ? (
-          money(o.paid)
-        ) : (
-          <span className="text-muted">–</span>
-        ),
+      /* A refunded order's money went back to the buyer: the paid amount stays, struck through. */
+      render: (o) => (
+        <div className="flex flex-col items-end">
+          <span className="font-medium text-fg">{money(o.total)}</span>
+          {o.status === "refunded" && o.paid ? (
+            <span className="text-sm text-muted line-through" aria-label={`${money(o.paid)} paid, refunded`}>
+              {money(o.paid)}
+            </span>
+          ) : o.paid ? (
+            <span className="text-sm text-muted">{money(o.paid)} paid</span>
+          ) : (
+            <span className="text-sm text-muted">Not paid</span>
+          )}
+        </div>
+      ),
     },
     {
       key: "commission",
       header: "Commission",
       align: "right",
       /* No commission is earned on a refunded sale. */
-      render: (o) => (o.status === "fulfilled" || o.status === "partially_paid" ? money(o.commission) : <span className="text-muted">–</span>),
+      render: (o) => (o.status === "fulfilled" || o.status === "partially_paid" ? money(o.commission) : <span className="text-muted">No commission</span>),
     },
   ];
 
+  const count = rows.length.toLocaleString("en-IN");
 
   return (
     <PageShell title="Sales" description="Every order Turfly has placed through Rails, newest first.">
-      <div className="flex flex-col gap-major">
-        <PageToolbar>
-          <div className="flex flex-wrap items-center gap-tight">
-            <FilterSearch value={q} onChange={change(setQ)} placeholder="Search order or buyer" aria-label="Search by order number or buyer name" />
-            <Select aria-label="Status" value={status} onChange={change(setStatus)} options={STATUS_OPTIONS} size="sm" className="w-full sm:w-48" />
-            <Select aria-label="Venue" value={venue} onChange={change(setVenue)} options={VENUE_OPTIONS} size="sm" className="w-full sm:w-52" />
+      <div className="flex flex-col gap-section">
+        <div className="flex flex-wrap items-center gap-tight">
+          <FilterSearch value={q} onChange={change(setQ)} placeholder="Search order or buyer" aria-label="Search by order number or buyer name" />
+          <Select aria-label="Status" value={status} onChange={change(setStatus)} options={STATUS_OPTIONS} size="sm" className="w-full sm:w-48" />
+          <Select aria-label="Venue" value={venue} onChange={change(setVenue)} options={VENUE_OPTIONS} size="sm" className="w-full sm:w-52" />
+          <Select aria-label="Period" value={range} onChange={change(setRange)} options={RANGES} size="sm" className="w-full md:hidden" />
+          <div className="hidden md:block">
             <SegmentedControl aria-label="Date range" options={RANGES} value={range} onChange={change(setRange)} size="sm" tone="neutral" />
           </div>
-        </PageToolbar>
+        </div>
 
-        <StatStrip
-          columns={3}
-          items={[
-            { key: "orders", label: filtered ? "Orders found" : "Orders", value: rows.length.toLocaleString("en-IN"), context: filtered ? `of ${ORDERS.length} in total` : undefined },
-            { key: "collected", label: "Collected", value: money(totals.collected), context: "Paid, less refunds" },
-            { key: "commission", label: "Commission", value: money(totals.commission), context: "Comes off on your monthly statement" },
-          ]}
-        />
+        <p className="text-sm text-muted" aria-live="polite">
+          {filtered ? `${count} of ${ORDERS.length} orders` : `${count} orders`} · {money(totals.collected)} collected, paid less refunds · {money(totals.commission)} commission, off on your monthly statement
+        </p>
 
         <DataTable
           columns={columns}
           rows={pageRows}
           getRowId={(o) => o.id}
           onRowClick={(o) => setOpenId(o.id)}
+          cardVariant="list"
+          phoneGroup={(o) => date(o.placedAt)}
           renderCard={(o) => (
-            <div className="flex flex-col gap-tight">
+            <div className="flex flex-col gap-0.5">
               <div className="flex items-baseline justify-between gap-section">
-                <span className="font-mono text-base font-medium text-fg">{o.number}</span>
+                <span className="text-base font-medium text-fg">{o.number}</span>
                 <span className="text-base font-medium text-fg">{money(o.total)}</span>
               </div>
-              <p className="text-sm text-muted">{venueName(o.venueId)} · placed {when(o.placedAt)}</p>
-              <p className="text-sm text-muted">{slotText(o)} · {minutes(o.slot.durationMinutes)}</p>
-              <div className="flex flex-wrap items-center justify-between gap-tight">
-                <span className="text-sm text-fg">{o.buyer.name} <span className="text-muted">{o.buyer.phone}</span></span>
+              <div className="flex items-center justify-between gap-section">
+                <span className="truncate text-sm text-muted">
+                  {venueName(o.venueId)} · {slotText(o)}
+                </span>
                 <OrderStatusPill status={o.status} />
               </div>
-              {o.paid > 0 &&
-                (o.status === "refunded" ? (
-                  <p className="text-sm text-muted">{money(o.paid)} refunded to the buyer · no commission</p>
-                ) : (
-                  <p className="text-sm text-muted">Paid {money(o.paid)} · commission {money(o.commission)}</p>
-                ))}
+              <p className="truncate text-sm text-muted">
+                {o.buyer.name}
+                {o.paid > 0 ? (o.status === "refunded" ? ` · ${money(o.paid)} refunded, no commission` : ` · ${money(o.paid)} paid, commission ${money(o.commission)}`) : ""}
+              </p>
             </div>
           )}
-          minWidth="66rem"
+          minWidth="56rem"
           height="page"
           emptyState={
             <EmptyState

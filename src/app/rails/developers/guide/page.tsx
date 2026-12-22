@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button, Card, PageShell, Select, StatusPill } from "@/components/ui";
+import { Button, PageShell, Select } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { ERROR_CODES, MARKETPLACE, ORDER_STATUS, WEBHOOK_EVENTS, commissionOn, type OrderStatus } from "../../_lib/data";
 import { money } from "../../_lib/format";
 import { ApiPath, CodeBlock } from "../_parts/CodeBlock";
 import { DevNav } from "../_parts/DevNav";
+import { Panel, StatusDot } from "../../_components/kit";
 
 /* ------------------------------------------------------------------ content */
 
@@ -199,7 +200,7 @@ export default function Page() {
 
           <div className="flex min-w-0 flex-col gap-hero">
             <Section id="intro" title="Introduction">
-              <p className="max-w-prose text-base text-fg">
+              <p className="max-w-prose text-base text-fg-secondary">
                 Rails lets Turfly sell Counterfoil venues on its own site. You take the buyer&apos;s money; Counterfoil keeps the slots, orders, tickets and books.
               </p>
               <p className="max-w-prose text-base text-fg">
@@ -222,7 +223,7 @@ export default function Page() {
                 head={["State", "Label", "Means"]}
                 rows={(Object.keys(ORDER_STATUS) as OrderStatus[]).map((k) => [
                   <span key="a" className="font-mono text-sm text-fg">{k}</span>,
-                  <span key="b" className="inline-flex"><StatusPill tone={ORDER_STATUS[k].tone}>{ORDER_STATUS[k].label}</StatusPill></span>,
+                  <span key="b" className="inline-flex"><StatusDot tone={ORDER_STATUS[k].tone}>{ORDER_STATUS[k].label}</StatusDot></span>,
                   <span key="c">{ORDER_STATUS[k].means}</span>,
                 ])}
               />
@@ -265,7 +266,7 @@ export default function Page() {
 function Section({ id, title, children, wide }: { id: string; title: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-section flex-col gap-section">
-      <h2 id={`${id}-h`} className="text-lg font-semibold text-fg">{title}</h2>
+      <h2 id={`${id}-h`} className="text-md font-semibold tracking-title text-fg">{title}</h2>
       <div className={cn("flex min-w-0 flex-col gap-section", wide && "gap-major")}>{children}</div>
     </section>
   );
@@ -303,7 +304,7 @@ function Flow() {
         </div>
       ))}
 
-      <div className="flex flex-col gap-section rounded-card border border-danger-line bg-danger-wash p-card">
+      <div className="flex flex-col gap-section">
         <div className="flex flex-wrap items-baseline gap-x-tight">
           <h3 className="text-md font-semibold text-fg">If it breaks</h3>
           <span className="text-sm text-muted">What Rails tells you, and what to do</span>
@@ -324,7 +325,7 @@ function Flow() {
           if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
           if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
         }}
-        className="scroll-mt-section rounded-card border border-line bg-card p-card outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="scroll-mt-section border-t border-hairline pt-major outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Detail item={item} />
         <div className="mt-major flex items-center justify-between gap-section border-t border-hairline pt-section">
@@ -358,7 +359,7 @@ function StepCard({ item, selected, onSelect }: { item: Item; selected: boolean;
       onClick={onSelect}
       className={cn(
         "flex h-full w-full flex-col items-start gap-tight rounded-card border bg-card p-section text-left transition-colors duration-quick",
-        selected ? "border-ember-solid" : brk ? "border-danger-line hover:border-strong" : "border-hairline hover:border-strong",
+        selected ? "border-ember-solid" : brk ? "border-hairline hover:border-strong" : "border-hairline hover:border-strong",
       )}
     >
       {!brk && (
@@ -379,7 +380,7 @@ function Detail({ item }: { item: Item }) {
     <div className="flex flex-col gap-section">
       <div className="flex flex-col gap-inline">
         <p className="text-sm text-muted">{item.kind === "step" ? `Step ${item.n}` : "If it breaks"}</p>
-        <h3 className="text-lg font-semibold text-fg">{item.title}</h3>
+        <h3 className="text-md font-semibold text-fg">{item.title}</h3>
       </div>
       <p className="max-w-prose text-base text-fg">{item.detail}</p>
       <dl className="grid gap-section sm:grid-cols-2">
@@ -418,7 +419,7 @@ function Detail({ item }: { item: Item }) {
 /** A table that becomes stacked rows on a phone. Columns share one grid template. */
 function DocTable({ head, template, rows }: { head: string[]; template: string; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-hidden rounded-card border border-hairline bg-card">
+    <Panel>
       <div className="hidden gap-major border-b border-hairline px-section py-tight text-sm text-muted sm:grid" style={{ gridTemplateColumns: template }}>
         {head.map((h) => <span key={h}>{h}</span>)}
       </div>
@@ -429,7 +430,7 @@ function DocTable({ head, template, rows }: { head: string[]; template: string; 
           </li>
         ))}
       </ul>
-    </div>
+    </Panel>
   );
 }
 
@@ -437,7 +438,7 @@ function MoneyTable() {
   const price = 150_000;
   const commission = commissionOn(price, 1000);
   return (
-    <Card padding="none">
+    <Panel>
       <p className="px-section pt-section text-sm text-muted">A ৳1,500 booking at 10% commission</p>
       <dl className="divide-y divide-hairline">
         {[
@@ -452,6 +453,6 @@ function MoneyTable() {
           </div>
         ))}
       </dl>
-    </Card>
+    </Panel>
   );
 }

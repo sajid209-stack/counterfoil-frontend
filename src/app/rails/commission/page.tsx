@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Info } from "lucide-react";
-import { Button, Card, ConfirmDialog, DataTable, FormField, Notice, Select, TimelineCard, useToast } from "@/components/ui";
-import type { ActivityItem, Column } from "@/components/ui";
+import { Button, ConfirmDialog, DataTable, FormField, Modal, Select, useToast } from "@/components/ui";
+import type { Column } from "@/components/ui";
 import { PageShell } from "@/components/ui/PageShell";
 import { cn } from "@/lib/cn";
 import {
@@ -17,6 +16,7 @@ import {
   type CommissionScope,
 } from "../_lib/data";
 import { date, money, pct } from "../_lib/format";
+import { EmptyRow, Panel, Row, Rows, Section } from "../_components/kit";
 
 const NOW_ISO = new Date(RAILS_NOW).toISOString();
 const ME = "You";
@@ -43,6 +43,8 @@ export default function CommissionPage() {
   const toast = useToast();
   const [rules, setRules] = useState<CommissionRule[]>(() => [...COMMISSION_RULES]);
   const [clearing, setClearing] = useState<CommissionRule | null>(null);
+  const [setting, setSetting] = useState(false);
+  const [changingDefault, setChangingDefault] = useState(false);
   const current = useMemo(() => live(rules), [rules]);
 
   /** End whatever sits at this scope, then add the new rule. Returns what it replaced. */
@@ -78,39 +80,51 @@ export default function CommissionPage() {
       description="The rate Turfly keeps on each sale. Set it for everyone, for a venue, for one location or for one catalog."
     >
       <div className="flex flex-col gap-major">
-        <Notice tone="neutral" icon={<Info size={18} strokeWidth={1.75} />}>
-          The most specific rate wins: a catalog&rsquo;s rate, then its location&rsquo;s, then the venue&rsquo;s, then your default. A change applies to new sales at once and the venue is emailed. Sales already made keep their rate.
-        </Notice>
-
-        <div className="grid grid-cols-1 items-start gap-section lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-major lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
             <Resolver rules={current} />
           </div>
-          <div className="min-w-0 lg:col-span-5">
-            <DefaultCard
-              rule={defaultRule}
-              onSave={(bps, reason) => {
-                apply({ kind: "default" }, bps, reason);
-                toast.success(`Default changed to ${pct(bps)}. New sales use it now; venues are emailed.`);
-              }}
-            />
+          <div className="min-w-0">
+            <Section title="Default rate" id="default">
+              <div className="flex flex-col gap-comfortable">
+                <p className="text-3xl font-semibold tracking-figure text-fg">{pct(defaultRule.bps)}</p>
+                <p className="text-sm text-muted">
+                  Used for any venue, location or catalog without a rate of its own. Set by {defaultRule.setBy}, {date(defaultRule.setAt)}.
+                </p>
+                <div className="flex flex-wrap gap-tight">
+                  <Button variant="secondary" onClick={() => setChangingDefault(true)}>Change default</Button>
+                  <Button onClick={() => setSetting(true)}>Set a rate</Button>
+                </div>
+              </div>
+            </Section>
           </div>
         </div>
-
-        <SetRate
-          rules={current}
-          onSave={(scope, bps, reason) => {
-            const replaced = apply(scope, bps, reason);
-            toast.success(
-              `${pct(bps)} set for ${scopeLabel(scope)}.${replaced ? ` It replaced ${pct(replaced.bps)}.` : ""} New sales use it now; the venue is emailed.`,
-            );
-          }}
-        />
 
         <RatesInForce rules={current} onClear={setClearing} />
         <History rules={rules} />
       </div>
 
+      <DefaultModal
+        open={changingDefault}
+        onClose={() => setChangingDefault(false)}
+        onSave={(bps, reason) => {
+          apply({ kind: "default" }, bps, reason);
+          setChangingDefault(false);
+          toast.success(`Default changed to ${pct(bps)}. New sales use it now; venues are emailed.`);
+        }}
+      />
+      <SetRateModal
+        open={setting}
+        rules={current}
+        onClose={() => setSetting(false)}
+        onSave={(scope, bps, reason) => {
+          const replaced = apply(scope, bps, reason);
+          setSetting(false);
+          toast.success(
+            `${pct(bps)} set for ${scopeLabel(scope)}.${replaced ? ` It replaced ${pct(replaced.bps)}.` : ""} New sales use it now; the venue is emailed.`,
+          );
+        }}
+      />
       <ConfirmDialog
         open={!!clearing}
         onClose={() => setClearing(null)}
@@ -152,8 +166,11 @@ function Resolver({ rules }: { rules: CommissionRule[] }) {
   const cut = commissionOn(catalog.price, winner.bps);
 
   return (
-    <Card as="section" title="Which rate applies?" className="h-full">
-      <p className="mb-section text-sm text-muted">Pick a catalog to see which rule sets its rate.</p>
+    <Section
+      id="which"
+      title="Which rate applies"
+      description="The most specific rate wins: a catalog's rate, then its location's, then the venue's, then your default. A change applies to new sales at once and the venue is emailed. Sales already made keep their rate."
+    >
       <div className="grid grid-cols-1 gap-comfortable sm:grid-cols-3">
         <FormField
           variant="select"
@@ -185,56 +202,52 @@ function Resolver({ rules }: { rules: CommissionRule[] }) {
         />
       </div>
 
-      <ol className="mt-section flex flex-col gap-tight" aria-label="Rates from most to least specific">
-        {steps.map((s) => {
+      <ol className="flex flex-col divide-y divide-hairline border-y border-hairline" aria-label="Rates from most to least specific">
+        {steps.map((s, i) => {
           const wins = s.rule?.id === winner.id;
           return (
-            <li
-              key={s.key}
-              aria-current={wins ? "true" : undefined}
-              className={cn(
-                "flex items-center gap-comfortable rounded-card border px-comfortable py-tight",
-                wins ? "border-fg bg-card ring-1 ring-fg" : "border-line bg-subtle",
-              )}
-            >
+            <li key={s.key} aria-current={wins ? "true" : undefined} className="flex items-center gap-section py-comfortable">
               <span
                 aria-hidden
-                className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", wins ? "bg-fg text-inverse-fg" : "border border-line bg-card")}
+                className={cn(
+                  "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                  wins ? "bg-inverse text-inverse-fg" : "bg-subtle text-muted",
+                )}
               >
-                {wins && <Check size={14} strokeWidth={2.5} />}
+                {i + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className={cn("text-sm", wins ? "font-semibold text-fg" : "text-muted")}>
+                <p className={cn("truncate text-base", wins ? "font-semibold text-fg" : "font-medium text-fg-secondary")}>
                   {s.label}
                   <span className="font-normal text-muted"> · {s.name}</span>
                 </p>
-                {s.rule && <p className="truncate text-xs text-muted">{s.rule.reason}</p>}
+                {s.rule && <p className="truncate text-sm text-muted">{s.rule.reason}</p>}
               </div>
               <div className="shrink-0 text-right">
                 {s.rule ? (
-                  <p className={cn("text-md", wins ? "font-semibold" : "text-muted")}>{pct(s.rule.bps)}</p>
+                  <p className={cn("text-md", wins ? "font-semibold text-fg" : "font-medium text-muted")}>{pct(s.rule.bps)}</p>
                 ) : (
                   <p className="text-sm text-muted">No rate set</p>
                 )}
-                {wins && <p className="text-xs font-medium text-fg">This one applies</p>}
+                {wins && <p className="text-sm font-medium text-fg">This one applies</p>}
               </div>
             </li>
           );
         })}
       </ol>
 
-      <p className="mt-section rounded-card bg-subtle px-comfortable py-comfortable text-base">
-        On a <strong className="font-semibold">{money(catalog.price)}</strong> booking you keep{" "}
-        <strong className="font-semibold">{money(cut)}</strong>; {venue.name} is owed{" "}
-        <strong className="font-semibold">{money(catalog.price - cut)}</strong>.
+      <p className="text-base text-fg-secondary">
+        On a <strong className="font-semibold text-fg">{money(catalog.price)}</strong> booking you keep{" "}
+        <strong className="font-semibold text-fg">{money(cut)}</strong>; {venue.name} is owed{" "}
+        <strong className="font-semibold text-fg">{money(catalog.price - cut)}</strong>.
       </p>
-    </Card>
+    </Section>
   );
 }
 
 /* ------------------------------------------------------------ default rate */
 
-function DefaultCard({ rule, onSave }: { rule: CommissionRule; onSave: (bps: number, reason: string) => void }) {
+function DefaultModal({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: (bps: number, reason: string) => void }) {
   const [rate, setRate] = useState("");
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
@@ -242,15 +255,30 @@ function DefaultCard({ rule, onSave }: { rule: CommissionRule; onSave: (bps: num
   const rateError = tried && bps == null ? "Enter a rate from 0 to 50." : undefined;
   const reasonError = tried && !reason.trim() ? "Say why the rate is changing." : undefined;
 
+  const close = () => {
+    setRate("");
+    setReason("");
+    setTried(false);
+    onClose();
+  };
+
   return (
-    <Card as="section" title="Default rate" className="h-full">
-      <p className="text-3xl font-semibold tracking-figure">{pct(rule.bps)}</p>
-      <p className="mt-inline text-sm text-muted">
-        Used for any venue, location or catalog without a rate of its own. Set by {rule.setBy}, {date(rule.setAt)}.
-      </p>
+    <Modal
+      open={open}
+      onClose={close}
+      title="Change the default rate"
+      description="Used for any venue, location or catalog without a rate of its own."
+      footer={
+        <>
+          <Button variant="tertiary" onClick={close}>Cancel</Button>
+          <Button type="submit" form="default-rate-form">Change default</Button>
+        </>
+      }
+    >
       <form
+        id="default-rate-form"
         noValidate
-        className="mt-section flex flex-col gap-comfortable border-t border-hairline pt-section"
+        className="flex flex-col gap-comfortable"
         onSubmit={(e) => {
           e.preventDefault();
           setTried(true);
@@ -263,15 +291,24 @@ function DefaultCard({ rule, onSave }: { rule: CommissionRule; onSave: (bps: num
       >
         <FormField label="New default rate" variant="number" suffix="%" step="0.1" min={0} max={50} value={rate} onChange={(e) => setRate(e.target.value)} error={rateError} help="From 0 to 50." />
         <FormField label="Reason" placeholder="Agreed in the new partner contract" value={reason} onChange={(e) => setReason(e.target.value)} error={reasonError} />
-        <Button type="submit" variant="secondary" className="self-start">Change default</Button>
       </form>
-    </Card>
+    </Modal>
   );
 }
 
 /* ------------------------------------------------------------ set a rate */
 
-function SetRate({ rules, onSave }: { rules: CommissionRule[]; onSave: (scope: CommissionScope, bps: number, reason: string) => void }) {
+function SetRateModal({
+  open,
+  rules,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  rules: CommissionRule[];
+  onClose: () => void;
+  onSave: (scope: CommissionScope, bps: number, reason: string) => void;
+}) {
   const [venueId, setVenueId] = useState(VENUES[0].id);
   const [target, setTarget] = useState("venue");
   const [rate, setRate] = useState("");
@@ -308,10 +345,29 @@ function SetRate({ rules, onSave }: { rules: CommissionRule[]; onSave: (scope: C
   const rateError = tried && bps == null ? "Enter a rate from 0 to 50." : undefined;
   const reasonError = tried && !reason.trim() ? "Say why you are setting this rate." : undefined;
 
+  const close = () => {
+    setRate("");
+    setReason("");
+    setTried(false);
+    onClose();
+  };
+
   return (
-    <Card as="section" title="Set a rate">
+    <Modal
+      open={open}
+      onClose={close}
+      title="Set a rate"
+      footer={
+        <>
+          <Button variant="tertiary" onClick={close}>Cancel</Button>
+          <Button type="submit" form="set-rate-form">Set rate</Button>
+        </>
+      }
+    >
       <form
+        id="set-rate-form"
         noValidate
+        className="flex flex-col gap-comfortable"
         onSubmit={(e) => {
           e.preventDefault();
           setTried(true);
@@ -322,25 +378,20 @@ function SetRate({ rules, onSave }: { rules: CommissionRule[]; onSave: (scope: C
           setTried(false);
         }}
       >
-        <div className="grid grid-cols-1 gap-comfortable sm:grid-cols-2 lg:grid-cols-4">
-          <FormField variant="select" label="Venue" value={venueId} options={VENUES.map((v) => ({ value: v.id, label: v.name }))} onChange={(e) => { setVenueId(e.target.value); setTarget("venue"); }} />
-          <div className="flex flex-col gap-tight">
-            <label htmlFor="rate-applies" className="text-sm font-medium">Applies to</label>
-            <Select id="rate-applies" value={chosen} onChange={setTarget} options={targets} />
-          </div>
-          <FormField label="Rate" variant="number" suffix="%" step="0.1" min={0} max={50} value={rate} onChange={(e) => setRate(e.target.value)} error={rateError} />
-          <FormField label="Reason" placeholder="Signed agreement, 8%" value={reason} onChange={(e) => setReason(e.target.value)} error={reasonError} />
+        <FormField variant="select" label="Venue" value={venueId} options={VENUES.map((v) => ({ value: v.id, label: v.name }))} onChange={(e) => { setVenueId(e.target.value); setTarget("venue"); }} />
+        <div className="flex flex-col gap-tight">
+          <label htmlFor="rate-applies" className="text-sm font-medium text-muted">Applies to</label>
+          <Select id="rate-applies" value={chosen} onChange={setTarget} options={targets} />
         </div>
-        <div className="mt-section flex flex-wrap items-center gap-comfortable">
-          <Button type="submit">Set rate</Button>
-          <p className="min-w-0 flex-1 text-sm text-muted">
-            {existing
-              ? `This replaces the current ${pct(existing.bps)} rate for ${scopeLabel(scope)}. The old rule moves to History.`
-              : `${scopeLabel(scope)} has no rate of its own yet. It uses ${pct(resolveCommission(venueId, scope.kind === "venue" ? undefined : scope.locationId, scope.kind === "catalog" ? scope.catalogId : undefined, rules).bps)} today.`}
-          </p>
-        </div>
+        <FormField label="Rate" variant="number" suffix="%" step="0.1" min={0} max={50} value={rate} onChange={(e) => setRate(e.target.value)} error={rateError} />
+        <FormField label="Reason" placeholder="Signed agreement, 8%" value={reason} onChange={(e) => setReason(e.target.value)} error={reasonError} />
+        <p className="text-sm text-muted">
+          {existing
+            ? `This replaces the current ${pct(existing.bps)} rate for ${scopeLabel(scope)}. The old rule moves to History.`
+            : `${scopeLabel(scope)} has no rate of its own yet. It uses ${pct(resolveCommission(venueId, scope.kind === "venue" ? undefined : scope.locationId, scope.kind === "catalog" ? scope.catalogId : undefined, rules).bps)} today.`}
+        </p>
       </form>
-    </Card>
+    </Modal>
   );
 }
 
@@ -354,10 +405,9 @@ function RatesInForce({ rules, onClear }: { rules: CommissionRule[]; onClear: (r
 
   const columns: Column<CommissionRule>[] = [
     { key: "scope", header: "Scope", render: (r) => <span className="font-medium">{scopeLabel(r.scope)}</span> },
-    { key: "rate", header: "Rate", render: (r) => <span className="text-md font-semibold">{pct(r.bps)}</span> },
+    { key: "rate", header: "Rate", render: (r) => <span className="font-semibold">{pct(r.bps)}</span> },
     { key: "reason", header: "Reason", render: (r) => <span className="text-sm text-muted">{r.reason}</span> },
-    { key: "by", header: "Set by", render: (r) => <span className="text-sm">{r.setBy}</span> },
-    { key: "since", header: "Since", render: (r) => <span className="text-sm text-muted">{date(r.setAt)}</span> },
+    { key: "since", header: "Set by", render: (r) => <span className="text-sm text-muted">{r.setBy}, {date(r.setAt)}</span> },
     {
       key: "action",
       header: <span className="sr-only">Actions</span>,
@@ -372,61 +422,72 @@ function RatesInForce({ rules, onClear }: { rules: CommissionRule[]; onClear: (r
   ];
 
   return (
-    <section aria-labelledby="in-force">
-      <h2 id="in-force" className="mb-tight text-md font-semibold">Rates in force</h2>
-      <DataTable columns={columns} rows={rows} getRowId={(r) => r.id} minWidth="760px"
-        renderCard={(r) => (
-          <div className="flex flex-col gap-inline py-tight">
-            <div className="flex items-start justify-between gap-tight">
-              <p className="min-w-0 text-base font-medium">{scopeLabel(r.scope)}</p>
-              <p className="shrink-0 text-md font-semibold">{pct(r.bps)}</p>
+    <Section title="Rates in force" id="in-force" aside={`${rows.length} ${rows.length === 1 ? "rate" : "rates"}`}>
+      <DataTable
+          columns={columns}
+          rows={rows}
+          getRowId={(r) => r.id}
+          cardVariant="list"
+          height="page"
+          minWidth="640px"
+          renderCard={(r) => (
+            <div className="flex flex-col gap-inline py-tight">
+              <div className="flex items-start justify-between gap-tight">
+                <p className="min-w-0 text-base font-medium">{scopeLabel(r.scope)}</p>
+                <p className="shrink-0 text-md font-semibold">{pct(r.bps)}</p>
+              </div>
+              <p className="text-sm text-muted">{r.reason}</p>
+              <div className="flex items-center justify-between gap-tight">
+                <p className="text-sm text-muted">Set by {r.setBy}, {date(r.setAt)}</p>
+                {r.scope.kind !== "default" && (
+                  <Button size="sm" variant="tertiary" aria-label={`Clear the rate for ${scopeLabel(r.scope)}`} onClick={() => onClear(r)}>Clear</Button>
+                )}
+              </div>
             </div>
-            <p className="text-sm text-muted">{r.reason}</p>
-            <div className="flex items-center justify-between gap-tight">
-              <p className="text-sm text-muted">Set by {r.setBy}, {date(r.setAt)}</p>
-              {r.scope.kind !== "default" && (
-                <Button size="sm" variant="tertiary" aria-label={`Clear the rate for ${scopeLabel(r.scope)}`} onClick={() => onClear(r)}>Clear</Button>
-              )}
-            </div>
-          </div>
-        )}
-      />
-    </section>
+          )}
+        />
+    </Section>
   );
 }
 
 /* ------------------------------------------------------------ history */
 
 function History({ rules }: { rules: CommissionRule[] }) {
-  const items: ActivityItem[] = useMemo(() => {
-    const ended = rules.filter((r) => r.endedAt);
-    const entries: { at: string; item: ActivityItem }[] = [];
-    for (const r of ended) {
+  const items = useMemo(() => {
+    const entries: { at: string; id: string; title: string; when: string; detail: string }[] = [];
+    for (const r of rules.filter((x) => x.endedAt)) {
       const next = rules.find((x) => x !== r && sameScope(x.scope, r.scope) && x.setAt === r.endedAt);
       entries.push({
         at: r.endedAt!,
-        item: {
-          id: `end_${r.id}`,
-          title: `${pct(r.bps)} for ${scopeLabel(r.scope)} ended`,
-          time: date(r.endedAt!),
-          detail: `${r.reason}. Set by ${r.setBy}, ${date(r.setAt)}. ${next ? `Replaced by ${pct(next.bps)}.` : "Cleared."}`,
-        },
+        id: `end_${r.id}`,
+        title: `${pct(r.bps)} for ${scopeLabel(r.scope)} ended`,
+        when: date(r.endedAt!),
+        detail: `${r.reason}. Set by ${r.setBy}, ${date(r.setAt)}. ${next ? `Replaced by ${pct(next.bps)}.` : "Cleared."}`,
       });
     }
     for (const r of rules.filter((x) => x.id.startsWith("cr_new_"))) {
       const prev = rules.find((x) => x !== r && x.endedAt === r.setAt && sameScope(x.scope, r.scope));
       entries.push({
         at: r.setAt,
-        item: {
-          id: `set_${r.id}`,
-          title: `${pct(r.bps)} set for ${scopeLabel(r.scope)}`,
-          time: "This session",
-          detail: `${r.reason}. Set by ${r.setBy}${prev ? `; replaced ${pct(prev.bps)}` : ""}.`,
-        },
+        id: `set_${r.id}`,
+        title: `${pct(r.bps)} set for ${scopeLabel(r.scope)}`,
+        when: "This session",
+        detail: `${r.reason}. Set by ${r.setBy}${prev ? `; replaced ${pct(prev.bps)}` : ""}.`,
       });
     }
-    return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((e) => e.item);
+    return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   }, [rules]);
 
-  return <TimelineCard title="History" description="Rates that ended, and changes made in this session. Newest first." items={items} empty="No rate has changed yet." />;
+  return (
+    <Section title="History" id="history" description="Rates that ended, and changes made in this session. Newest first.">
+      <Panel>
+        <Rows>
+          {items.length === 0 && <EmptyRow>No rate has changed yet.</EmptyRow>}
+          {items.map((e) => (
+            <Row key={e.id} title={e.title} meta={e.detail} trailing={<span className="text-sm text-muted">{e.when}</span>} />
+          ))}
+        </Rows>
+      </Panel>
+    </Section>
+  );
 }

@@ -2,7 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Button, Card, DataTable, FormField, Modal, Notice, PageShell, StatStrip, StatusPill, useToast, type Column } from "@/components/ui";
+import { ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ActionMenu, Button, DataTable, FormField, Modal, Notice, PageShell, useToast, type Column } from "@/components/ui";
+import { Figures, Initials, Panel, Row, Rows, Section, StatusDot } from "../_components/kit";
 import { MARKETPLACE, PAYOUTS, RAILS_NOW, VENUES, balanceOf, creditUsed, venueById, type Payout, type PayoutStatus, type Venue, type VenueBalance } from "../_lib/data";
 import { date, money } from "../_lib/format";
 
@@ -27,6 +30,7 @@ const SOMEWHERE = "elsewhere";
 
 export default function Page() {
   const toast = useToast();
+  const router = useRouter();
   const [payouts, setPayouts] = useState<Payout[]>(PAYOUTS);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
@@ -86,161 +90,162 @@ export default function Page() {
   };
 
   const owedCols: Column<VenueBalance>[] = [
-    { key: "venue", header: "Venue", render: (b) => <span className="whitespace-nowrap font-medium text-fg">{NAME(b.venueId)}</span> },
+    {
+      key: "venue",
+      header: "Venue",
+      render: (b) => (
+        <div className="flex flex-col">
+          <span className="whitespace-nowrap font-medium text-fg">{NAME(b.venueId)}</span>
+          <span className="whitespace-nowrap text-sm text-muted">
+            {money(b.commission)} commission{b.held ? ` · ${money(b.held)} held for unpaid orders` : ""}
+          </span>
+        </div>
+      ),
+    },
     { key: "collected", header: "Collected", align: "right", render: (b) => money(b.collected) },
-    { key: "commission", header: "Commission", align: "right", render: (b) => <span className="text-muted">{money(b.commission)}</span> },
-    { key: "confirmed", header: "Confirmed payouts", align: "right", render: (b) => money(b.confirmedPayouts) },
-    { key: "pending", header: "Pending", align: "right", render: (b) => (b.pendingPayouts ? money(b.pendingPayouts) : <span className="text-muted">–</span>) },
+    { key: "confirmed", header: "Paid out", align: "right", render: (b) => money(b.confirmedPayouts) },
+    { key: "pending", header: "Pending", align: "right", render: (b) => (b.pendingPayouts ? money(b.pendingPayouts) : <span className="text-muted">None</span>) },
     { key: "owed", header: "Owed", align: "right", render: (b) => <span className="font-semibold text-fg">{money(b.owed)}</span> },
-    { key: "held", header: "Held for unpaid orders", align: "right", render: (b) => (b.held ? money(b.held) : <span className="text-muted">–</span>) },
     {
       key: "act",
-      header: <span className="sr-only">Action</span>,
+      header: <span className="sr-only">Actions</span>,
       align: "right",
       render: (b) => (
-        <Button size="sm" variant="secondary" disabled={b.owed <= 0} onClick={() => openForm(b.venueId)}>
-          Report payout
-        </Button>
+        <ActionMenu
+          label={`Actions for ${NAME(b.venueId)}`}
+          items={[
+            { key: "report", label: "Report a payout", onSelect: () => openForm(b.venueId), disabled: b.owed <= 0, hint: b.owed <= 0 ? "Nothing is owed" : undefined },
+            { key: "venue", label: "Open venue", onSelect: () => router.push("/rails/venues") },
+          ]}
+        />
       ),
     },
   ];
 
   const history = useMemo(() => [...payouts].sort((a, b) => b.paidOn.localeCompare(a.paidOn) || b.reportedAt.localeCompare(a.reportedAt)), [payouts]);
-  const histCols: Column<Payout>[] = [
-    { key: "paidOn", header: "Paid on", render: (p) => <span className="whitespace-nowrap">{date(p.paidOn)}</span> },
-    { key: "venue", header: "Venue", render: (p) => <span className="whitespace-nowrap">{NAME(p.venueId)}</span> },
-    { key: "amount", header: "Amount", align: "right", render: (p) => <span className="font-medium text-fg">{money(p.amount)}</span> },
-    { key: "ref", header: "Reference", mono: true, render: (p) => <span className="whitespace-nowrap">{p.reference}</span> },
-    { key: "to", header: "To", render: (p) => (p.toNumber ? <span>{p.toNumber}</span> : <span className="text-muted">Elsewhere</span>) },
-    {
-      key: "status",
-      header: "Status",
-      render: (p) => (
-        <div className="flex max-w-xs flex-col items-start gap-inline">
-          <StatusPill className="whitespace-nowrap" tone={PILL[p.status].tone}>{PILL[p.status].label}</StatusPill>
-          {p.status === "disputed" && p.disputeReason && <span className="text-sm text-muted">“{p.disputeReason}”</span>}
-        </div>
-      ),
-    },
-    { key: "by", header: "Reported by", render: (p) => <span className="whitespace-nowrap">{p.reportedBy}</span> },
-    {
-      key: "act",
-      header: <span className="sr-only">Action</span>,
-      align: "right",
-      render: (p) =>
-        p.status === "disputed" ? (
-          <Button size="sm" variant="secondary" className="whitespace-nowrap" onClick={() => openForm(p.venueId)}>
-            Report a corrected payout
-          </Button>
-        ) : null,
-    },
-  ];
 
   return (
     <PageShell title="Settlement" description="What you owe each venue, and the payouts that settle it.">
       <div className="flex flex-col gap-wide">
-        <StatStrip
+        <Figures
           items={[
-            { key: "owed", label: "Owed to venues", value: money(owedTotal), context: "Collected, less payouts confirmed" },
-            { key: "pending", label: "Pending payouts", value: money(pendingTotal), context: pendingCount ? `${pendingCount} waiting for the venue` : "Nothing waiting" },
-            { key: "held", label: "Held for unpaid orders", value: money(credit.held), context: "Counts against your credit" },
-            { key: "month", label: "Confirmed this month", value: money(confirmedMonth), context: "December 2026" },
+            { key: "owed", label: "Owed to venues", value: money(owedTotal), note: "Collected, less payouts confirmed" },
+            { key: "pending", label: "Pending payouts", value: money(pendingTotal), note: pendingCount ? `${pendingCount} waiting for the venue` : "Nothing waiting" },
+            { key: "held", label: "Held for unpaid orders", value: money(credit.held), note: "Counts against your credit" },
+            { key: "month", label: "Confirmed this month", value: money(confirmedMonth), note: "December 2026" },
           ]}
         />
 
-        <section className="flex flex-col gap-section" aria-labelledby="owe-h">
-          <div className="flex flex-col gap-inline">
-            <h2 id="owe-h" className="text-lg font-semibold text-fg">
-              What you owe each venue
-            </h2>
-            <p className="max-w-3xl text-base text-muted">
-              What you collected for each venue, less the payouts it confirmed. Commission is not off it yet: your monthly statement settles that. A payout you report is pending, and not off your balance until the venue
-              confirms it.
-            </p>
-          </div>
+        <Section
+          id="owe"
+          title="What you owe each venue"
+          description="What you collected for each venue, less the payouts it confirmed. Commission is not off it yet: your monthly statement settles that. A payout you report is pending, and not off your balance until the venue confirms it."
+        >
           <DataTable
             columns={owedCols}
             rows={rows}
             getRowId={(b) => b.venueId}
-            minWidth="64rem"
+            minWidth="48rem"
+            cardVariant="list"
+            height="page"
             renderCard={(b) => (
-              <div className="flex flex-col gap-comfortable">
+              <div className="flex flex-col gap-0.5">
                 <div className="flex items-baseline justify-between gap-section">
                   <span className="text-base font-medium text-fg">{NAME(b.venueId)}</span>
-                  <span className="text-base font-semibold text-fg">Owed {money(b.owed)}</span>
+                  <span className="text-base font-semibold text-fg">{money(b.owed)}</span>
                 </div>
-                <p className="text-sm text-muted">Collected {money(b.collected)} · confirmed payouts {money(b.confirmedPayouts)}{b.pendingPayouts ? ` · pending ${money(b.pendingPayouts)}` : ""}</p>
-                <p className="text-sm text-muted">Commission {money(b.commission)} comes off on the statement{b.held ? ` · ${money(b.held)} held for unpaid orders` : ""}</p>
-                <Button size="sm" variant="secondary" disabled={b.owed <= 0} onClick={() => openForm(b.venueId)}>Report payout</Button>
+                <p className="text-sm text-muted">
+                  Collected {money(b.collected)} · paid out {money(b.confirmedPayouts)}
+                  {b.pendingPayouts ? ` · pending ${money(b.pendingPayouts)}` : ""}
+                </p>
+                <p className="text-sm text-muted">
+                  {money(b.commission)} commission comes off on the statement{b.held ? ` · ${money(b.held)} held for unpaid orders` : ""}
+                </p>
+                {b.owed > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => openForm(b.venueId)}
+                    className="-mb-tight inline-flex min-h-11 items-center gap-inline self-start text-sm font-medium text-fg transition-colors duration-quick hover:text-brand-foreground"
+                  >
+                    Report a payout
+                    <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
+                )}
               </div>
             )}
           />
-        </section>
+        </Section>
 
-        <section className="flex flex-col gap-section" aria-labelledby="hist-h">
-          <div className="flex flex-wrap items-end justify-between gap-section">
-            <h2 id="hist-h" className="text-lg font-semibold text-fg">
-              Payouts
-            </h2>
-            <Button onClick={() => openForm(rows.find((r) => r.owed > 0)?.venueId ?? VENUES[0].id)}>Report a payout</Button>
-          </div>
-          <DataTable
-            columns={histCols}
-            rows={history}
-            getRowId={(p) => p.id}
-            minWidth="72rem"
-            renderCard={(p) => (
-              <div className="flex flex-col gap-tight">
-                <div className="flex items-baseline justify-between gap-section">
-                  <span className="text-base font-medium text-fg">{NAME(p.venueId)}</span>
-                  <span className="text-base font-semibold text-fg">{money(p.amount)}</span>
-                </div>
-                <p className="text-sm text-muted">{date(p.paidOn)} · {p.toNumber ?? "Elsewhere"} · by {p.reportedBy}</p>
-                <p className="break-all font-mono text-sm text-muted">{p.reference}</p>
-                <div><StatusPill tone={PILL[p.status].tone}>{PILL[p.status].label}</StatusPill></div>
-                {p.status === "disputed" && p.disputeReason && <p className="text-sm text-muted">“{p.disputeReason}”</p>}
-                {p.status === "disputed" && <Button size="sm" variant="secondary" onClick={() => openForm(p.venueId)}>Report a corrected payout</Button>}
-              </div>
-            )}
-          />
-        </section>
-
-        <div className="grid min-w-0 items-start gap-wide lg:grid-cols-2">
-          <Card title="Where you pay each venue" as="section">
-            <ul className="flex flex-col">
-              {VENUES.map((v) => (
-                <li key={v.id} className="flex flex-wrap items-center justify-between gap-x-section gap-y-inline border-b border-hairline py-comfortable first:pt-0 last:border-0 last:pb-0">
-                  <div className="flex min-w-0 flex-col gap-inline">
-                    <span className="text-base font-medium text-fg">{v.name}</span>
-                    {v.payoutAccount ? (
-                      <span className="text-sm text-muted">
-                        {v.payoutAccount.holder} · Set by the venue in Counterfoil
+        <Section
+          id="payouts"
+          title="Payouts"
+          aside={<Button size="sm" onClick={() => openForm(rows.find((r) => r.owed > 0)?.venueId ?? VENUES[0].id)}>Report a payout</Button>}
+        >
+          <Panel>
+            <Rows label="Payouts">
+              {history.map((p) => (
+                <li key={p.id} className="flex min-w-0 flex-col gap-tight px-card py-comfortable">
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex items-baseline justify-between gap-section">
+                      <span className="min-w-0 text-base font-medium text-fg">{NAME(p.venueId)}</span>
+                      <span className="shrink-0 text-base font-medium text-fg">{money(p.amount)}</span>
+                    </div>
+                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-section">
+                      <span className="shrink-0 sm:order-last">
+                        <StatusDot tone={PILL[p.status].tone}>{PILL[p.status].label}</StatusDot>
                       </span>
-                    ) : (
-                      <span className="text-sm text-muted">Ask the venue to set one in Counterfoil.</span>
-                    )}
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="text-sm text-muted">
+                          {date(p.paidOn)} · {p.toNumber ?? "Elsewhere"} · by {p.reportedBy}
+                        </span>
+                        <span className="break-all font-mono text-sm text-muted">{p.reference}</span>
+                      </div>
+                    </div>
                   </div>
-                  {v.payoutAccount ? (
-                    <span className="text-base text-fg">
-                      {PROVIDER[v.payoutAccount.provider]} {v.payoutAccount.number}
-                    </span>
-                  ) : (
-                    <StatusPill tone="warning">No payout number yet</StatusPill>
+                  {p.status === "disputed" && (
+                    <div className="flex flex-wrap items-center justify-between gap-section">
+                      {p.disputeReason && <span className="min-w-0 text-sm text-muted">“{p.disputeReason}”</span>}
+                      <Button size="sm" variant="secondary" onClick={() => openForm(p.venueId)}>
+                        Report a corrected payout
+                      </Button>
+                    </div>
                   )}
                 </li>
               ))}
-            </ul>
-          </Card>
+            </Rows>
+          </Panel>
+        </Section>
 
-          <Card title="Monthly statements" as="section" actions={<StatusPill tone="neutral">{MARKETPLACE.statementsOn ? "On" : "Not switched on yet"}</StatusPill>}>
+        <div className="grid min-w-0 items-start gap-wide lg:grid-cols-3">
+          <Section id="where" title="Where you pay each venue" className="lg:col-span-2">
+            <Panel>
+              <Rows label="Payout destinations">
+                {VENUES.map((v) => (
+                  <Row
+                    key={v.id}
+                    leading={<Initials name={v.name} />}
+                    title={v.name}
+                    meta={v.payoutAccount ? `${PROVIDER[v.payoutAccount.provider]} ${v.payoutAccount.number} · ${v.payoutAccount.holder}` : "Ask the venue to set one in Counterfoil."}
+                    trailing={v.payoutAccount ? undefined : <StatusDot tone="warning">No payout number yet</StatusDot>}
+                  />
+                ))}
+              </Rows>
+            </Panel>
+          </Section>
+
+          <Section id="statements" title="Monthly statements" aside={<StatusDot tone="neutral">{MARKETPLACE.statementsOn ? "On" : "Not switched on yet"}</StatusDot>}>
             <p className="text-base text-muted">
-              Monthly statements are built but not switched on in production yet. When they are, each one takes your commission off what you owe and a <span className="font-mono">statement.issued</span> webhook tells
-              your server.
+              Monthly statements are built but not switched on in production yet. When they are, each one takes your commission off what you owe and a <span className="font-mono">statement.issued</span> webhook tells your
+              server.
             </p>
-            <p className="mt-comfortable text-sm text-muted">
-              Until then, commission you have earned is shown on <Link href="/rails/sales" className="text-brand-foreground underline underline-offset-2">Sales</Link> and stays inside the amounts above.
+            <p className="text-sm text-muted">
+              Until then, commission you have earned is shown on{" "}
+              <Link href="/rails/sales" className="text-fg underline underline-offset-2">
+                Sales
+              </Link>{" "}
+              and stays inside the amounts above.
             </p>
-          </Card>
+          </Section>
         </div>
       </div>
 

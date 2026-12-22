@@ -20308,3 +20308,63 @@ built from the OS kit so it reads as the same product family.
   the limit (69.9%), since the real service would refuse an order past it.
 - **No Counterfoil fee** appears anywhere, in line with the owner's no-own-fees rule.
 - Refunded orders show the amount struck through and no commission.
+
+## Rails v2 (2026-12-23): modern-minimal redesign, desktop and phone
+
+The owner asked for the Rails panel to be more modern-minimal and smoother on desktop and
+phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`.
+
+### What changed
+
+- **One shared kit** (`src/app/rails/_components/kit.tsx`): Section, Panel, Figures (an open
+  figure band with hairline dividers in place of four stat cards), Rows/Row, StatusDot,
+  Meter, KeyValues, AttentionRow and Initials. Every page now uses one vocabulary, so the
+  pages no longer each define their own cards.
+- **The shell** follows the OS pattern:
+  - **Desktop:**
+    - a light rail with the marketplace line;
+    - the page title sits in the glass bar;
+    - an Environment pill;
+    - an account popover with the theme switch and a way back to Counterfoil.
+  - **Phone:**
+    - a sticky blurred top bar;
+    - a floating dock (Overview, Sales, Venues, Settlement, More);
+    - More opens the OS PhoneSheet.
+- **Fewer boxes.** Figures, the chart and explanations sit open on the page. Panels hold
+  only lists. DataTables are never wrapped in a Panel: the table is already a card, and on
+  a phone the wrapper removes its row padding.
+- **Status is a dot plus a word**, not a filled pill. Money is short (`৳4,200`) when it is
+  whole and exact when it is not (`money` / `moneyExact`).
+- **Motion:** pages rise in with `rails-enter` and meters grow in with `rails-grow`. These
+  are named classes in `globals.css`, because arbitrary `animate-[]` classes break on
+  Vercel. Reduced motion turns both off.
+- **Phone details:**
+  - the main page action goes in the Section aside, never in PageShell `actions`, which
+    collapse to a lone "⋯" row on a phone;
+  - row meta wraps to two lines instead of cutting off;
+  - payout rows put the status under the name, so the meta line keeps its width.
+
+### Verified
+
+- `tsc`, `eslint src/app/rails`, `lint:tokens` (0 errors) and `next build` are all clean.
+- A browser harness ran all 12 routes in light and dark at 1440 and 390: 48 views, 0
+  findings. It checks:
+  - no page x-scroll and no hidden overflow in `main`;
+  - no text cut off without an ellipsis;
+  - no en or em dashes;
+  - no console errors.
+- **Every dialog was opened at 1440 and 390:**
+  - Set a rate and Change default rate;
+  - Add a field;
+  - New credential;
+  - Invite;
+  - Add a number;
+  - Report a payout;
+  - the order, customer and venue sheets.
+- Set a rate and Add field were submitted end to end.
+
+### Still open
+
+- The shared Pagination component prints "1–20 of 64" with an en dash. It lives outside
+  Rails and is shared with the OS, so it was left unchanged.
+- All Rails data is still demo data in `_lib/data.ts`. Nothing is wired to an API yet.
