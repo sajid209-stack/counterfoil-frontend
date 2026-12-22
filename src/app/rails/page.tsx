@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Hourglass, KeyRound, PauseCircle, Scale, Send, Wallet, type LucideIcon } from "lucide-react";
 import { AreaChart, Notice, PageShell, type ChartPoint } from "@/components/ui";
-import { AttentionRow, EmptyRow, Figures, Meter, Panel, Row, Rows, Section, SectionLink, StatusDot } from "./_components/kit";
+import { AttentionList, AttentionRow, EmptyRow, Figures, Meter, Panel, Row, Rows, Section, SectionLink, StatusDot } from "./_components/kit";
 import {
   CREDENTIALS,
   DELIVERIES,
@@ -153,15 +153,16 @@ export default function Page() {
           items={[
             { key: "sales", label: "Sales", value: money(d.sales), note: `${d.paidCount} paid orders in 14 days` },
             { key: "comm", label: "Commission earned", value: money(d.commission), note: "Last 14 days" },
-            { key: "owed", label: "Owed to venues", value: money(credit.owed), note: "Before commission" },
             { key: "left", label: "Credit left", value: money(credit.left), note: `of ${money(credit.limit)} limit`, tone: usedPct > 0.8 ? "warning" : undefined },
           ]}
         />
 
+        {/* Same three columns and gap as the figure cards above, so the third
+            card and the right-hand column share one edge. */}
         <div className="grid min-w-0 gap-wide lg:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-wide lg:col-span-2">
             <Section title="Follow the money">
-              <div className="flex flex-col gap-section">
+              <Panel className="flex flex-col gap-section p-card">
                 <p className="text-base text-muted">
                   Your credit limit is the most you may owe venues plus hold for unpaid orders, before commission. {MARKETPLACE.name} has used {pct(Math.round(usedPct * 10_000))} of {money(credit.limit)}.
                 </p>
@@ -199,11 +200,13 @@ export default function Page() {
                     At the limit, new orders are refused with <span className="font-mono">CREDIT_LIMIT_EXCEEDED</span>. Pay venues to free credit.
                   </Notice>
                 )}
-              </div>
+              </Panel>
             </Section>
 
             <Section title="Sales" aside="Paid, last 14 days">
-              <AreaChart points={d.points} fmt={money} fmtAxis={moneyShort} valueLabel="Paid sales" height={240} legend={false} grid="solid" />
+              <Panel className="p-card">
+                <AreaChart points={d.points} fmt={money} fmtAxis={moneyShort} valueLabel="Paid sales" height={240} legend={false} grid="solid" />
+              </Panel>
             </Section>
 
             <Section title="Latest orders" aside={<SectionLink href="/rails/sales">View all sales</SectionLink>}>
@@ -230,19 +233,19 @@ export default function Page() {
 
           <div className="flex min-w-0 flex-col gap-wide">
             <Section title="Needs attention" aside={d.items.length ? String(d.items.length) : undefined}>
-              <Panel>
-                {d.items.length === 0 ? (
+              {d.items.length === 0 ? (
+                <Panel>
                   <Rows>
                     <EmptyRow>Nothing needs you right now.</EmptyRow>
                   </Rows>
-                ) : (
-                  <Rows label="Needs attention">
-                    {d.items.map((n) => (
-                      <AttentionRow key={n.key} icon={n.Icon} tone={n.tone} title={n.title} body={n.body} action={n.action} />
-                    ))}
-                  </Rows>
-                )}
-              </Panel>
+                </Panel>
+              ) : (
+                <AttentionList label="Needs attention">
+                  {d.items.map((n) => (
+                    <AttentionRow key={n.key} icon={n.Icon} tone={n.tone} title={n.title} body={n.body} action={n.action} />
+                  ))}
+                </AttentionList>
+              )}
             </Section>
 
             <Section title="Orders right now" aside={`${ORDERS.length} in all`} description="Pick a state to see its orders.">

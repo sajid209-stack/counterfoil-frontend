@@ -11,26 +11,31 @@ clean. This file adds what is particular to Rails.
 
 ## 1. Principles
 
-1. **Open, not boxed.** A section title sits on the page (`Section`), not in a card
-   header with a divider bar. Figures stand in an open band with hairline dividers
-   (`Figures`), not in tiles.
-2. **One container.** The only surface is `Panel`: one white card holding a list or a
-   table, rows divided by hairlines. Never a card inside a card, never a bordered box
-   inside a panel. Explanations and small facts sit on the page as plain text.
-3. **Status is a dot and a word** (`StatusDot`), in its tone. No filled pills in lists.
+1. **Titles on the page, content in cards.** A section title sits on the page
+   (`Section`), above its card, never in a card header with a divider bar. Each
+   headline figure is its own card (`Figures`), separated by a gap, with no divider
+   lines between them (owner, 2026-12-23).
+2. **One card style.** Every box is the OS card (`.card-surface`, the same surface
+   DataTable uses: a soft lift in light, a 1px line in dark) through `Panel`,
+   `Figures` or `AttentionRow`. Never a card inside a card. Lists inside a card keep
+   hairlines between rows; separate things (figures, attention items) are separate cards.
+3. **One grid.** The figure band and the body share columns and gap (`lg:grid-cols-3`,
+   `gap-wide`): on the overview the third figure card and the right column start and
+   end on the same edges.
+4. **Status is a dot and a word** (`StatusDot`), in its tone. No filled pills in lists.
    The normal state (Paid, Listed, Active, Delivered) may stay quiet; the exception
    carries the colour.
-4. **State first, editing second.** A page shows what is true. Changing it is a
+5. **State first, editing second.** A page shows what is true. Changing it is a
    deliberate step behind a button that opens a `Modal` (desktop) or `Sheet` (phone):
    "Set a rate", "Change default", "Add field", "New credential", "Invite".
-5. **Money reads like money.** `money()` drops ".00" on whole taka (৳62,100) and shows
+6. **Money reads like money.** `money()` drops ".00" on whole taka (৳62,100) and shows
    paisa only when there are some. Never DM Mono on money, counts, dates or times.
-6. **Mono is for identifiers only**: API ids, keys, paths, scopes, event names, code.
+7. **Mono is for identifiers only**: API ids, keys, paths, scopes, event names, code.
    Order numbers (TX-…) are Inter medium; they are names people read aloud.
-7. **Calm attention.** "Needs attention" items are neutral rows with a small toned
-   tile, a title, one line and the action (`AttentionRow`). No saturated blocks; dark
+8. **Calm attention.** "Needs attention" items are separate neutral cards with a small
+   toned tile, a title, one line and the action (`AttentionRow` in an `AttentionList`). No saturated blocks; dark
    mode stays calm.
-8. **No AI tropes.** No uppercase micro-labels, no coloured dots before headings, no
+9. **No AI tropes.** No uppercase micro-labels, no coloured dots before headings, no
    01/02 numbering on things that are not steps, no slogan copy, no chip clouds, no em
    or en dashes in text (comma, colon, full stop, or " · ").
 
@@ -56,12 +61,12 @@ clean. This file adds what is particular to Rails.
 |---|---|
 | `Section` | A titled region: title (text-md 600), optional description, one `aside` (count, scope, `SectionLink`). |
 | `SectionLink` | "View all sales" with a chevron that nudges on hover. |
-| `Panel` | The one container (rounded-card, 1px line, bg-card). |
-| `Figures` | Open figure band, 2 across on phone, up to 4 from lg. Value 2xl/3xl 600. Tone colours the note, never the value. |
+| `Panel` | The container: `.card-surface` (the OS card). Add `p-card` when it holds prose or a chart rather than rows. |
+| `Figures` | One card per figure, no divider lines. 2 across on phone (an odd last card spans the row), up to 4 from lg; gap 12 / 32 from lg to match the body grid. Value 2xl/3xl 600. Tone colours the note, never the value. |
 | `StatusDot` | Dot + word in tone. |
 | `Rows`, `Row`, `EmptyRow` | Hairline rows in a Panel. `Row` with href/onClick is a full-width target with hover wash and chevron. |
 | `Initials`, `IconTile` | 36px tiles: a venue or person; a kind of thing in a tone's wash. |
-| `AttentionRow` | Neutral attention item linking to its fix. |
+| `AttentionList`, `AttentionRow` | A stack of attention cards (gap 12), each a card that links to its fix and lifts on hover. |
 | `Meter` | Segmented bar that grows in (320ms). |
 | `KeyValues` | Label/value pairs, hairline-divided. |
 
@@ -79,11 +84,12 @@ its own; fewer columns, merged where two facts belong together (Order + placed t
 
 ## 5. Pages
 
-- **Overview**: `Figures` (Sales, Commission earned, Owed to venues, Credit left). Two
-  columns from lg: left = Follow the money (open: one sentence, `Meter`, three
-  labelled amounts, the latest paid order as one line), Sales chart, Latest orders (5
-  `Row`s in a Panel with `SectionLink`); right = Needs attention (`AttentionRow`s in a
-  Panel), Orders right now (rows: status dot, label, count, linking to the filtered
+- **Overview**: three figure cards (Sales, Commission earned, Credit left; Owed to
+  venues lives in Follow the money) on the same three columns as the body. Two
+  columns from lg: left = Follow the money (a card: one sentence, `Meter`, three
+  labelled amounts, the latest paid order as one line), Sales chart (a card), Latest
+  orders (5 `Row`s in a Panel with `SectionLink`); right = Needs attention (an
+  `AttentionList` of cards), Orders right now (rows: status dot, label, count, linking to the filtered
   Sales list).
 - **Sales**: one filter row (search, status, period; period as a Select on phone), a
   quiet summary line instead of boxes, the table at about six columns (Order + placed,

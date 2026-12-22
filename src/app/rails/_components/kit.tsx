@@ -65,10 +65,11 @@ export function SectionLink({ href, children }: { href: string; children: React.
 
 /* -------------------------------------------------------------------- Panel */
 
-/** The one container: a white surface for a list or a table. Rows inside are
- *  divided by hairlines; nothing inside it gets its own border or card. */
+/** The one container: the OS card (the same surface DataTable uses), for a
+ *  list, a chart or a block of figures. Rows inside are hairline-divided;
+ *  nothing inside it gets its own border or card. */
 export function Panel({ className, children, as: As = "div" }: { className?: string; children: React.ReactNode; as?: "div" | "ul" | "ol" }) {
-  return <As className={cn("min-w-0 overflow-hidden rounded-card border border-line bg-card dark:bg-surface", className)}>{children}</As>;
+  return <As className={cn("card-surface min-w-0 overflow-hidden", className)}>{children}</As>;
 }
 
 /* ------------------------------------------------------------------ Figures */
@@ -84,17 +85,23 @@ export interface Figure {
 }
 
 /**
- * The open band of headline figures: label over value, hairline dividers
- * between, no boxes. Two across on a phone, up to four from `lg`.
+ * Headline figures as a row of cards: label over value, one card each, a gap
+ * between them and no divider lines. Two across on a phone (an odd last card
+ * takes the full row), up to four from `lg`. The gap matches the content
+ * grid below (`gap-comfortable`, `lg:gap-wide`), so a three-card band lines
+ * up with a two-plus-one body.
  */
 export function Figures({ items, className }: { items: Figure[]; className?: string }) {
   const cols = items.length >= 4 ? "lg:grid-cols-4" : items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
   return (
-    <dl className={cn("grid min-w-0 grid-cols-2 gap-y-major", cols, className)}>
-      {items.map((f) => (
+    <dl className={cn("grid min-w-0 grid-cols-2 gap-comfortable lg:gap-wide", cols, className)}>
+      {items.map((f, i) => (
         <div
           key={f.key}
-          className="flex min-w-0 flex-col gap-inline border-l border-hairline px-section max-lg:odd:border-l-0 max-lg:odd:pl-0 lg:first:border-l-0 lg:first:pl-0"
+          className={cn(
+            "card-surface flex min-w-0 flex-col gap-inline p-card",
+            items.length % 2 === 1 && i === items.length - 1 && "max-lg:col-span-2",
+          )}
         >
           <dt className="truncate text-sm text-muted">{f.label}</dt>
           <dd className="break-words text-2xl font-semibold tracking-figure text-fg sm:text-3xl">{f.value}</dd>
@@ -251,10 +258,19 @@ export function IconTile({ icon: Icon, tone = "neutral" }: { icon: LucideIcon; t
 /* ---------------------------------------------------------------- Attention */
 
 /**
- * Something that needs a person: a neutral row with a small toned tile, the
+ * Something that needs a person: its own card with a small toned tile, the
  * title, one line of why, and the action that fixes it. The tile carries the
- * severity; the row stays calm, in light and in dark.
+ * severity; the card stays calm, in light and in dark. Stack them in an
+ * `AttentionList`, which spaces the cards apart instead of drawing lines.
  */
+export function AttentionList({ children, label }: { children: React.ReactNode; label?: string }) {
+  return (
+    <ul aria-label={label} className="flex min-w-0 flex-col gap-comfortable">
+      {children}
+    </ul>
+  );
+}
+
 export function AttentionRow({
   icon,
   tone,
@@ -270,7 +286,10 @@ export function AttentionRow({
 }) {
   return (
     <li className="min-w-0">
-      <Link href={action.href} className={cn("flex w-full min-w-0 items-start gap-section px-card py-section text-left", ROW_HOVER)}>
+      <Link
+        href={action.href}
+        className="card-surface card-interactive flex w-full min-w-0 items-start gap-section p-card text-left transition-shadow duration-quick"
+      >
         <IconTile icon={icon} tone={tone} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-base font-medium text-fg">{title}</span>
