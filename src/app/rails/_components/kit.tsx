@@ -6,10 +6,11 @@ import { cn } from "@/lib/cn";
  * The Rails kit (docs/rails.md): the handful of shapes every Rails page is
  * built from, so sixteen pages read as one product.
  *
- *  - A page is OPEN. Section titles sit on the page, not in a card header, and
- *    figures stand in an open band divided by hairlines.
- *  - The only container is `Panel`: one white surface for a list or a table,
- *    with hairline rows inside it. Never a panel inside a panel.
+ *  - Every box is the OS card (`.card-surface`). A dashboard block is a `Card`
+ *    (the OS dashboard's anatomy: title and one aside inside, the body, an
+ *    optional footer link); a list page titles its table with `Section` and
+ *    puts the table in a `Panel`. Never a card inside a card.
+ *  - Figures are one card each, with a gap and no divider lines.
  *  - Status is a dot and a word in its tone. The normal state is quiet.
  */
 
@@ -60,6 +61,54 @@ export function SectionLink({ href, children }: { href: string; children: React.
       {children}
       <ChevronRight size={14} strokeWidth={1.75} aria-hidden className="transition-transform duration-quick group-hover:translate-x-0.5" />
     </Link>
+  );
+}
+
+/* --------------------------------------------------------------------- Card */
+
+/**
+ * A dashboard card, drawn the way the OS dashboard draws one: the title and
+ * its one aside (a count, a scope, a link) inside the card, then the body,
+ * then an optional quiet footer link to the page that holds the rest.
+ * `padded` insets the body for prose or a chart; leave it off for rows,
+ * which carry their own inset and run edge to edge for the hover wash.
+ */
+export function Card({
+  id,
+  title,
+  aside,
+  padded = false,
+  footer,
+  className,
+  children,
+}: {
+  id: string;
+  title: React.ReactNode;
+  aside?: React.ReactNode;
+  padded?: boolean;
+  footer?: { label: string; href: string };
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`${id}-title`} className={cn("card-surface flex min-w-0 flex-col overflow-hidden", className)}>
+      <div className={cn("flex min-h-8 items-baseline justify-between gap-section px-card pt-card", padded ? "pb-section" : "pb-tight")}>
+        <h2 id={`${id}-title`} className="min-w-0 truncate text-md font-semibold tracking-title text-fg">
+          {title}
+        </h2>
+        {aside && <div className="flex shrink-0 items-center gap-tight whitespace-nowrap text-sm text-muted">{aside}</div>}
+      </div>
+      <div className={cn("min-w-0", padded ? "px-card pb-card" : footer ? "" : "pb-tight")}>{children}</div>
+      {footer && (
+        <Link
+          href={footer.href}
+          className="group flex min-h-11 w-full items-center gap-inline px-card text-sm font-medium text-muted transition-colors duration-quick hover:text-fg focus-visible:text-fg"
+        >
+          <span className="min-w-0 flex-1 truncate">{footer.label}</span>
+          <ChevronRight size={14} strokeWidth={1.75} aria-hidden className="shrink-0 transition-transform duration-quick group-hover:translate-x-0.5" />
+        </Link>
+      )}
+    </section>
   );
 }
 
@@ -258,43 +307,51 @@ export function IconTile({ icon: Icon, tone = "neutral" }: { icon: LucideIcon; t
 /* ---------------------------------------------------------------- Attention */
 
 /**
- * Something that needs a person: its own card with a small toned tile, the
- * title, one line of why, and the action that fixes it. The tile carries the
- * severity; the card stays calm, in light and in dark. Stack them in an
- * `AttentionList`, which spaces the cards apart instead of drawing lines.
+ * The rows of a "Needs attention" card. No boxes and no lines between them:
+ * each item is set apart by its round toned icon and its own space, the way
+ * the OS dashboard lists its activity. Put it in a `Card`.
  */
 export function AttentionList({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <ul aria-label={label} className="flex min-w-0 flex-col gap-comfortable">
+    <ul aria-label={label} className="flex min-w-0 flex-col">
       {children}
     </ul>
   );
 }
 
+/**
+ * Something that needs a person: a round icon in its tone's wash, the title,
+ * a line or two of why, and the action that fixes it. The whole row is the
+ * link, with a hover wash. The icon carries the severity; the row stays calm,
+ * in light and in dark. `toneLabel` says the severity in words for a screen
+ * reader, so colour is never the only carrier.
+ */
 export function AttentionRow({
-  icon,
+  icon: Icon,
   tone,
+  toneLabel,
   title,
   body,
   action,
 }: {
   icon: LucideIcon;
   tone: Tone;
+  toneLabel?: string;
   title: React.ReactNode;
   body: React.ReactNode;
   action: { label: string; href: string };
 }) {
   return (
     <li className="min-w-0">
-      <Link
-        href={action.href}
-        className="card-surface card-interactive flex w-full min-w-0 items-start gap-section p-card text-left transition-shadow duration-quick"
-      >
-        <IconTile icon={icon} tone={tone} />
+      <Link href={action.href} className={cn("flex w-full min-w-0 items-start gap-section px-card py-comfortable text-left", ROW_HOVER)}>
+        <span className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-full", TONE_TILE[tone])}>
+          <Icon size={15} strokeWidth={1.75} aria-hidden />
+          {toneLabel && <span className="sr-only">{toneLabel}</span>}
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-base font-medium text-fg">{title}</span>
-          <span className="text-sm text-muted">{body}</span>
-          <span className="mt-inline inline-flex items-center gap-inline text-sm font-medium text-fg">
+          <span className="break-words text-sm text-muted">{body}</span>
+          <span className="mt-0.5 inline-flex items-center gap-inline text-sm font-medium text-fg-secondary">
             {action.label}
             <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
           </span>

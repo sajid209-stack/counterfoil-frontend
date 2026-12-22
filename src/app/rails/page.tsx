@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Hourglass, KeyRound, PauseCircle, Scale, Send, Wallet, type LucideIcon } from "lucide-react";
 import { AreaChart, Notice, PageShell, type ChartPoint } from "@/components/ui";
-import { AttentionList, AttentionRow, EmptyRow, Figures, Meter, Panel, Row, Rows, Section, SectionLink, StatusDot } from "./_components/kit";
+import { AttentionList, AttentionRow, Card, Figures, Meter, Row, Rows, StatusDot, type Tone } from "./_components/kit";
+
 import {
   CREDENTIALS,
   DELIVERIES,
@@ -22,6 +23,9 @@ import {
 } from "./_lib/data";
 import { date, day, money, moneyShort, pct, ago, when } from "./_lib/format";
 import { OrderSheet, OrderStatusPill, venueName } from "./_parts/OrderSheet";
+
+/** The severity in words, for a screen reader: the icon's colour is never the only carrier. */
+const TONE_WORD: Partial<Record<Tone, string>> = { danger: "Urgent", warning: "Needs a look", info: "For your information" };
 
 const DAY_MS = 86_400_000;
 const dhakaDay = (t: number) => new Date(t + 6 * 3_600_000).toISOString().slice(0, 10);
@@ -161,8 +165,10 @@ export default function Page() {
             card and the right-hand column share one edge. */}
         <div className="grid min-w-0 gap-wide lg:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-wide lg:col-span-2">
-            <Section title="Follow the money">
-              <Panel className="flex flex-col gap-section p-card">
+            {/* Every block is an OS dashboard card: title and one aside inside,
+                then the body, then an optional footer link. */}
+            <Card id="money" title="Follow the money" padded>
+              <div className="flex flex-col gap-section">
                 <p className="text-base text-muted">
                   Your credit limit is the most you may owe venues plus hold for unpaid orders, before commission. {MARKETPLACE.name} has used {pct(Math.round(usedPct * 10_000))} of {money(credit.limit)}.
                 </p>
@@ -200,18 +206,15 @@ export default function Page() {
                     At the limit, new orders are refused with <span className="font-mono">CREDIT_LIMIT_EXCEEDED</span>. Pay venues to free credit.
                   </Notice>
                 )}
-              </Panel>
-            </Section>
+              </div>
+            </Card>
 
-            <Section title="Sales" aside="Paid, last 14 days">
-              <Panel className="p-card">
-                <AreaChart points={d.points} fmt={money} fmtAxis={moneyShort} valueLabel="Paid sales" height={240} legend={false} grid="solid" />
-              </Panel>
-            </Section>
+            <Card id="sales" title="Sales" aside="Paid, last 14 days" padded>
+              <AreaChart points={d.points} fmt={money} fmtAxis={moneyShort} valueLabel="Paid sales" height={240} legend={false} grid="solid" />
+            </Card>
 
-            <Section title="Latest orders" aside={<SectionLink href="/rails/sales">View all sales</SectionLink>}>
-              <Panel>
-                <Rows label="Latest orders">
+            <Card id="latest" title="Latest orders" footer={{ label: "View all sales", href: "/rails/sales" }}>
+              <Rows label="Latest orders">
                   {recentOrders.map((o) => (
                     <Row
                       key={o.id}
@@ -226,31 +229,28 @@ export default function Page() {
                       onClick={() => setOpenId(o.id)}
                     />
                   ))}
-                </Rows>
-              </Panel>
-            </Section>
+              </Rows>
+            </Card>
           </div>
 
           <div className="flex min-w-0 flex-col gap-wide">
-            <Section title="Needs attention" aside={d.items.length ? String(d.items.length) : undefined}>
+            {/* One card, the way the OS dashboard lists what needs a person: the
+                count in the header, then each item as a row with a round toned
+                icon. No boxes and no lines between items. */}
+            <Card id="attention" title="Needs attention" aside={d.items.length ? String(d.items.length) : undefined}>
               {d.items.length === 0 ? (
-                <Panel>
-                  <Rows>
-                    <EmptyRow>Nothing needs you right now.</EmptyRow>
-                  </Rows>
-                </Panel>
+                <p className="px-card pb-section pt-tight text-base text-muted">Nothing needs you right now.</p>
               ) : (
                 <AttentionList label="Needs attention">
                   {d.items.map((n) => (
-                    <AttentionRow key={n.key} icon={n.Icon} tone={n.tone} title={n.title} body={n.body} action={n.action} />
+                    <AttentionRow key={n.key} icon={n.Icon} tone={n.tone} toneLabel={TONE_WORD[n.tone]} title={n.title} body={n.body} action={n.action} />
                   ))}
                 </AttentionList>
               )}
-            </Section>
+            </Card>
 
-            <Section title="Orders right now" aside={`${ORDERS.length} in all`} description="Pick a state to see its orders.">
-              <Panel>
-                <Rows label="Orders by state">
+            <Card id="states" title="Orders right now" aside={`${ORDERS.length} in all`}>
+              <Rows label="Orders by state">
                   {[...FLOW, ...OFF_RAMPS].map((s) => (
                     <Row
                       key={s}
@@ -260,9 +260,8 @@ export default function Page() {
                       className="[&_a]:min-h-12"
                     />
                   ))}
-                </Rows>
-              </Panel>
-            </Section>
+              </Rows>
+            </Card>
           </div>
         </div>
       </div>
