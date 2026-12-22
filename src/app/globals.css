@@ -1007,6 +1007,11 @@
 /* Rails pages reserve the phone dock's height at their foot (the OS rule). */
 .rails-dock-clear { padding-bottom: var(--os-fab-clear); }
 @media (min-width: 48rem) { .rails-dock-clear { padding-bottom: 0; } }
+/* Rails content fills the frame with ONE gutter on every side. A centred
+   max-width left ~180px either side on a wide screen against a 20px top,
+   which read as unbalanced. From lg the gutter steps up to the wide space
+   (32px), top and sides alike, since PageShell pads with --spacing-gutter. */
+@media (min-width: 64rem) { .rails-canvas { --spacing-gutter: 32px; } }
 
 /* F8 — wrong-PIN shake (120ms, run twice). */
 @keyframes shake {

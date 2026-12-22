@@ -106,7 +106,7 @@ export function RailsShell({ children }: { children: React.ReactNode }) {
               data-os-scroll
               className="os-frame-scroll min-w-0 outline-none md:h-full md:overflow-y-auto md:overscroll-contain"
             >
-              <div key={pathname} className="rails-enter rails-dock-clear mx-auto w-full max-w-7xl">
+              <div key={pathname} className="rails-enter rails-dock-clear rails-canvas w-full">
                 {children}
               </div>
             </div>

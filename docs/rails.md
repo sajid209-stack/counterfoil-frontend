@@ -48,7 +48,7 @@ clean. This file adds what is particular to Rails.
   Customers is under Sales so Sales lights). More opens the full rail as a sheet with
   Appearance and Back to Counterfoil.
 - Pages reserve the dock's height (`.rails-dock-clear`, applied by the shell).
-- Content width is capped at `max-w-7xl` and centred.
+- Content fills the frame with one equal gutter on every side: 16px on a phone, 20px from sm, 32px from lg (`.rails-canvas` overrides `--spacing-gutter`). No centred max-width: on a wide screen it left ~180px either side against a 20px top.
 
 ## 3. Kit (src/app/rails/_components/kit.tsx)
 
