@@ -75,9 +75,15 @@ const STOPS: Stop[] = [
       : { shade: beside(c, 0.75, 1.55), form: FORM.gate, x: v.W / 2 + column(v.W) * 0.24, y: pinned(b, v.H) + v.H * 0.5, r: v.H * 0.5, pitch: 0.04, yaw: -0.42, roll: 0, fill: 0.6, light: 1 },
   },
   {
-    sel: "#details", copy: "ul", dip: 0.6,
-    hold: (y, h, H) => [y + H * 0.35, y + h - H * 0.5],
-    at: (b, { W, phone }, c) => ({ shade: W < 1024 ? below(c, 160) : beside(c, 0.85, 1.6), form: FORM.rows, x: W * 0.62, y: b.y + b.h - (phone ? 0 : 30), r: Math.max(W * 0.62, 320), pitch: 0.3, yaw: 0.35, roll: -0.04, fill: 0.6, light: phone ? 0.6 : 0.85 }),
+    sel: "#details", copy: ".cf-v2-reel", dip: 0.6,
+    hold: (y, h, H) => [y + H * 0.7, y + h - H * 0.5],
+    // Rows of seats at the foot of the deck. Without the deck there are cards over most of it, so it stays low.
+    at: (b, v, c) => {
+      const { W, H } = v;
+      return !c.w
+        ? { shade: LIT, form: FORM.rows, x: W * 0.62, y: pinned(b, H) + H * 0.9, r: 320, pitch: 0.3, yaw: 0.35, roll: -0.04, fill: 0.6, light: 0.3 }
+        : { shade: beside(c, 0.95, 1.8), form: FORM.rows, x: W * 0.66, y: pinned(b, H) + H * 0.86, r: W * 0.6, pitch: 0.34, yaw: 0.3, roll: -0.04, fill: 0.6, light: 0.85 };
+    },
   },
   {
     sel: "#pricing", copy: ".cf-v2-headline",

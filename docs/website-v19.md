@@ -20,6 +20,9 @@ metal foil.
   screen towards the copy (`shade`) and dips between some shapes (`dip`). Never darken a box round text: it reads as a card. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
+- `Index.tsx`: six details as a deck of screens. The section holds still; the front screen is whole when it arrives, the
+  camera moves in on the detail the text names, then it tips away. Titles turn on a reel beside it and can be clicked. Zoom
+  points land on a panel's edge, never through a menu. Below 1024px, and with reduced motion, the same six are cards.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.
 
 ## Rules

@@ -20283,3 +20283,5 @@ Owner feedback: great, but the background animation should be unique, smooth, mo
 Follow-up, same day: the crowd used to go dark in a box round each piece of text, which looked like a hidden card. The boxes are gone; light now falls off across the whole screen towards the copy. The photo credit moved onto the photo.
 
 The pricing shape was a set of glowing balls and looked out of place. It is now a theatre in the same seat lights: thirty rows, one lit per person on the slider.
+
+Later the same day, "Small things, done properly" was rebuilt: a pinned deck of screens driven by the scroll, with a camera move into each detail and a reel of titles. The old view cropped the captures at both sides. Small screens get cards that settle over one another.
