@@ -20287,3 +20287,24 @@ The pricing shape was a set of glowing balls and looked out of place. It is now 
 Later the same day, "Small things, done properly" was rebuilt: a pinned deck of screens driven by the scroll, with a camera move into each detail and a reel of titles. The old view cropped the captures at both sides. Small screens get cards that settle over one another.
 
 Version 2 got its own footer: no divider lines or pills, and the crowd's last act is to take its seats and spell "counterfoil". Version 1 keeps its footer; both share the links, icons and legal notices.
+
+---
+
+## Counterfoil Rails panel (2026-12-23)
+
+`/rails` is the panel a **marketplace** (Turfly) runs its sales of Counterfoil venues
+from: the Rails API lets a marketplace sell venue slots on its own site, take the buyer's
+money, and settle with each venue. Linked from the OS rail under **Other apps** →
+"Counterfoil Rails"; it has its own shell (`rails/_components/RailsShell`), outside OS,
+built from the OS kit so it reads as the same product family.
+
+- **IA**: the old panel's 13 flat tabs became Overview · Sales (+ Customers) · Venues
+  (+ Commission, Venue pages) · Settlement · Developers (credentials, webhooks, API calls,
+  integration guide) · Settings (marketplace, contact numbers, team). Tenants → Venues,
+  Branding → Venue pages, Finances → Settlement.
+- **Demo data only** (`rails/_lib/data.ts`, seeded, clock fixed at 22 Dec 2026 16:40
+  Dhaka). Not wired to `/rails/v2/panel`. Money in poisha; commission resolves catalog >
+  location > venue > default and is snapshotted per order. The seed keeps credit used under
+  the limit (69.9%), since the real service would refuse an order past it.
+- **No Counterfoil fee** appears anywhere, in line with the owner's no-own-fees rule.
+- Refunded orders show the amount struck through and no commission.
