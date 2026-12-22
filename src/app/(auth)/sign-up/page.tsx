@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +13,9 @@ import { markFreshAccount, startFreshBusiness } from "@/lib/api";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 30;
+const never = () => () => {};
+/** The venue name typed on the website, if they came from there. */
+const fromSite = () => new URLSearchParams(location.search).get("business")?.slice(0, 60) ?? "";
 
 // Sign up in two steps: the form, then a code sent to the email. Demo: any six
 // digits confirm, and the account goes on to onboarding.
@@ -22,7 +25,9 @@ export default function SignUpPage() {
   const e = useTranslations("auth.err");
   const [phase, setPhase] = useState<"form" | "verify">("form");
   const [name, setName] = useState("");
-  const [business, setBusiness] = useState("");
+  const [typed, setBusiness] = useState<string | null>(null);
+  const suggested = useSyncExternalStore(never, fromSite, () => "");
+  const business = typed ?? suggested;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
