@@ -88,7 +88,7 @@ function Tile({ label, d, value, format, of, wide }: { label: string; d: number;
 type Sel = { row: number; start: number; end: number };
 const hits = (spans: TimelineSpan[], a: number, b: number) => spans.some((s) => a < s.end && b > s.start);
 
-function CalendarCard({ d }: { d: number }) {
+export function CalendarCard({ d }: { d: number }) {
   const [rows, setRows] = useState(ROWS.map((r) => r.spans));
   const [sel, setSel] = useState<Sel | null>({ row: 0, start: m(14), end: m(16) });
   const [mode, setMode] = useState("book");
@@ -199,7 +199,7 @@ function CalendarCard({ d }: { d: number }) {
   );
 }
 
-function ChartCard({ d }: { d: number }) {
+export function ChartCard({ d }: { d: number }) {
   return (
     <Card label="Sales over the last 30 days as an area chart, ৳148,433.91 in total" d={d} className="col-span-2 lg:col-span-5">
       <Title aside="Hover the chart">Sales, last 30 days</Title>

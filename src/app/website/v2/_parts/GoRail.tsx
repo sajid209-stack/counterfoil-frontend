@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { Section, SectionHead } from "../../_components/ui";
+import { Section } from "../../_components/ui";
 import { Clip, Phone, Still } from "../../_components/media";
-import { Backdrop } from "./Backdrop";
-import { clamp, reduced, stickyProgress, useScrollRaf } from "./useScrollRaf";
+import { Head } from "./Head";
+import { clamp, reduced, smooth, stickyProgress, useScrollRaf } from "./useScrollRaf";
 
 const STEPS = [
   { title: "Sell", body: "Sessions, lanes, seats and passes from one screen. Sell in three taps.", shot: "go-sell", label: "Selling on the Counterfoil Go till: choosing a session and adding it to the cart" },
@@ -12,6 +12,9 @@ const STEPS = [
   { title: "Ticket", body: "Print or text the ticket, with your logo and a QR code.", shot: "go-ticket", label: "A ticket on Counterfoil Go" },
   { title: "Admit", body: "Scan and admit at the gate. Groups and partial check-ins handled.", shot: "go-scan", label: "A scanned ticket on Counterfoil Go showing Let in" },
 ] as const;
+
+const TITLE = "A till that keeps up with the queue.";
+const LEAD = "Counterfoil Go runs on the phone or tablet you already have. Free with every plan.";
 
 /** Pinned: scroll slides four phones past a fixed reading position; the step in front lights up. */
 export function GoRail() {
@@ -22,7 +25,9 @@ export function GoRail() {
 
   useScrollRaf(() => {
     const p = reduced() ? 0 : stickyProgress(wrap.current);
-    const f = p * (STEPS.length - 1);
+    // Each phone holds still for half its share of the scroll, then hands over.
+    const at = p * (STEPS.length - 1);
+    const f = Math.floor(at) + smooth(0.28, 0.72, at % 1);
     const gap = Math.min(340, innerWidth * 0.34);
     phones.current.forEach((el, i) => {
       if (!el) return;
@@ -42,26 +47,25 @@ export function GoRail() {
   });
 
   return (
-    <Section id="till" className="!pb-0">
-      <SectionHead eyebrow="Counterfoil Go" title="A till that moves at the speed of the queue." shine="the queue." lead="Sell, book any length, print or text the ticket and scan at the gate. Free with every plan." />
-
+    <Section id="till" className="cf-v2-go">
       {/* desktop and tablet: pinned */}
       <div ref={wrap} className="cf-v2-go-wrap hidden md:block">
         <div className="cf-v2-go-stick">
-          <Backdrop kind="beams" />
-          <div className="cf-v2-go-text">
+          <div className="cf-v2-go-left">
+            <Head title={TITLE} lead={LEAD} />
+            <div className="cf-v2-go-text">
             <span aria-hidden className="cf-v2-go-bar">
               <span ref={fill} />
             </span>
             <ol>
               {STEPS.map((s, i) => (
                 <li key={s.title} ref={(el) => void (steps.current[i] = el)}>
-                  <small>{String(i + 1).padStart(2, "0")}</small>
                   <h3>{s.title}</h3>
                   <p>{s.body}</p>
                 </li>
               ))}
             </ol>
+            </div>
           </div>
           <div className="cf-v2-go-phones">
             {STEPS.map((s, i) => (
@@ -74,14 +78,16 @@ export function GoRail() {
       </div>
 
       {/* phone: a plain stack */}
-      <ol className="mt-12 grid gap-10 md:hidden">
+      <div className="md:hidden">
+        <Head title={TITLE} lead={LEAD} />
+      </div>
+      <ol className="mt-12 grid gap-14 md:hidden">
         {STEPS.map((s, i) => (
           <li key={s.title} className="grid gap-5">
             <div className="mx-auto w-[62%] max-w-[260px]">
               <Phone>{i === 0 ? <Clip name={s.shot} label={s.label} /> : <Still name={s.shot} alt={s.label} />}</Phone>
             </div>
             <div>
-              <p className="cf-eyebrow mb-2">{String(i + 1).padStart(2, "0")}</p>
               <h3 className="cf-h3">{s.title}</h3>
               <p className="cf-body mt-2 text-[15px]">{s.body}</p>
             </div>

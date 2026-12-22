@@ -41,11 +41,13 @@ const SOCIAL_ICON: Record<string, ReactNode> = {
   ),
 };
 
-export function Footer() {
+/** `band`: the closing line and buttons above the links. A page that already ends on them turns it off. */
+export function Footer({ band = true }: { band?: boolean } = {}) {
   return (
     <footer className="relative overflow-hidden border-t border-[var(--cf-line)]">
       <Container>
         {/* top band */}
+        {band ? (
         <div className="flex flex-col gap-8 border-b border-[var(--cf-line)] py-14 md:flex-row md:items-end md:justify-between md:py-20">
           <p className="max-w-[640px] text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.06] tracking-[-0.035em] text-[var(--cf-fg)]">The system for the places that sell time.</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -55,6 +57,7 @@ export function Footer() {
             </button>
           </div>
         </div>
+        ) : null}
 
         {/* link columns */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-5">

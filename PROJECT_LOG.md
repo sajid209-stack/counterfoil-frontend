@@ -20229,3 +20229,14 @@ Spec and as-built notes: `docs/website-v15.md`. The owner asked for the dashboar
 - **Shared links and copy** live in `src/app/website/_components/siteMap.ts`.
 - **Not done:** the App Store link stays bare until there is a listing. The demo form opens counterfoil.app/contact because there is no backend. Higgsfield-generated motion waits on the owner's MCP sign-in.
 - **Verified:** tsc, eslint and `next build` are clean. There are no console errors and no x-overflow at 1440, 1024 and 390, both on dev and on a production build.
+
+---
+
+## Website version 2 redesigned: "One light" (2026-12-22)
+
+The owner found the last version 2 update a step back and asked for an animated background like two getlayers.ai templates (Relay, New Era), less generic decoration, and no black logo on the primary. Spec: docs/website-v19.md. Version 1 is unchanged apart from two shared nav fixes.
+
+- **Background:** the smoke shader is replaced by strands of light (`Strands.tsx`, WebGL1, no dependency) that follow the page and close into a dotted ring at the end.
+- **Removed:** both ember plates with the black mark, the loader, shimmer headings, chapter numbers, marquees, progress line and the empty pinned scroll. The page is about 13,300px at 1440, down from 17,834.
+- **New:** hero with OS and the gate phone, venue line, day bento using v1's `CalendarCard` and `ChartCard` (now exported), the mark that grows into the page, plan and price beside the slider, a single close (`Footer band={false}`).
+- **Shared nav:** the buttons no longer spill out of the pill, and no longer clip at 1024px (the version switch hides from 1024 to 1199px).

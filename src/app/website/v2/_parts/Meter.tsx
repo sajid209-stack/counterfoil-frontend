@@ -2,8 +2,9 @@
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { Check } from "lucide-react";
-import { LinkButton, Section, SectionHead, delay } from "../../_components/ui";
+import { LinkButton, Section, delay } from "../../_components/ui";
 import { RollingNumber } from "../../_components/motion";
+import { Head } from "./Head";
 import { EVENTS_LINES, PLANS, taka } from "../../_sections/PricingData";
 
 type Period = "monthly" | "yearly";
@@ -175,15 +176,21 @@ export function Meter() {
 
   return (
     <Section id="pricing">
-      <SectionHead
-        eyebrow="Pricing"
-        title="A plan sized to your venue."
-        shine="your venue."
-        lead="Drag to how many people sell at once and choose how many places you run. The plan that fits lights up."
-      />
+      <Head title="A plan the size of your venue." lead="Set how many people sell at once and how many places you run. We point at the smallest plan that covers it." />
 
-      <div data-reveal style={delay(160)} className="cf-v2-meter-panel mt-12 p-6 backdrop-blur-xl md:p-10">
-        <PeopleSlider value={people} onChange={setPeople} fit={fit} />
+      <div data-reveal style={delay(160)} className="cf-v2-meter-panel mt-12 p-6 md:p-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16">
+          <PeopleSlider value={people} onChange={setPeople} fit={fit} />
+          <div className="cf-v2-meter-now">
+            <p className="cf-caption">Your plan</p>
+            <p className="cf-h3 mt-1">{fitting ? fitting.name : "Larger than Advanced"}</p>
+            <p className="mt-4 text-[44px] font-semibold leading-none tracking-[-0.035em] tabular-nums">{fitting ? <RollingNumber value={taka(period === "monthly" ? fitting.monthly : fitting.yearly)} /> : "Let’s talk"}</p>
+            <p className="cf-caption mb-6 mt-2">{!fitting ? "We set up large groups together" : fitting.monthly === 0 ? "Free, month to month" : period === "monthly" ? "per month" : "per year"}</p>
+            <LinkButton href={fitting ? "/sign-up" : "#demo"} className="w-full">
+              {!fitting ? "Book a demo" : fitting.monthly === 0 ? "Start free" : `Get ${fitting.name}`}
+            </LinkButton>
+          </div>
+        </div>
         <div className="mt-10 flex flex-col gap-8 border-t border-white/10 pt-8 md:flex-row md:flex-wrap md:items-end md:gap-x-14">
           <div>
             <p className="cf-caption mb-3">Locations</p>
@@ -205,7 +212,7 @@ export function Meter() {
           const price = period === "monthly" ? p.monthly : p.yearly;
           const isFit = fit === i;
           return (
-            <li key={p.name} className="cf-v2-meter-card backdrop-blur-xl" data-fit={isFit || undefined} data-dim={(fit >= 0 && !isFit) || undefined}>
+            <li key={p.name} className="cf-v2-meter-card" data-fit={isFit || undefined}>
               <div className="flex min-h-[20px] items-center justify-between gap-2">
                 <h3 className="cf-h3">{p.name}</h3>
                 {isFit && <span className="cf-v2-meter-fitlabel">Fits your venue</span>}
@@ -215,7 +222,7 @@ export function Meter() {
                 <RollingNumber value={taka(price)} />
               </p>
               <p className="cf-caption mt-2">{p.monthly === 0 ? "Free, month to month" : period === "monthly" ? "per month" : "per year"}</p>
-              <LinkButton href="/sign-up" variant={isFit ? "primary" : "ghost"} className="mt-6 w-full">
+              <LinkButton href="/sign-up" variant="ghost" className="mt-6 w-full">
                 {p.monthly === 0 ? "Start free" : "Get started"}
               </LinkButton>
               <ul className="mt-6 flex flex-col gap-3 text-[14px] leading-[1.45] text-[var(--cf-body)]">
@@ -231,16 +238,7 @@ export function Meter() {
         })}
       </ul>
 
-      {!fitting && (
-        <div className="cf-v2-meter-glass mt-4 flex flex-col gap-4 p-6 backdrop-blur-xl md:flex-row md:items-center md:justify-between md:p-8">
-          <p className="cf-body text-[16px] text-[var(--cf-fg)]">Larger than Advanced? We set up groups and busy operations together.</p>
-          <LinkButton href="#demo" variant="ghost">
-            Book a demo
-          </LinkButton>
-        </div>
-      )}
-
-      <div data-reveal className="cf-v2-meter-glass mt-4 flex flex-col gap-5 p-6 backdrop-blur-xl md:p-8 lg:flex-row lg:items-center lg:gap-12">
+      <div data-reveal className="cf-v2-meter-glass mt-4 flex flex-col gap-5 p-6 md:p-8 lg:flex-row lg:items-center lg:gap-12">
         <div className="shrink-0">
           <h3 className="cf-h3">Events</h3>
           <p className="cf-body mt-1 text-[14px]">For event organisers</p>
