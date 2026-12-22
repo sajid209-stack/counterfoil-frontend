@@ -1,17 +1,20 @@
-# Website version 2, "Engraved" (v19)
+# Website version 2, "Foil" (v19)
 
 `/website/v2`. Version 1 stays at `/website`. Same product, prices and facts; its own composition.
 
 ## The idea
-Tickets and banknotes carry guilloché: woven line engraving that is hard to copy. One engraving runs the page. It is a
-rosette behind the product, a seal round the logo mark, unrolls into a border behind the till, grows with the pricing
-slider and closes round your own counter. Abstract on purpose: strands were too close to a reference, and drawn tickets
-looked like clip art.
+The foil in Counterfoil. One long strip of ember metal foil turns down the page in real depth and catches a moving studio
+light. It has a ticket's perforation, torn edge and fine engraving, so it could only belong here. It sweeps behind the
+product, circles the logo mark, wraps the till, widens with the pricing slider and closes round your own counter. It is
+never cut or swapped, only bent into its next shape. Tried and dropped: strands (too close to a reference), drawn tickets
+(clip art), flat line engraving (quiet).
 
 ## How
-- `v2/_parts/Engraving.tsx`: WebGL2 lines, no dependency. Every pose is the same ten numbers (`Pose`), tied to a section in
-  `STOPS`, so any one glides into any other. Lines fade over `[data-quiet]` areas and soften inside the hero window
-  (`[data-corner]`). `cf-guest` events send a glint round it.
+- `v2/_parts/Foil.tsx`: WebGL2, no dependency. A pose is eight points (x, y, z, turn) plus a width and a light level, tied
+  to a section in `STOPS`, so any one glides into any other. The foil goes dark behind text (`HUSH`) and behind the menu.
+  `cf-guest` events send a glint down it. Resolution drops by itself on a slow machine.
+- Light, not paint: the colour comes from a reflected studio. Copper base, near-white flashes, gold to rose to violet edge.
+  Keep the bright flashes; without them it reads as red cloth.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.

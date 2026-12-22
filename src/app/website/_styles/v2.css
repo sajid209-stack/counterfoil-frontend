@@ -1,11 +1,11 @@
-/* Counterfoil website v2. One engraving, one panel material, one type scale. Spec: docs/website-v19.md */
+/* Counterfoil website v2. One strip of foil, one panel material, one type scale. Spec: docs/website-v19.md */
 .cf-v2 {
   --v2-panel: rgb(20 19 18 / 0.94);
   --v2-edge: inset 0 0 0 1px rgb(255 255 255 / 0.09);
   --cf-faint: #8b877f; /* v1's faint is 3.6:1 on black; captions here sit near moving lines */
 }
-.cf-v2-engraving { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
-.cf-v2-engraving[data-on] { opacity: 1; }
+.cf-v2-foil { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+.cf-v2-foil[data-on] { opacity: 1; }
 .cf-v2 > main { position: relative; z-index: 1; }
 .cf-v2 > footer { position: relative; z-index: 1; background: var(--cf-bg); }
 
@@ -29,19 +29,18 @@
 /* ── hero ── */
 .cf-v2-hero { position: relative; margin-top: -72px; overflow: clip; }
 .cf-v2-hero-in { position: relative; display: grid; min-height: max(100svh, 720px); align-items: center; padding-top: 72px; }
-.cf-v2-hero-copy { position: relative; z-index: 2; max-width: 600px; }
+.cf-v2-hero-copy { position: relative; z-index: 2; max-width: 520px; }
 .cf-v2-hero-copy .cf-lead { max-width: 440px; margin-top: 28px; color: #bab6ae; }
 .cf-v2-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .cf-v2-hero-note { margin-top: 20px; font-size: 14px; color: var(--cf-faint); }
 .cf-v2-scene { --p: 0; --mx: 0; --my: 0; }
 .cf-v2-glassy { position: relative; perspective: 1700px; }
 .cf-v2-win, .cf-v2-gate {
-  /* A trace of the engraving, no more: the figures come first. */
+  /* A trace of the foil, no more: the figures come first. */
   background: rgb(18 17 16 / 0.88);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 50px 90px -40px rgb(0 0 0 / 0.8);
   transition: transform 900ms var(--cf-ease);
 }
-.cf-v2-win > [data-corner] { position: absolute; width: 0; height: 0; }
 .cf-v2-gate { background: #151312; }
 .cf-v2-win { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1000 / 640; border-radius: 24px; }
 .cf-v2-win-in { container-type: inline-size; display: grid; grid-template-columns: 19% 1fr; height: 100%; color: #fff; }
@@ -184,7 +183,7 @@
 
 .cf-v2-close { padding: 96px 0 120px; scroll-margin-top: 40px; }
 .cf-v2-close-in { display: grid; gap: 64px; align-items: center; }
-.cf-v2-close-copy { position: relative; z-index: 1; max-width: 560px; }
+.cf-v2-close-copy { position: relative; z-index: 1; max-width: 520px; }
 .cf-v2-close .cf-lead { max-width: 25rem; margin-top: 24px; color: #bab6ae; }
 .cf-v2-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; }
 .cf-v2-kinds button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--cf-body); background: rgb(24 23 22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); cursor: pointer; transition: color 400ms ease, background-color 400ms ease; }

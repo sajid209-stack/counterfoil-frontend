@@ -20261,3 +20261,12 @@ Owner feedback: too glassy, the tickets looked like generic AI graphics, the sec
 - Screens are solid again; only the hero window lets a trace through.
 - `Close.tsx`: pick a kind of venue, name it, see its counter. `/sign-up` now fills Business name from `?business=`.
 - Motion: `useGlide` in `useScrollRaf.ts`, and an opt-in `glide` on the shared `SmoothScroll` (version 1 unchanged). Animated blurs removed.
+
+---
+
+## Website version 2: foil replaces the engraving (2026-12-22)
+
+Owner feedback: great, but the background animation needs to be unique, creative and really cool. Only the background changed. Spec: docs/website-v19.md, "Foil".
+
+- `Engraving.tsx` is gone. `Foil.tsx` draws one 3D strip of ember foil, perforated and torn like a ticket, that bends from shape to shape down the page and catches a moving light.
+- The foil stays dark behind text, including the FAQ and demo sections shared with version 1, and behind the menu.
