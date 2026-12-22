@@ -1,0 +1,206 @@
+/* Counterfoil website v2: one stream of ember light, a ring that counts the page in, glass that leans, blocks that settle. */
+.cf-v2 {
+  --v2-x: max(14px, calc((100vw - 1200px) / 2 - 76px));
+}
+
+/* ── intro ── */
+.cf-v2-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #0a0a09;
+  animation: cf-v2-intro-out 700ms var(--cf-ease-io) 2000ms forwards;
+}
+@keyframes cf-v2-intro-out {
+  to { opacity: 0; visibility: hidden; }
+}
+.cf-v2-intro-ring {
+  position: relative;
+  display: grid;
+  width: 120px;
+  height: 120px;
+  place-items: center;
+  animation: cf-v2-fold 600ms var(--cf-ease-io) 1650ms forwards;
+}
+@keyframes cf-v2-fold {
+  to { transform: scale(0.42); }
+}
+.cf-v2-intro-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cf-v2-ring-track { fill: none; stroke: rgb(255 255 255 / 0.1); stroke-width: 2; }
+.cf-v2-ring-bar {
+  fill: none;
+  stroke: var(--cf-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px rgb(249 74 0 / 0.8));
+  animation: cf-v2-count 1500ms var(--cf-ease-io) forwards;
+}
+@keyframes cf-v2-count {
+  to { stroke-dashoffset: 0; }
+}
+.cf-v2-intro-mark {
+  position: absolute;
+  width: 34px;
+  height: auto;
+  opacity: 0;
+  animation: cf-v2-mark 500ms var(--cf-ease) 1500ms forwards;
+}
+@keyframes cf-v2-mark {
+  to { opacity: 1; }
+}
+.cf-v2-intro-n {
+  position: absolute;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cf-body);
+  animation: cf-v2-n-out 250ms ease 1450ms forwards;
+}
+@keyframes cf-v2-n-out {
+  to { opacity: 0; }
+}
+
+/* ── the stream ── */
+.cf-v2-stream {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  --p: 0;
+}
+.cf-v2-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(34vw 34vh at 14% calc(8% + var(--p) * 84%), rgb(249 74 0 / 0.1), transparent 70%);
+}
+.cf-v2-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--v2-x);
+  width: 1px;
+  background: rgb(255 255 255 / 0.07);
+}
+.cf-v2-fill {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: calc(var(--p) * 100%);
+  background: linear-gradient(to bottom, transparent, var(--cf-accent) 85%);
+}
+.cf-v2-head {
+  position: absolute;
+  left: -4px;
+  top: calc(var(--p) * 100% - 4px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffb98f;
+  box-shadow: 0 0 0 3px rgb(249 74 0 / 0.25), 0 0 26px 8px rgb(249 74 0 / 0.65);
+}
+@media (max-width: 1279px) {
+  .cf-v2-line, .cf-v2-node { display: none; }
+}
+
+/* chapter nodes */
+.cf-v2-ch { position: relative; }
+.cf-v2-node {
+  position: absolute;
+  z-index: 41;
+  top: 110px;
+  left: var(--v2-x);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cf-faint);
+  transform: translateX(-4px);
+}
+.cf-v2-node i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0a0a09;
+  box-shadow: inset 0 0 0 1.5px var(--cf-accent), 0 0 14px rgb(249 74 0 / 0.5);
+}
+
+/* ── settle: everything arrives out of focus and lands sharp ── */
+.cf-v2.cf-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0) scale(0.975);
+  filter: blur(14px);
+  transition:
+    opacity 1100ms var(--cf-ease),
+    transform 1300ms var(--cf-ease),
+    filter 1100ms var(--cf-ease);
+  transition-delay: var(--cf-delay, 0ms);
+}
+.cf-v2.cf-ready [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+/* big media settles without the (expensive) blur */
+.cf-v2.cf-ready :is(.cf-os-stage, .cf-bento, .cf-uc, .cf-demo, .cf-go)[data-reveal],
+.cf-v2.cf-ready [data-reveal]:has(> .cf-os-stage) {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-v2.cf-ready [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+  .cf-v2-intro { display: none; }
+}
+
+/* ── hero ── */
+.cf-v2-pill {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--cf-body);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  transition: box-shadow 400ms var(--cf-ease), color 300ms ease;
+}
+.cf-v2-pill:hover { color: var(--cf-fg); box-shadow: inset 0 0 0 1px rgb(249 74 0 / 0.5); }
+.cf-v2-pill span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: #0a0a09;
+  background: var(--cf-accent);
+}
+.cf-v2-stage { perspective: 1400px; }
+.cf-v2-glass {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 30%;
+  position: relative;
+  padding: 10px;
+  border-radius: 30px;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.2), 0 60px 140px -50px rgb(249 74 0 / 0.45);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 600ms var(--cf-ease);
+  will-change: transform;
+}
+.cf-v2-glass-in {
+  aspect-ratio: 1440 / 900;
+  overflow: hidden;
+  border-radius: 21px;
+  background: #0f0f0e;
+}
+.cf-v2-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  pointer-events: none;
+  background: radial-gradient(420px 320px at var(--mx) var(--my), rgb(255 255 255 / 0.09), transparent 65%);
+}

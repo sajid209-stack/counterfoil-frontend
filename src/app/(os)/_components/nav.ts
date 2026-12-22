@@ -2,6 +2,7 @@ import {
   Activity,
   BadgeCheck,
   AppWindow,
+  Sparkles,
   Boxes,
   CalendarDays,
   ChartNoAxesColumn,
@@ -147,6 +148,8 @@ export const NAV_OPEN: readonly NavDestination[] = [
   /* The public website — the story of Counterfoil told to a venue that has not
      bought it yet. A browser window, since that is what it is. */
   { href: "/website", key: "website", icon: AppWindow },
+  /* The second design of the same website: a stream of light down the page, glass that leans, blocks that settle. */
+  { href: "/website/v2", key: "websiteV2", icon: Sparkles },
 ];
 
 /** One Settings entry, opening on the first section. Settings has no index

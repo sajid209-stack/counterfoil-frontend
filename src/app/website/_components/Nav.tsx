@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, Menu, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -17,6 +18,17 @@ import "../_styles/nav.css";
    (no state per frame). Spec: docs/website-v15.md "Nav (A)". */
 
 /** Go to an in-page target through the smooth scroller. `#use-cases?case=<id>` also selects that card. */
+/** Switch between the two designs of the website. */
+function VersionLink() {
+  const v2 = usePathname() === "/website/v2";
+  return (
+    <Link href={v2 ? "/website" : "/website/v2"} className="cf-nv-ver" aria-label={v2 ? "Switch to version 1 of the website" : "Switch to version 2 of the website"}>
+      <i aria-hidden />
+      {v2 ? "Version 1" : "Version 2"}
+    </Link>
+  );
+}
+
 export function goTo(href: string) {
   const [hash, query] = href.split("?");
   /* v18: on an inner page the home page's sections are not here: go home to them. */
@@ -547,6 +559,7 @@ export function Nav() {
           </ul>
 
           <div className="ml-auto hidden items-center gap-1.5 lg:flex">
+            <VersionLink />
             <Link href="/sign-in" className="cf-nv-signin">
               Sign in
             </Link>
