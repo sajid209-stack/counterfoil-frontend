@@ -7,7 +7,6 @@ import { Surfaces } from "./_sections/Surfaces";
 import { Till } from "./_sections/Till";
 import { Office } from "./_sections/Office";
 import { Details } from "./_sections/Details";
-import { Bangladesh } from "./_sections/Bangladesh";
 import { Pricing } from "./_sections/Pricing";
 import { Faq } from "./_sections/Faq";
 import { Demo } from "./_sections/Demo";
@@ -31,7 +30,6 @@ export default function WebsitePage() {
         <Till />
         <Office />
         <Details />
-        <Bangladesh />
         <Pricing />
         <Faq />
         <Demo closing />
