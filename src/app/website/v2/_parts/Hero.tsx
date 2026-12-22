@@ -2,12 +2,12 @@
 
 import { useRef } from "react";
 import { Container, LinkButton, delay } from "../../_components/ui";
-import { Clip, Phone, Still } from "../../_components/media";
 import { Magnetic } from "../../_components/motion";
+import { GlassScene } from "./GlassScene";
 import { reduced, useScrollRaf } from "./useScrollRaf";
 
-/** The office and the gate, side by side: OS leaning back behind a phone that has just let a guest in.
- *  The light passes behind both. Scrolling stands the window up; the pointer leans it a little. */
+/** The office and the gate as two sheets of glass. Tickets come in from the street behind them, tear at the gate, and
+ *  leave their stubs to the page. Scrolling stands the window up; the pointer leans it a little. */
 export function Hero() {
   const scene = useRef<HTMLDivElement>(null);
   useScrollRaf(() => {
@@ -26,7 +26,7 @@ export function Hero() {
       }}
     >
       <Container className="cf-v2-hero-in">
-        <div className="cf-v2-hero-copy">
+        <div data-quiet className="cf-v2-hero-copy">
           <h1 data-reveal className="cf-display">
             Run the places that sell time.
           </h1>
@@ -46,16 +46,7 @@ export function Hero() {
           </p>
         </div>
         <div ref={scene} data-reveal style={delay(300)} className="cf-v2-scene">
-          <div className="cf-v2-window">
-            <div className="cf-v2-window-in">
-              <Clip name="os-hero" label="Counterfoil OS running: the dashboard with today's bookings, revenue and arrivals" className="object-left-top" />
-            </div>
-          </div>
-          <div className="cf-v2-scene-phone">
-            <Phone>
-              <Still name="go-scan" eager alt="Counterfoil Go at the gate: a scanned General Admission ticket and the words Let in" />
-            </Phone>
-          </div>
+          <GlassScene />
         </div>
       </Container>
     </section>

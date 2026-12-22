@@ -181,7 +181,7 @@ export function Meter() {
       <div data-reveal style={delay(160)} className="cf-v2-meter-panel mt-12 p-6 md:p-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16">
           <PeopleSlider value={people} onChange={setPeople} fit={fit} />
-          <div className="cf-v2-meter-now">
+          <div className="cf-v2-meter-now" data-plan={fit}>
             <p className="cf-caption">Your plan</p>
             <p className="cf-h3 mt-1">{fitting ? fitting.name : "Larger than Advanced"}</p>
             <p className="mt-4 text-[44px] font-semibold leading-none tracking-[-0.035em] tabular-nums">{fitting ? <RollingNumber value={taka(period === "monthly" ? fitting.monthly : fitting.yearly)} /> : "Let’s talk"}</p>

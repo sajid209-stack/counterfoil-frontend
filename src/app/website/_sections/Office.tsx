@@ -38,7 +38,7 @@ function salesPoints(): ChartPoint[] {
     return { label: `${d.getDate()}`, title: `${d.getDate()} ${d.getMonth() === 10 ? "Nov" : "Dec"}`, value: v * 1000 };
   });
 }
-const POINTS = salesPoints();
+export const POINTS = salesPoints();
 const taka = (v: number) => `৳${Math.round(v).toLocaleString("en-US")}`;
 const takaAxis = (v: number) => `৳${v / 1000}k`;
 const takaCents = (v: number) => `৳${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

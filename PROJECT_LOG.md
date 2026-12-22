@@ -20240,3 +20240,13 @@ The owner found the last version 2 update a step back and asked for an animated 
 - **Removed:** both ember plates with the black mark, the loader, shimmer headings, chapter numbers, marquees, progress line and the empty pinned scroll. The page is about 13,300px at 1440, down from 17,834.
 - **New:** hero with OS and the gate phone, venue line, day bento using v1's `CalendarCard` and `ChartCard` (now exported), the mark that grows into the page, plan and price beside the slider, a single close (`Footer band={false}`).
 - **Shared nav:** the buttons no longer spill out of the pill, and no longer clip at 1024px (the version switch hides from 1024 to 1199px).
+
+---
+
+## Website version 2: tickets replace the strands (2026-12-22)
+
+Owner feedback on "One light": too close to the Relay reference; the motion must be original and about Counterfoil, and the hero screens must be glass so the motion shows through. Spec: docs/website-v19.md, "The half you keep".
+
+- `Strands.tsx` is gone. `Tickets.tsx` and `stubs.ts` draw real tickets that tear at the gate; the stubs (the logo mark's own shape) form a timetable, the mark, a ticket roll, plan stacks and a full house.
+- `GlassScene.tsx`: a frosted dashboard and gate phone, drawn in HTML with the demo venue's figures. Each guest let in is counted on the dashboard.
+- `POINTS` in `_sections/Office.tsx` is now exported.

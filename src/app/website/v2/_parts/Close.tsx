@@ -1,7 +1,7 @@
 import { Container, LinkButton, delay } from "../../_components/ui";
 import { Magnetic } from "../../_components/motion";
 
-/** The strands close into a ring (drawn by Strands, around #start) and the page ends on one decision. */
+/** The stubs take their seats (drawn by Tickets, around #start) and the page ends on one decision to a full house. */
 export function Close() {
   return (
     <section id="start" aria-labelledby="v2-start" className="cf-v2-close">
