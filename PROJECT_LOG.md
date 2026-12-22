@@ -20279,3 +20279,5 @@ Owner feedback: great, but the background animation should be unique, smooth, mo
 
 - `Foil.tsx` is gone. `Crowd.tsx` draws one point of light per guest: an arena behind the product that regroups into rows, a vortex, a gate, huddles, a queue, a clock and a full house.
 - All movement is worked out on the graphics card; slow machines draw fewer points.
+
+Follow-up, same day: the crowd used to go dark in a box round each piece of text, which looked like a hidden card. The boxes are gone; light now falls off across the whole screen towards the copy. The photo credit moved onto the photo.

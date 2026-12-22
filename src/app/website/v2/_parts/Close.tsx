@@ -26,7 +26,7 @@ export function Close() {
     <section id="start" aria-labelledby="v2-start" className="cf-v2-close">
       <Container>
         <div className="cf-v2-close-in">
-          <div data-quiet className="cf-v2-close-copy">
+          <div className="cf-v2-close-copy">
             <h2 id="v2-start" data-reveal className="cf-display">
               Open your first counter today.
             </h2>
@@ -69,11 +69,12 @@ export function Close() {
                   <small>Main counter</small>
                 </div>
               </header>
-              <div className="cf-v2-counter-pic" aria-hidden>
+              <div className="cf-v2-counter-pic">
                 {KINDS.map((k, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img key={k.pic} src={`/demo/pages/${k.pic}.jpg`} alt="" loading="lazy" decoding="async" data-on={i === on ? "" : undefined} />
                 ))}
+                <p className="cf-v2-credit">Photo: {KINDS[on].by}</p>
               </div>
               <div className="cf-v2-counter-item">
                 {KINDS.map((k, i) => (
@@ -98,7 +99,6 @@ export function Close() {
                 <span className="cf-v2-take">Take {taka(KINDS[on].price * n)}</span>
               </footer>
             </div>
-            <p data-quiet className="cf-v2-credit">Photo: {KINDS[on].by}</p>
           </div>
         </div>
       </Container>

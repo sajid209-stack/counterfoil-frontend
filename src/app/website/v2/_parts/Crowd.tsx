@@ -20,78 +20,89 @@ type Pose = {
   /** Share of the seats that are taken, or for the tills how many people sell. */
   fill: number;
   light: number;
+  /** Where the light falls off towards the copy: dark at the first point, full at the second. */
+  shade: Shade;
 };
+type Shade = [x0: number, y0: number, x1: number, y1: number];
 type Box = { x: number; y: number; w: number; h: number };
 type View = { W: number; H: number; phone: boolean; people: number };
 type Stop = {
   sel: string;
+  /** The copy the crowd must not compete with. */
+  copy?: string;
   /** Page positions of the middle of the screen between which this shape holds. */
   hold: (top: number, h: number, H: number) => [number, number];
-  at: (b: Box, v: View) => Pose;
+  at: (b: Box, v: View, copy: Box) => Pose;
+  /** How far the lights go down while the crowd moves on to the next shape. */
+  dip?: number;
 };
 
 /** Where the top of a pinned stage is while its tall wrapper scrolls past. */
 const pinned = (b: Box, H: number) => (b.y > 0 ? b.y : Math.min(0, b.y + b.h - H));
 const column = (W: number) => Math.min(W - 64, 1200);
 
+/* The light falls off across the whole screen, as it would from a lamp. Never darken a box round the text: it reads as a card. */
+const LIT: Shade = [0, -99999, 0, -90000];
+const beside = (c: Box, from: number, to: number): Shade => [c.x + c.w * from, c.y + c.h / 2, c.x + c.w * to, c.y + c.h / 2 + c.w * 0.16];
+const below = (c: Box, fade: number): Shade => [0, c.y + c.h - 24, 0, c.y + c.h + fade];
+const above = (c: Box, fade: number): Shade => [0, c.y + 20, 0, c.y - fade];
+
 const STOPS: Stop[] = [
   {
-    sel: "#top",
+    sel: "#top", copy: ".cf-v2-hero-copy", dip: 0.9,
     hold: (y, h, H) => [y - H, y + H * 0.62],
     // The screens stand on the stage. Below 1024px they sit under the copy, and so does the arena.
-    at: (b, { W, H }) => W < 1024
-      ? { form: FORM.arena, x: W * 0.56, y: b.y + H * 0.8, r: Math.max(W * 0.72, 300), pitch: 0.8, yaw: 0, roll: -0.1, fill: 0.62, light: 1 }
-      : { form: FORM.arena, x: W * 0.735, y: b.y + H * 0.56, r: Math.max(H * 0.7, W * 0.42), pitch: 0.8, yaw: 0, roll: -0.13, fill: 0.62, light: 1 },
+    at: (b, { W, H }, c) => W < 1024
+      ? { shade: below(c, 190), form: FORM.arena, x: W * 0.56, y: b.y + H * 0.8, r: Math.max(W * 0.72, 300), pitch: 0.8, yaw: 0, roll: -0.1, fill: 0.62, light: 1 }
+      : { shade: beside(c, 0.7, 1.45), form: FORM.arena, x: W * 0.735, y: b.y + H * 0.56, r: Math.max(H * 0.7, W * 0.42), pitch: 0.8, yaw: 0, roll: -0.13, fill: 0.62, light: 1 },
   },
   {
-    sel: "#office",
-    hold: (y, h, H) => [y + H * 0.2, y + H * 0.95],
-    at: (b, { W, H, phone }) => ({ form: FORM.rows, x: W * (phone ? 0.9 : 0.8), y: b.y + H * (phone ? 0.12 : 0.13), r: Math.max(W * 0.4, 260), pitch: 0.7, yaw: -0.45, roll: 0.06, fill: 0.55, light: phone ? 0.6 : 0.9 }),
+    sel: "#office", copy: ".cf-v2-headline",
+    // Not before the line of venues has gone by.
+    hold: (y, h, H) => [y + H * 0.44, y + H * 0.98],
+    at: (b, { W, H, phone }, c) => ({ shade: phone ? above(c, 90) : beside(c, 0.62, 1.3), form: FORM.rows, x: W * (phone ? 0.9 : 0.8), y: b.y + H * (phone ? 0.12 : 0.13), r: Math.max(W * 0.4, 260), pitch: 0.7, yaw: -0.45, roll: 0.06, fill: 0.55, light: phone ? 0.6 : 0.9 }),
   },
   {
     sel: "#plate",
     hold: (y, h, H) => [y + H * 0.2, y + h - H * 0.5],
-    at: (b, { W, H }) => ({ form: FORM.rush, x: W / 2, y: b.y + H / 2, r: Math.min(H * 0.5, W * 0.62), pitch: 0.5, yaw: 0.25, roll: 0, fill: 0.7, light: 1 }),
+    at: (b, { W, H }) => ({ shade: LIT, form: FORM.rush, x: W / 2, y: b.y + H / 2, r: Math.min(H * 0.5, W * 0.62), pitch: 0.5, yaw: 0.25, roll: 0, fill: 0.7, light: 1 }),
   },
   {
-    sel: "#till",
+    sel: "#till", copy: ".cf-v2-headline", dip: 0.6,
     hold: (y, h, H) => [y + H * 0.35, y + h - H * 0.5],
-    at: (b, v) => v.phone
-      ? { form: FORM.gate, x: v.W * 0.5, y: v.H * 0.5, r: v.H * 0.4, pitch: 0, yaw: -0.2, roll: 0, fill: 0.6, light: 0.5 }
-      : { form: FORM.gate, x: v.W / 2 + column(v.W) * 0.24, y: pinned(b, v.H) + v.H * 0.5, r: v.H * 0.5, pitch: 0.04, yaw: -0.42, roll: 0, fill: 0.6, light: 1 },
+    at: (b, v, c) => v.phone
+      ? { shade: LIT, form: FORM.gate, x: v.W * 0.5, y: v.H * 0.5, r: v.H * 0.4, pitch: 0, yaw: -0.2, roll: 0, fill: 0.6, light: 0.13 }
+      : { shade: beside(c, 0.75, 1.55), form: FORM.gate, x: v.W / 2 + column(v.W) * 0.24, y: pinned(b, v.H) + v.H * 0.5, r: v.H * 0.5, pitch: 0.04, yaw: -0.42, roll: 0, fill: 0.6, light: 1 },
   },
   {
-    sel: "#details",
+    sel: "#details", copy: "ul", dip: 0.6,
     hold: (y, h, H) => [y + H * 0.35, y + h - H * 0.5],
-    at: (b, { W, phone }) => ({ form: FORM.rows, x: W * 0.62, y: b.y + b.h - (phone ? 0 : 30), r: Math.max(W * 0.62, 320), pitch: 0.3, yaw: 0.35, roll: -0.04, fill: 0.6, light: phone ? 0.6 : 0.85 }),
+    at: (b, { W, phone }, c) => ({ shade: W < 1024 ? below(c, 160) : beside(c, 0.85, 1.6), form: FORM.rows, x: W * 0.62, y: b.y + b.h - (phone ? 0 : 30), r: Math.max(W * 0.62, 320), pitch: 0.3, yaw: 0.35, roll: -0.04, fill: 0.6, light: phone ? 0.6 : 0.85 }),
   },
   {
-    sel: "#pricing",
+    sel: "#pricing", copy: ".cf-v2-headline",
     hold: (y, h, H) => [y + H * 0.25, y + H * 0.8],
-    at: (b, { W, phone, people }) => ({ form: FORM.tills, x: phone ? W * 0.86 : W / 2 + column(W) * 0.32, y: b.y + (phone ? 84 : 200), r: phone ? 84 : 158, pitch: 0.12, yaw: -0.22, roll: 0, fill: people, light: phone ? 0.42 : 0.5 }),
+    at: (b, { W, phone, people }, c) => ({ shade: phone ? above(c, 60) : beside(c, 0.62, 1.15), form: FORM.tills, x: phone ? W * 0.86 : W / 2 + column(W) * 0.32, y: b.y + (phone ? 84 : 200), r: phone ? 84 : 158, pitch: 0.12, yaw: -0.22, roll: 0, fill: people, light: phone ? 0.42 : 0.5 }),
   },
-  { sel: "#faq", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }) => ({ form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
-  { sel: "#demo", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H }) => ({ form: FORM.clock, x: W / 2, y: b.y + b.h * 0.5, r: Math.max(W * 0.33, Math.min(b.h * 0.5, H * 0.52)), pitch: 0, yaw: 0, roll: 0, fill: 0.7, light: 0.95 }) },
+  { sel: "#faq", copy: "h2", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }, c) => ({ shade: W < 1024 ? below(b, 60) : [0, c.y + c.h + 24, 0, c.y + c.h + 330], form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
+  { sel: "#demo", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H }) => ({ shade: LIT, form: FORM.clock, x: W / 2, y: b.y + b.h * 0.5, r: Math.max(W * 0.33, Math.min(b.h * 0.5, H * 0.52)), pitch: 0, yaw: 0, roll: 0, fill: 0.7, light: 0.95 }) },
   {
-    sel: "#start",
+    sel: "#start", copy: ".cf-v2-close-copy",
     hold: (y, h, H) => [y + H * 0.34, y + h * 9],
     // A full house round your own counter. Stacked below 1024px, so there it goes behind the lower half.
-    at: (b, { W, H }) => W < 1024
-      ? { form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
-      : { form: FORM.arena, x: W / 2 + 0.285 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
+    at: (b, { W, H }, c) => W < 1024
+      ? { shade: below(c, 190), form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
+      : { shade: beside(c, 0.72, 1.45), form: FORM.arena, x: W / 2 + 0.285 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
   },
 ];
 
-const QUIET = 8;
-/** Text the crowd stays dark behind. The FAQ and the demo form are shared with v1, so they are named here instead. */
-const HUSH = "[data-quiet], #faq h2, #faq .border-b, #demo .cf-demo-copy, #details ul, .cf-v2-go-text, #till ol > li > div:last-child";
 
 const VERT = `#version 300 es
 precision highp float;
 #define TAU 6.28318531
 layout(location=0) in vec4 a;            // rank 0..1, golden angle 0..1, two randoms
 uniform int form[2]; uniform vec4 P[2], Q[2];   // x y r fill / pitch yaw roll light
-uniform vec4 quiet[${QUIET}]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born;
+uniform vec4 S[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born;
 out vec4 tint; out float soft;
 mat2 rot(float x){float c=cos(x),s=sin(x);return mat2(c,s,-s,c);}
 
@@ -175,6 +186,10 @@ vec4 place(int f,float fill){
   if(f==0) return arena(fill); if(f==1) return rows(fill); if(f==2) return rush(fill); if(f==3) return gate(fill);
   if(f==4) return tills(fill); if(f==5) return queue(fill); return clock(fill);
 }
+float shade(int i,vec2 s){
+  vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
+  return q*q*q*(q*(q*6.-15.)+10.);
+}
 // Into page pixels.
 vec4 stand(int i){
   vec4 p=place(form[i],P[i].w); vec3 q=p.xyz;
@@ -182,10 +197,10 @@ vec4 stand(int i){
   return vec4(q*P[i].z+vec3(P[i].xy,0.),p.w);
 }
 void main(){
-  vec4 p=stand(0); float light=Q[0].w, away=0.;
+  vec4 p=stand(0); float light=Q[0].w, away=0., e=0.;
   if(u>0.){
     // They do not all leave at once, and they take a curve to get there.
-    float e=clamp(u*1.55-a.w*.55,0.,1.); e=e*e*e*(e*(e*6.-15.)+10.);
+    e=clamp(u*1.55-a.w*.55,0.,1.); e=e*e*e*(e*(e*6.-15.)+10.);
     vec4 b=stand(1); away=4.*e*(1.-e);
     vec3 way=b.xyz-p.xyz;
     p.w=max(p.w,0.)*(1.-e)+max(b.w,0.)*e-(p.w<0.?1.-e:0.)-(b.w<0.?e:0.);
@@ -202,8 +217,8 @@ void main(){
   vec2 d=s-(mouse*.5+.5)*res; float push=exp(-dot(d,d)/11000.);
   s+=normalize(d+1e-3)*push*26.;
 
-  float hush=smoothstep(26.,112.,s.y)*.75+.25;
-  for(int j=0;j<${QUIET};j++){vec4 q=quiet[j];vec2 o=max(max(q.xy-s,s-q.zw),0.);hush=min(hush,mix(.035,1.,smoothstep(0.,72.,length(o))));}
+  float hush=mix(shade(0,s),u>0.?shade(1,s):0.,e);
+  hush*=.25+.75*smoothstep(0.,190.,s.y);   // the menu
 
   float lit=max(p.w,0.), hot=smoothstep(1.,2.1,lit);
   // Close and far points fall out of focus: larger, softer, no brighter.
@@ -246,7 +261,7 @@ export function Crowd() {
     }
     gl.linkProgram(prog); gl.useProgram(prog);
     const at = (n: string) => gl.getUniformLocation(prog, n);
-    const U = { form: at("form"), P: at("P"), Q: at("Q"), quiet: at("quiet"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born") };
+    const U = { form: at("form"), P: at("P"), Q: at("Q"), S: at("S"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born") };
 
     const total = innerWidth < 768 ? 20000 : 46000;
     const seats = new Float32Array(total * 4);
@@ -272,10 +287,15 @@ export function Crowd() {
     };
 
     const els = STOPS.map((s) => document.querySelector<HTMLElement>(s.sel));
-    const hushEls = [...document.querySelectorAll<HTMLElement>(HUSH)];
     const peopleEl = document.querySelector<HTMLElement>("[data-people]");
-    const boxes: Box[] = STOPS.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
-    const quiet = new Float32Array(QUIET * 4), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
+    const copyEls = STOPS.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
+    const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = STOPS.map(empty), copies = STOPS.map(empty);
+    const measure = (el: HTMLElement | null, b: Box) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
+    };
+    const S = new Float32Array(8), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     let frame = 0, last = performance.now(), clock = 20, born = still ? 1 : 0, slow = 0, mid = -1, people = 8, beat = 9;
 
@@ -291,11 +311,7 @@ export function Crowd() {
       people = still ? p : damp(people, p, 6, dt);
       mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt);
 
-      els.forEach((el, k) => {
-        if (!el) return;
-        const r = el.getBoundingClientRect(), b = boxes[k];
-        b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
-      });
+      els.forEach((el, k) => measure(el, boxes[k]));
       const view = { W, H: vh, phone: W < 768, people };
       let k = 0, u = 0;
       for (let j = 0; j < STOPS.length; j++) {
@@ -307,21 +323,14 @@ export function Crowd() {
           u = clamp((mid - to) / Math.max(1, next - to));
         }
       }
+      const dim = 1 - (STOPS[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
       [k, Math.min(k + 1, STOPS.length - 1)].forEach((s, i) => {
-        const o = STOPS[s].at(boxes[s], view);
-        forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light], i * 4);
+        measure(copyEls[s], copies[s]);
+        const o = STOPS[s].at(boxes[s], view, copies[s]);
+        forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light * dim], i * 4); S.set(o.shade, i * 4);
       });
 
-      let n = 0;
-      quiet.fill(-9999);
-      for (const el of hushEls) {
-        if (n >= QUIET) break;
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > vh + 80 || !r.width) continue;
-        quiet.set([r.left, r.top, r.right, r.bottom], n++ * 4);
-      }
-
-      gl.uniform1iv(U.form, forms); gl.uniform4fv(U.P, P); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.quiet, quiet);
+      gl.uniform1iv(U.form, forms); gl.uniform4fv(U.P, P); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.S, S);
       gl.uniform2f(U.mouse, mouse.x, mouse.y); gl.uniform2f(U.beat, beat, clamp(1.2 - beat));
       gl.uniform1f(U.u, u); gl.uniform1f(U.t, clock); gl.uniform1f(U.born, born);
       gl.clear(gl.COLOR_BUFFER_BIT);

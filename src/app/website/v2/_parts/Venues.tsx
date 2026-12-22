@@ -17,10 +17,10 @@ export function Venues() {
   return (
     <section id="use-cases" aria-labelledby="v2-venues" className="cf-v2-venues">
       <Container>
-        <h2 id="v2-venues" data-quiet data-reveal className="cf-v2-venues-t">
+        <h2 id="v2-venues" data-reveal className="cf-v2-venues-t">
           If it sells time, it runs here.
         </h2>
-        <ul data-quiet>
+        <ul>
           {VENUES.map(({ name, sells, Icon }, i) => (
             <li key={name} data-reveal style={{ ...delay(i * 60), ["--i" as string]: i }}>
               <span className="cf-v2-venue-i">

@@ -22,7 +22,7 @@ export function Hero() {
       }}
     >
       <Container className="cf-v2-hero-in">
-        <div data-quiet className="cf-v2-hero-copy">
+        <div className="cf-v2-hero-copy">
           <h1 data-reveal className="cf-display">
             Run the places that sell time.
           </h1>

@@ -15,7 +15,8 @@ metal foil.
   place in the vertex shader from the form, the time and the scroll, so nothing is simulated or uploaded per frame. A pose is
   a form plus centre, size, tilt, fill and light, tied to a section in `STOPS`.
 - Points leave for the next shape at different moments and on a curve. The pointer parts the crowd. `cf-guest` sends a ripple
-  up the seats. The crowd goes dark behind text (`HUSH`) and the menu. A slow machine draws fewer points.
+  up the seats. Light falls off across the whole
+  screen towards the copy (`shade`) and dips between some shapes (`dip`). Never darken a box round text: it reads as a card. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.
