@@ -20281,3 +20281,5 @@ Owner feedback: great, but the background animation should be unique, smooth, mo
 - All movement is worked out on the graphics card; slow machines draw fewer points.
 
 Follow-up, same day: the crowd used to go dark in a box round each piece of text, which looked like a hidden card. The boxes are gone; light now falls off across the whole screen towards the copy. The photo credit moved onto the photo.
+
+The pricing shape was a set of glowing balls and looked out of place. It is now a theatre in the same seat lights: thirty rows, one lit per person on the slider.

@@ -4,7 +4,8 @@
 
 ## The idea
 Every point of light is a guest. One crowd of particles takes its seats in an arena with the product on its stage, then
-regroups down the page: rows of an open day, a rush through the logo, a gate round the till, one huddle per person selling,
+regroups down the page: rows of an open day, a rush through the logo, a gate round the till, a theatre that lights one row
+per person selling,
 a queue beside the questions, a clock behind the demo form and, at the end, a full house round your own counter. Grey seats
 are empty, ember ones are taken, white is the crowd wave. If a new shape cannot be explained as guests in a venue, leave it
 out: that is what keeps it from being a stock particle effect. Tried and dropped: strands, drawn tickets, line engraving,

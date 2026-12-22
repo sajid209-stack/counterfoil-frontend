@@ -5,19 +5,19 @@ import { clamp, damp, reduced } from "./useScrollRaf";
 
 /**
  * Every point of light is a guest. One crowd takes its seats in an arena behind the product, then regroups down the page:
- * rows of an open day, a rush through the logo, a gate round the till, one huddle per person selling, a queue, a clock, and
+ * rows of an open day, a rush through the logo, a gate round the till, a theatre with a lit row for each person selling, a queue, a clock, and
  * at the end a full house. Grey seats are empty; ember ones are taken.
  *
  * Each point works out its own place in the vertex shader, so nothing is simulated or uploaded per frame.
  */
-const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, tills: 4, queue: 5, clock: 6 } as const;
+const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6 } as const;
 type Pose = {
   form: number;
   /** Centre and size in px. */
   x: number; y: number; r: number;
   /** Radians. Pitch 0 faces the screen; about 1 looks down on it. */
   pitch: number; yaw: number; roll: number;
-  /** Share of the seats that are taken, or for the tills how many people sell. */
+  /** Share of the seats that are taken, or for the theatre how many rows. */
   fill: number;
   light: number;
   /** Where the light falls off towards the copy: dark at the first point, full at the second. */
@@ -82,7 +82,10 @@ const STOPS: Stop[] = [
   {
     sel: "#pricing", copy: ".cf-v2-headline",
     hold: (y, h, H) => [y + H * 0.25, y + H * 0.8],
-    at: (b, { W, phone, people }, c) => ({ shade: phone ? above(c, 60) : beside(c, 0.62, 1.15), form: FORM.tills, x: phone ? W * 0.86 : W / 2 + column(W) * 0.32, y: b.y + (phone ? 84 : 200), r: phone ? 84 : 158, pitch: 0.12, yaw: -0.22, roll: 0, fill: people, light: phone ? 0.42 : 0.5 }),
+    // It stands on the top edge of the panel. Below 1024px, on top of the heading.
+    at: (b, { W, phone, people }, c) => W < 1024
+      ? { shade: LIT, form: FORM.theatre, x: W * 0.62, y: c.y - 14, r: phone ? 190 : 300, pitch: 0.42, yaw: 0, roll: 0, fill: people, light: 0.8 }
+      : { shade: beside(c, 0.78, 1.25), form: FORM.theatre, x: W / 2 + column(W) * 0.27, y: c.y + c.h + 44, r: Math.min(column(W) * 0.4, 470), pitch: 0.5, yaw: 0, roll: 0, fill: people, light: 1 },
   },
   { sel: "#faq", copy: "h2", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }, c) => ({ shade: W < 1024 ? below(b, 60) : [0, c.y + c.h + 24, 0, c.y + c.h + 330], form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
   { sel: "#demo", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H }) => ({ shade: LIT, form: FORM.clock, x: W / 2, y: b.y + b.h * 0.5, r: Math.max(W * 0.33, Math.min(b.h * 0.5, H * 0.52)), pitch: 0, yaw: 0, roll: 0, fill: 0.7, light: 0.95 }) },
@@ -154,13 +157,17 @@ vec4 gate(float fill){
   float show=smoothstep(0.,.35,d)*smoothstep(1.,.9,d);
   return vec4(p,z,(through>0.?.9:step(fract(a.z*9.7),fill)*.7+run*1.5+.12)*show-(1.-show)*.5);
 }
-vec4 tills(float people){
-  float n=30., k=floor(a.x*n), on=clamp(people-k,0.,1.);
-  float r=sqrt((k+.5)/n), th=k*2.39996+t*.05;
-  // Each huddle is a small ball turning on its own.
-  float v=a.z*2.-1., o=a.y*TAU+t*(.5+.05*k), s=sqrt(1.-v*v), b=mix(.022,.115,on*(1.+.06*sin(t*1.3+k)));
-  vec3 p=vec3(cos(o)*s,v,sin(o)*s)*b*(.25+1.05*sqrt(fract(a.w*37.)));
-  return vec4(vec3(cos(th),sin(th),0.)*r*1.05+p,on*(.55+.65*smoothstep(.5,-1.,p.y/b))-(1.-on)*step(.12,a.w)*2.-step(.62,a.w)*4.);
+vec4 theatre(float people){
+  // Thirty rows, and one lights for each person selling. The newest row is the brightest.
+  float r=sqrt(mix(.075,1.,a.x)), row=min(floor((r-.274)/.726*30.),29.), k=row/29.;
+  float on=clamp(people-row,0.,1.), th=mix(3.02,6.40,a.y);
+  float aisle=abs(fract(a.y*9.)-.5);
+  // Empty seats are thinner, and the rows thin out at both ends.
+  if(aisle>.478||a.w>.34+.42*on||min(a.y,1.-a.y)*9.<fract(a.w*53.)) return vec4(0.,0.,0.,-1.);
+  r=.27+.73*k+(a.z-.5)*.006;
+  float edge=exp(-pow(row+1.-people,2.)*.9), pulse=pow(.5+.5*cos(k*5.-t*.8),30.)*on;
+  float y=-pow(k,1.3)*.34-.02*pulse;
+  return vec4(cos(th)*r*1.12,y,sin(th)*r,on*(.62+.24*sin(t*.9+a.w*40.)+.62*edge+.7*pulse));
 }
 vec4 queue(float fill){
   float s=fract(a.x+t*.012), lane=floor(a.w*7.)/6.-.5, y=(s-.5)*3.2;
@@ -184,7 +191,7 @@ vec4 clock(float fill){
 }
 vec4 place(int f,float fill){
   if(f==0) return arena(fill); if(f==1) return rows(fill); if(f==2) return rush(fill); if(f==3) return gate(fill);
-  if(f==4) return tills(fill); if(f==5) return queue(fill); return clock(fill);
+  if(f==4) return theatre(fill); if(f==5) return queue(fill); return clock(fill);
 }
 float shade(int i,vec2 s){
   vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
