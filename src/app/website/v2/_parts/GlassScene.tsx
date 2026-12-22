@@ -36,6 +36,10 @@ export function GlassScene() {
   return (
     <div ref={root} role="img" aria-label="Counterfoil at work: a phone at the gate lets a guest in, and the dashboard behind it counts them as arrived" className="cf-v2-glassy">
       <div className="cf-v2-win" aria-hidden>
+        {/* Clockwise. Tickets.tsx frosts whatever passes between these. */}
+        {[[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => (
+          <i key={`${x}${y}`} data-corner style={{ left: `${x}%`, top: `${y}%` }} />
+        ))}
         <div className="cf-v2-win-in">
           <aside>
             {/* eslint-disable-next-line @next/next/no-img-element */}

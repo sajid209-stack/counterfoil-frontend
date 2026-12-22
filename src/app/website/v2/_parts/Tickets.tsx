@@ -81,15 +81,28 @@ void main(){
 }`;
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 uv; in float shade; in float gloss; flat in vec4 k; uniform sampler2D tx; out vec4 o;
+in vec2 uv; in float shade; in float gloss; flat in vec4 k; uniform sampler2D tx; uniform vec2 pane[4]; uniform vec2 px; out vec4 o;
+// 1 behind the dashboard's glass: its four corners on screen, clockwise.
+float behind(){
+  vec2 p=vec2(gl_FragCoord.x,px.y-gl_FragCoord.y)/px.x; float d=1e4;
+  for(int i=0;i<4;i++){vec2 a=pane[i],e=pane[(i+1)%4]-a;d=min(d,(e.x*(p.y-a.y)-e.y*(p.x-a.x))/max(length(e),1.));}
+  return clamp(d+.5,0.,1.);
+}
 void main(){
+  float g=behind();
   vec4 t=textureLod(tx,uv,max(textureQueryLodish(uv),k.z*6.));
+  if(g>0.){
+    // Eight soft taps in a ring: a round blur, without the squares one coarse mip would show.
+    vec4 w=textureLod(tx,uv,5.); const float R=34./2048.;
+    for(int i=0;i<8;i++){float a=float(i)*.7854;w+=textureLod(tx,uv+vec2(cos(a),sin(a))*R,4.8);}
+    t=mix(t,w/9.,g);
+  }
   if(t.a<.004) discard;
   vec3 ink=t.rgb/max(t.a,.001);
   vec3 col=k.x>.5?mix(vec3(.105,.082,.068),vec3(1.,.29,.0),k.w)*(k.w>.02?mix(1.,shade,.9):shade)
                  :ink*vec3(.97,.93,.87)*shade;
   col+=gloss*(k.x>.5?vec3(.34,.17,.08)*k.w:vec3(.1));
-  float al=t.a*k.y*mix(1.,.62,k.z);
+  float al=t.a*k.y*mix(1.,.62,k.z)*mix(1.,.86,g);
   o=vec4(min(col,1.)*al,al);
 }`.replace("textureQueryLodish(uv)", "lod(uv)").replace("void main(){", `float lod(vec2 p){vec2 x=dFdx(p)*2048.,y=dFdy(p)*2048.;return max(0.,.5*log2(max(dot(x,x),dot(y,y)))-.35);}
 void main(){`);
@@ -140,6 +153,7 @@ export function Tickets() {
       canvas.width = Math.round(W * quality); canvas.height = Math.round(H * quality);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(gl.getUniformLocation(prog, "r"), W, H);
+      gl.uniform2f(gl.getUniformLocation(prog, "px"), canvas.width / W, canvas.height);
     };
 
     const els = FORMATIONS.map((f) => document.querySelector<HTMLElement>(f.sel));
@@ -148,6 +162,10 @@ export function Tickets() {
     // Words come first: over these, tickets all but disappear.
     const quiet = [...document.querySelectorAll<HTMLElement>("[data-quiet], #faq > div, #demo .cf-demo")];
     const hush = quiet.map(() => ({ x: 0, y: 0, r: 0, b: 0 }));
+    // The frost is done here, not with backdrop-filter: at high density Chrome stops blurring part-way across a pane
+    // this large once it is tilted. The corners are read from the page, so the frost leans with the glass.
+    const corners = [...document.querySelectorAll<HTMLElement>("[data-corner]")];
+    const pane = new Float32Array(8), paneAt = gl.getUniformLocation(prog, "pane");
     const p: Pose = blank();
     const order = Array.from({ length: max }, (_, i) => i);
     const mouse = { x: -9999, y: 0 };
@@ -170,6 +188,11 @@ export function Tickets() {
         const r = el.getBoundingClientRect();
         rects[k].x = r.left; rects[k].y = r.top; rects[k].w = r.width; rects[k].h = r.height;
       });
+      corners.forEach((el, j) => {
+        const c = el.getBoundingClientRect();
+        pane[j * 2] = c.left; pane[j * 2 + 1] = c.top;
+      });
+      gl.uniform2fv(paneAt, pane);
       quiet.forEach((el, j) => {
         const q = el.getBoundingClientRect();
         hush[j].x = q.left; hush[j].y = q.top; hush[j].r = q.right; hush[j].b = q.bottom;

@@ -20,7 +20,9 @@ tickets. They arrive whole, tear in two at the gate, and the stubs go on down th
 - `v2/_parts/stubs.ts`: pure maths, one function per formation, tied to section selectors. A new section adds one entry to
   `FORMATIONS`. `v2/_parts/Tickets.tsx`: WebGL2 instancing, no dependency, one texture printed at load from `LOGO_MARK`.
 - Words come first: tickets fade out over `[data-quiet]` areas.
-- `GlassScene.tsx` is drawn, not filmed, because a capture is opaque. No filter, mask or lasting opacity on its ancestors:
+- `GlassScene.tsx` is drawn, not filmed, because a capture is opaque. The dashboard's frost is done in the ticket shader
+  between its `[data-corner]` marks: Chrome drops `backdrop-filter` part-way across a large tilted pane at high density.
+  The small phone still uses `backdrop-filter`. No filter, mask or lasting opacity on its ancestors:
   that cuts `backdrop-filter` off from the canvas.
 
 ## Rules
