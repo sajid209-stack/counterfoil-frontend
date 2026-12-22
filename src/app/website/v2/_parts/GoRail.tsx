@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Section } from "../../_components/ui";
 import { Clip, Phone, Still } from "../../_components/media";
 import { Head } from "./Head";
-import { clamp, reduced, smooth, stickyProgress, useScrollRaf } from "./useScrollRaf";
+import { clamp, reduced, stickyProgress, useGlide } from "./useScrollRaf";
 
 const STEPS = [
   { title: "Sell", body: "Sessions, lanes, seats and passes from one screen. Sell in three taps.", shot: "go-sell", label: "Selling on the Counterfoil Go till: choosing a session and adding it to the cart" },
@@ -23,18 +23,19 @@ export function GoRail() {
   const steps = useRef<(HTMLLIElement | null)[]>([]);
   const fill = useRef<HTMLSpanElement>(null);
 
-  useScrollRaf(() => {
-    const p = reduced() ? 0 : stickyProgress(wrap.current);
-    // Each phone holds still for half its share of the scroll, then hands over.
+  useGlide(() => (reduced() ? 0 : stickyProgress(wrap.current)), (p) => {
+    // Each phone slows as it arrives and gathers speed as it leaves; it never quite stops, so nothing starts with a jerk.
     const at = p * (STEPS.length - 1);
-    const f = Math.floor(at) + smooth(0.28, 0.72, at % 1);
+    const f = at - Math.sin(at * Math.PI * 2) / (Math.PI * 2) * 0.85;
     const gap = Math.min(340, innerWidth * 0.34);
     phones.current.forEach((el, i) => {
       if (!el) return;
       const d = i - f;
       const near = clamp(1 - Math.abs(d), 0, 1);
       el.style.transform = `translate3d(${d * gap}px, ${(1 - near) * 26}px, 0) scale(${0.78 + near * 0.22})`;
-      el.style.opacity = String(d < 0 ? clamp(1 + d * 1.4) : 0.35 + near * 0.65);
+      // Solid at rest: the ones behind are in shade, not see-through.
+      el.style.opacity = String(d < 0 ? clamp(1.25 + d * 1.9) : clamp(2.4 - d));
+      el.style.setProperty("--shade", (d > 0 ? (1 - near) * 0.72 : 0).toFixed(3));
       el.style.zIndex = String(Math.round(near * 10));
     });
     const active = Math.round(f);
@@ -44,7 +45,7 @@ export function GoRail() {
       else el.removeAttribute("data-active");
     });
     if (fill.current) fill.current.style.transform = `scaleY(${p})`;
-  });
+  }, 7);
 
   return (
     <Section id="till" className="cf-v2-go">

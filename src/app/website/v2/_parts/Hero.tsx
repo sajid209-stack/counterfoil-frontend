@@ -3,17 +3,13 @@
 import { useRef } from "react";
 import { Container, LinkButton, delay } from "../../_components/ui";
 import { Magnetic } from "../../_components/motion";
-import { GlassScene } from "./GlassScene";
-import { reduced, useScrollRaf } from "./useScrollRaf";
+import { Scene } from "./Scene";
+import { reduced, useGlide } from "./useScrollRaf";
 
-/** The office and the gate as two sheets of glass. Tickets come in from the street behind them, tear at the gate, and
- *  leave their stubs to the page. Scrolling stands the window up; the pointer leans it a little. */
+/** The office and the gate, in front of the engraving. Each guest let in on the phone sends a glint round it. */
 export function Hero() {
   const scene = useRef<HTMLDivElement>(null);
-  useScrollRaf(() => {
-    const p = reduced() ? 0 : Math.min(1, scrollY / (innerHeight * 0.9));
-    scene.current?.style.setProperty("--p", p.toFixed(4));
-  });
+  useGlide(() => (reduced() ? 0 : Math.min(1, scrollY / (innerHeight * 0.9))), (p) => scene.current?.style.setProperty("--p", p.toFixed(4)));
   return (
     <section
       id="top"
@@ -46,7 +42,7 @@ export function Hero() {
           </p>
         </div>
         <div ref={scene} data-reveal style={delay(300)} className="cf-v2-scene">
-          <GlassScene />
+          <Scene />
         </div>
       </Container>
     </section>

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { LOGO_MARK } from "@/components/brand/logoArt";
-import { clamp, reduced, smooth, useScrollRaf } from "./useScrollRaf";
+import { clamp, reduced, smooth, useGlide } from "./useScrollRaf";
 
 const LINE = "A counterfoil is the half of the ticket you keep. Every sale leaves one.";
 /** Middle of the mark's solid body, in its own 70-unit box. Growing from here fills the screen before the torn edge does. */
@@ -16,25 +16,28 @@ export function Stub() {
   const path = useRef<SVGPathElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
 
-  useScrollRaf(() => {
+  useGlide(() => {
     const r = wrap.current?.getBoundingClientRect();
-    if (!r || !path.current) return;
-    const vw = document.documentElement.clientWidth;
+    if (!r) return 0;
     const vh = innerHeight;
     // Starts while the stage is still arriving, so the mark is already moving when it is first seen.
-    const p = reduced() ? 1 : clamp((vh * 0.62 - r.top) / (r.height - vh + vh * 0.62));
+    return reduced() ? 1 : clamp((vh * 0.4 - r.top) / (r.height - vh + vh * 0.4));
+  }, (p) => {
+    if (!path.current) return;
+    const vw = document.documentElement.clientWidth;
+    const vh = innerHeight;
     const s0 = 1.5;
     const s1 = Math.max(vw / 44, vh / 50);
-    const s = s0 * Math.pow(s1 / s0, smooth(0, 0.52, p));
+    const s = s0 * Math.pow(s1 / s0, smooth(0, 0.46, p));
     path.current.setAttribute("transform", `translate(${vw / 2} ${vh / 2}) scale(${s.toFixed(4)}) translate(${-CX} ${-CY})`);
     const n = words.current.length;
     words.current.forEach((w, i) => {
       if (!w) return;
-      const k = smooth(0.4 + (i / n) * 0.38, 0.5 + (i / n) * 0.38, p);
+      const k = smooth(0.36 + (i / n) * 0.32, 0.54 + (i / n) * 0.32, p);
       w.style.opacity = k.toFixed(3);
       w.style.transform = `translate3d(0, ${((1 - k) * 0.35).toFixed(3)}em, 0)`;
     });
-  });
+  }, 7);
 
   return (
     <section ref={wrap} id="plate" aria-label={LINE} className="cf-v2-stub">

@@ -37,6 +37,45 @@ export function useScrollRaf(cb: () => void) {
   }, []);
 }
 
+/** Moves `v` towards `to` at the same speed on any screen: `rate` is how eagerly, per second. */
+export const damp = (v: number, to: number, rate: number, dt: number) => to + (v - to) * Math.exp(-rate * dt);
+
+/** Like useScrollRaf, but `write` gets a value that glides to where `read` says it should be, so a scene tied to the
+ *  scroll never jumps with the wheel. Runs only while it is still settling. */
+export function useGlide(read: () => number, write: (v: number) => void, rate = 8) {
+  const latest = useRef({ read, write });
+  useEffect(() => {
+    latest.current = { read, write };
+  });
+  useEffect(() => {
+    const jump = reduced();
+    let frame = 0, last = 0;
+    let v = latest.current.read();
+    latest.current.write(v);
+    const run = (now: number) => {
+      const to = latest.current.read();
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+      last = now;
+      v = jump ? to : damp(v, to, rate, dt);
+      const done = Math.abs(to - v) < 0.0002;
+      if (done) v = to;
+      latest.current.write(v);
+      frame = done ? 0 : requestAnimationFrame(run);
+      if (done) last = 0;
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(run);
+    };
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    return () => {
+      removeEventListener("scroll", wake);
+      removeEventListener("resize", wake);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [rate]);
+}
+
 /** Progress 0..1 through a tall wrapper that holds a sticky stage. */
 export function stickyProgress(el: HTMLElement | null) {
   if (!el) return 0;

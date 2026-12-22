@@ -339,7 +339,8 @@ export function scrollToTarget(target: number | string | HTMLElement, offset = 0
  * Off under reduced motion; touch keeps native scrolling (Lenis default).
  * In-page `#anchor` links glide too.
  */
-export function SmoothScroll({ rootId }: { rootId: string }) {
+/** `glide`: the wheel eases continuously towards its target instead of playing a fixed 1.15s curve per notch. */
+export function SmoothScroll({ rootId, glide = false }: { rootId: string; glide?: boolean }) {
   useEffect(() => {
     const root = document.getElementById(rootId);
     if (!root) return;
@@ -375,7 +376,7 @@ export function SmoothScroll({ rootId }: { rootId: string }) {
     if (!reduce) {
       import("lenis").then(({ default: Lenis }) => {
         if (cancelled) return;
-        lenis = new Lenis({ duration: 1.15, easing: (x: number) => Math.min(1, 1.001 - Math.pow(2, -10 * x)), anchors: { offset: -72 }, autoRaf: false }) as unknown as LenisLike;
+        lenis = new Lenis({ ...(glide ? { lerp: 0.085 } : { duration: 1.15, easing: (x: number) => Math.min(1, 1.001 - Math.pow(2, -10 * x)) }), anchors: { offset: -72 }, autoRaf: false }) as unknown as LenisLike;
         lenis.on("scroll", (l) => {
           target = Math.max(-1, Math.min(1, l.velocity / 40));
         });
@@ -391,7 +392,7 @@ export function SmoothScroll({ rootId }: { rootId: string }) {
       lenisRef = null;
       document.documentElement.classList.remove("cf-lenis");
     };
-  }, [rootId]);
+  }, [rootId, glide]);
   return null;
 }
 

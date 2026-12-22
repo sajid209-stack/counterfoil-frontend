@@ -15,10 +15,9 @@ const top = Math.max(...POINTS.map((p) => p.value));
 const dots = POINTS.map((p, i) => [(i / (POINTS.length - 1)) * W, H - 6 - (p.value / top) * (H - 16)]);
 const line = dots.map(([x, y], i) => (i ? `C${((dots[i - 1][0] + x) / 2).toFixed(1)} ${dots[i - 1][1].toFixed(1)} ${((dots[i - 1][0] + x) / 2).toFixed(1)} ${y.toFixed(1)} ` : "M") + `${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
-/** The office and the gate as sheets of frosted glass, so the tickets passing behind them stay in view.
- *  Drawn, not filmed: a capture is opaque. Same demo venue and figures as the app; each guest let in on the phone
- *  is counted on the dashboard. */
-export function GlassScene() {
+/** The office and the gate, drawn rather than filmed so the engraving can show faintly through them. Same demo venue and
+ *  figures as the app; each guest let in on the phone is counted on the dashboard. */
+export function Scene() {
   const root = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -26,7 +25,10 @@ export function GlassScene() {
     let timer = 0;
     const io = new IntersectionObserver(([e]) => {
       clearInterval(timer);
-      if (e.isIntersecting) timer = window.setInterval(() => setN((v) => (v + 1) % (SOLD - FIRST + 1)), 2300);
+      if (e.isIntersecting) timer = window.setInterval(() => {
+        setN((v) => (v + 1) % (SOLD - FIRST + 1));
+        dispatchEvent(new Event("cf-guest"));
+      }, 3600);
     });
     if (root.current) io.observe(root.current);
     return () => { io.disconnect(); clearInterval(timer); };
@@ -36,7 +38,7 @@ export function GlassScene() {
   return (
     <div ref={root} role="img" aria-label="Counterfoil at work: a phone at the gate lets a guest in, and the dashboard behind it counts them as arrived" className="cf-v2-glassy">
       <div className="cf-v2-win" aria-hidden>
-        {/* Clockwise. Tickets.tsx frosts whatever passes between these. */}
+        {/* Clockwise. Engraving.tsx softens its lines between these. */}
         {[[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => (
           <i key={`${x}${y}`} data-corner style={{ left: `${x}%`, top: `${y}%` }} />
         ))}
