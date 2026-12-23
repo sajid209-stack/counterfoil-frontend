@@ -353,7 +353,10 @@ export function Nav() {
     const w = c.offsetWidth;
     const h = Math.min(c.offsetHeight, Math.max(240, window.innerHeight - nr.bottom - 40));
     const cx = tr.left + tr.width / 2 - nr.left;
-    const x = clamp(cx - w / 2, Math.min(0, nr.width - w), Math.max(0, nr.width - w));
+    // v2 keeps the panel on the page's grid: the open bar carries the margins as padding, the pill already ends on them.
+    const pad = nav.closest(".cf-v2") && nav.dataset.pill !== "true" ? parseFloat(getComputedStyle(nav).paddingLeft) : 0;
+    const inset = clamp(pad, 0, Math.max(0, (nr.width - w) / 2));
+    const x = w > nr.width ? (nr.width - w) / 2 : clamp(cx - w / 2, inset, nr.width - w - inset);
     pop.style.setProperty("--nv-w", `${w}px`);
     pop.style.setProperty("--nv-h", `${h}px`);
     pop.style.setProperty("--nv-x", `${x}px`);

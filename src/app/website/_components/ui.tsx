@@ -11,7 +11,7 @@ export const delay = (ms: number) => ({ "--cf-delay": `${ms}ms` }) as CSSPropert
 
 /** The one column: 1200px with a 20px gutter on phones, 32px from md. */
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-[1264px] px-5 md:px-8", className)}>{children}</div>;
+  return <div className={cn("cf-box mx-auto w-full max-w-[1264px] px-5 md:px-8", className)}>{children}</div>;
 }
 
 /** A band of the page. `raise` is the one slightly lifted band. */

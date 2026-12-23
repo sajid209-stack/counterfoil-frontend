@@ -30,7 +30,7 @@ metal foil.
 - `GoRail.tsx`: one real sale on the tablet till, played by the scroll: `SCREENS` holds when each capture shows, where the
   view leans in and where the finger taps. Then a phone scans at the gate. Captures are `till-1` to `till-7` and `till-gate`;
   retake them together, as one sale, or the amounts stop matching. Below 768px it is a row of phones to swipe.
-  The words take a third of the width, so the title stays on two lines. Keep the tablet near half the screen: any larger and
+  Keep the tablet near half the screen: any larger and
   it hides the crowd's gate behind it. The detail steps lean in to
   stay readable at that size.
 - `Rails.tsx`: Counterfoil Rails for venues. The section holds still while one booking rides four stations: list, sell, admit,
@@ -48,6 +48,11 @@ metal foil.
   puts letters first, so a machine that draws fewer points still gets the whole name. Without WebGL it is plain text.
 
 ## Rules
+- **One grid.** 12 columns, 24px apart, centred, the same margin left and right: 20px on phones, 32px on tablets, then 32px
+  growing to 88px, and never wider than 1560px. The tokens are `--grid-*` at the top of `v2.css`. `Container` puts a section
+  on it; sections with words and a screen use columns 1 to 5 and 6 to 12. Never set a section's own max width or side
+  padding, and never use `100vw` to break out (it counts the scrollbar and pushes things off centre). Only light, and a
+  screen on its way in or out, may cross the margins. `column()` in `Crowd.tsx` does the same sums, so change both together.
 - `main`, the footer and the crowd stay at `opacity: 0.999`. At 1, some graphics cards smear old text over the page while
   it scrolls. Test browsers do not show it.
 - Screens are solid. The hero window lets 12% through and nothing else is see-through.

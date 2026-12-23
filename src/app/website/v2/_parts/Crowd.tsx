@@ -39,7 +39,8 @@ type Stop = {
 
 /** Where the top of a pinned stage is while its tall wrapper scrolls past. */
 const pinned = (b: Box, H: number) => (b.y > 0 ? b.y : Math.min(0, b.y + b.h - H));
-const column = (W: number) => Math.min(W - 64, 1200);
+/** How wide the page's grid is: the same sums as `--grid-m` and `--grid-w` in v2.css. */
+const column = (W: number) => Math.min(W - 2 * (W < 768 ? 20 : W < 1024 ? 32 : clamp(W * 0.08 - 50, 32, 88)), 1560);
 
 /* The light falls off across the whole screen, as it would from a lamp. Never darken a box round the text: it reads as a card. */
 const LIT: Shade = [0, -99999, 0, -90000];
@@ -108,7 +109,7 @@ const STOPS: Stop[] = [
     // A full house round your own counter. Stacked below 1024px, so there it goes behind the lower half.
     at: (b, { W, H }, c) => W < 1024
       ? { shade: below(c, 190), form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
-      : { shade: beside(c, 0.72, 1.45), form: FORM.arena, x: W / 2 + 0.285 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
+      : { shade: beside(c, 0.92, 1.5), form: FORM.arena, x: W / 2 + 0.25 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
   },
   {
     // The last seats: empty ones in grey, and the taken ones light up from left to right as the page runs out.
@@ -118,7 +119,7 @@ const STOPS: Stop[] = [
   },
 ];
 
-const nameWidth = (W: number) => Math.min(W - 40, 1560);
+const nameWidth = column;
 /**
  * Seats on a grid for the name, in units of half its width: x, y and 1 for a seat in a letter, 0 for one outside, -1 for a
  * guest without a seat. Letters come first, so a slow machine that draws fewer points still spells the whole name.

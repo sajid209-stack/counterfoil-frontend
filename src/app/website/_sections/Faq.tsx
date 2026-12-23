@@ -30,7 +30,7 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <Section id="faq">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+      <div className="cf-faq-grid grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
         <div>
           <p data-reveal className="cf-eyebrow mb-5">
             FAQ

@@ -20399,3 +20399,10 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 
 - The calendar smeared the way the venue panels had. All content is now blended over the moving background as one sheet, so
   no solid panel can stop the background being repainted, now or later.
+
+## Website v2: one grid for the whole page (2026-12-23)
+
+- Every section, the menu and the footer now sit on one centred 12-column grid with equal margins. Before, the text started
+  far in on wide screens while the screens ran close to, or off, the right edge.
+- The hero dashboard, the marketplace panel and the deck end on the grid's right edge. The hero phone is smaller, so more of
+  the dashboard's menu shows. The crowd's shapes moved with the grid; how they move is unchanged. v1 is not affected.

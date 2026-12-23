@@ -44,7 +44,7 @@ export function Venues() {
       if (!el) return;
       const wide = innerWidth >= 1024;
       const W = el.clientWidth;
-      const full = Math.min(620, W * (W < 1080 ? 0.42 : 0.5));
+      const full = Math.min(720, W * (W < 1080 ? 0.42 : 0.48));
       const slim = (W - full - GAP * (VENUES.length - 1)) / (VENUES.length - 1);
       el.style.setProperty("--full", `${full}px`);
       let x = 0;
