@@ -30,7 +30,8 @@ metal foil.
 - `GoRail.tsx`: one real sale on the tablet till, played by the scroll: `SCREENS` holds when each capture shows, where the
   view leans in and where the finger taps. Then a phone scans at the gate. Captures are `till-1` to `till-7` and `till-gate`;
   retake them together, as one sale, or the amounts stop matching. Below 768px it is a row of phones to swipe.
-  Keep the tablet at about 82% of its column: any larger and it hides the crowd's gate behind it. The detail steps lean in to
+  The words take a third of the width, so the title stays on two lines. Keep the tablet near half the screen: any larger and
+  it hides the crowd's gate behind it. The detail steps lean in to
   stay readable at that size.
 - `Rails.tsx`: Counterfoil Rails for venues. The section holds still while one booking rides four stations: list, sell, admit,
   get paid. `data-travel` drives both the stations and the crowd's `rails` form: tracks that part between stations and meet at

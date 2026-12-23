@@ -20392,3 +20392,5 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 
 - The tablet is about 18% smaller and centred on the light behind it, so roughly twice as much of the motion shows. Detail
   steps lean in closer to stay readable, and the gate phone scales with the tablet.
+
+- The title and lead beside it are wider and sit on two lines each, with more room above the steps.

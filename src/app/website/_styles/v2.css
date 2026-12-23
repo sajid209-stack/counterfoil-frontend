@@ -202,10 +202,10 @@
 /* ── go: one sale on the tablet, then a phone at the gate ── */
 @media (min-width: 768px) { .cf-v2 .cf-v2-go { padding: 0; } }
 .cf-v2-go-wrap { --lie: 0; --gate: 0; position: relative; height: 620vh; width: 100vw; margin-left: calc(50% - 50vw); }
-.cf-v2-go-stick { position: sticky; top: 0; display: grid; height: 100vh; min-height: 640px; grid-template-columns: minmax(240px, 25%) minmax(0, 1fr); align-items: center; gap: clamp(32px, 4vw, 72px); overflow: hidden; padding: 72px max(32px, calc((100vw - 1264px) / 2 - 150px)) 0 max(32px, calc((100vw - 1264px) / 2 + 32px)); }
-.cf-v2-go-left .cf-lead { max-width: 300px; font-size: 17px; }
-@media (min-width: 1100px), (min-width: 768px) and (orientation: landscape) { .cf-v2 .cf-v2-go-left .cf-h2 { font-size: clamp(32px, 3vw, 46px); } }
-.cf-v2-go-text { display: flex; gap: 22px; margin-top: 30px; }
+.cf-v2-go-stick { position: sticky; top: 0; display: grid; height: 100vh; min-height: 640px; grid-template-columns: minmax(300px, 34%) minmax(0, 1fr); align-items: center; gap: clamp(32px, 4vw, 72px); overflow: hidden; padding: 72px max(32px, calc((100vw - 1264px) / 2 - 150px)) 0 max(32px, calc((100vw - 1264px) / 2 + 32px)); }
+.cf-v2-go-left .cf-lead { max-width: 420px; font-size: 17px; text-wrap: balance; }
+@media (min-width: 1100px), (min-width: 768px) and (orientation: landscape) { .cf-v2 .cf-v2-go-left .cf-h2 { font-size: clamp(32px, 3.3vw, 54px); } }
+.cf-v2-go-text { display: flex; gap: 22px; margin-top: 44px; }
 .cf-v2-go-bar { width: 2px; flex-shrink: 0; border-radius: 2px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
 .cf-v2-go-bar > span { display: block; height: 100%; transform-origin: top; transform: scaleY(0); background: var(--cf-accent); }
 .cf-v2-go-text h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--cf-faint); transition: color 400ms var(--cf-ease); }
@@ -214,12 +214,12 @@
 /* A grid row opens to exactly the text's height, however many lines it takes. */
 .cf-v2-go-text li { display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 520ms var(--cf-ease); }
 .cf-v2-go-text li[data-active] { grid-template-rows: auto 1fr; }
-.cf-v2-go-text p { max-width: 19rem; min-height: 0; overflow: hidden; font-size: 15px; line-height: 1.5; color: var(--cf-body); opacity: 0; transition: opacity 400ms var(--cf-ease); }
+.cf-v2-go-text p { max-width: 22rem; min-height: 0; text-wrap: pretty; overflow: hidden; font-size: 15px; line-height: 1.5; color: var(--cf-body); opacity: 0; transition: opacity 400ms var(--cf-ease); }
 .cf-v2-go-text li[data-active] p { opacity: 1; }
 .cf-v2-go-text p::after { content: ""; display: block; height: 10px; }
 
 /* Small enough for the light to show all round it, and on the same centre. The phone is sized from the tablet. */
-.cf-v2-go-counter { position: relative; justify-self: end; width: min(82%, calc((100vh - 168px) * 1.16)); perspective: 1800px; }
+.cf-v2-go-counter { position: relative; justify-self: end; width: min(94%, calc((100vh - 168px) * 1.16)); perspective: 1800px; }
 .cf-v2-tab { position: relative; padding: 11px; border-radius: 30px; background: #0c0c0b; box-shadow: 0 0 0 1.5px #45433e, 0 0 0 3px #1a1917, 0 30px 60px -36px #000; transform-origin: 50% 100%; transform: translate3d(calc(var(--gate) * -4%), calc(var(--lie) * 90px), 0) rotateX(calc(var(--lie) * 34deg)) scale(calc(1 - var(--lie) * 0.08 - var(--gate) * 0.05)); will-change: transform; opacity: 0.999; /* never solid cover: see Venues.tsx */ }
 .cf-v2-tab::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 3.5px; width: 4px; height: 4px; border-radius: 50%; background: #24231f; }
 .cf-v2-tab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #0a0a09; opacity: calc(var(--gate) * 0.5); pointer-events: none; }
