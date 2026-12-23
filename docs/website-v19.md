@@ -43,6 +43,9 @@ metal foil.
 - `Index.tsx`: six details as a deck of screens. The section holds still; the front screen is whole when it arrives, the
   camera moves in on the detail the text names, then it tips away. Titles turn on a reel beside it and can be clicked. Zoom
   points land on a panel's edge, never through a menu. Below 1024px, and with reduced motion, the same six are cards.
+  The storefront captures (`web-storefront-dark`, `web-m-storefront-dark`) are the live `/s/lalbagh-fort` page in the
+  product's own dark style, taken from the dev server with `?ps={"background":"#181715","primary":"#d43e00"}` at an open
+  hour. Keep that accent: the brighter ember puts black letters on the button.
 - `Close.tsx`: name a venue and see its counter; the name goes to `/sign-up?business=`. Photos carry their credit.
 - `Foot.tsx`: links without lines or pills; pointing at one dims the rest. Under them the crowd spells the name on a grid of
   seats: grey is empty, ember is taken, filling left to right as the page runs out. `nameSeats` samples the real typeface and

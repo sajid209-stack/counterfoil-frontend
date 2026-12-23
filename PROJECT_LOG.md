@@ -20411,3 +20411,8 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 
 - The till's title, lead and step texts now fill their five columns, so there is no empty band before the light. The title
   and lead say a little more, and the title stays on two lines from 1024px up.
+
+## Website v2: the storefront in dark (2026-12-23)
+
+- The details deck shows the public storefront in its dark style, on desktop and phone, instead of the white page. Both are
+  new captures of the real page. v1 keeps the light ones.

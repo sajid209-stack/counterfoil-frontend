@@ -23,7 +23,7 @@ type Row = {
 };
 
 const ROWS: readonly Row[] = [
-  { title: "Your own online storefront", body: "A booking page in your venue's name, on the same live availability.", still: "web-storefront", alt: "A venue's public storefront with Book tickets and opening hours", zoom: 1.18, x: 0.5, y: 0, small: "web-m-storefront" },
+  { title: "Your own online storefront", body: "A booking page in your venue's name, on the same live availability.", still: "web-storefront-dark", alt: "Lalbagh Fort's public storefront in its dark style: open now, Book tickets, and eight things to book", zoom: 1.18, x: 0.5, y: 0, small: "web-m-storefront-dark" },
   { title: "Refunds on the spot", body: "Choose who can refund without asking, booking by booking.", still: "os-refund-spot", alt: "The refund setting on a booking, with who may refund without asking", zoom: 1.6, x: 0.88, y: 0.42, small: "os-refund-spot-crop" },
   { title: "The office in your pocket", body: "Approve a refund, move a booking or call a guest from anywhere.", still: "os-m-refund", alt: "Counterfoil OS on a phone: a refund request with buttons to refund or decline it", phone: true, zoom: 1, x: 0, y: 0 },
   { title: "Write-offs with a second check", body: "Large balances need another manager.", still: "os-writeoff", alt: "The write-off screen clearing old balances", zoom: 1.96, x: 1, y: 0.06, right: true },
