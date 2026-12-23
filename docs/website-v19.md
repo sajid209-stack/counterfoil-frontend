@@ -48,6 +48,8 @@ metal foil.
   puts letters first, so a machine that draws fewer points still gets the whole name. Without WebGL it is plain text.
 
 ## Rules
+- `main`, the footer and the crowd stay at `opacity: 0.999`. At 1, some graphics cards smear old text over the page while
+  it scrolls. Test browsers do not show it.
 - Screens are solid. The hero window lets 12% through and nothing else is see-through.
 - Never a black logo on the primary. Only large white type sits on ember (3.5:1).
 - No label above headings, gradient text, decorative numbers, loader or marquee.

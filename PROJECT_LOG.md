@@ -20394,3 +20394,8 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
   steps lean in closer to stay readable, and the gate phone scales with the tablet.
 
 - The title and lead beside it are wider and sit on two lines each, with more room above the steps.
+
+### Fix: smearing, for the whole page (2026-12-23)
+
+- The calendar smeared the way the venue panels had. All content is now blended over the moving background as one sheet, so
+  no solid panel can stop the background being repainted, now or later.
