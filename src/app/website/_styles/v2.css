@@ -218,28 +218,28 @@
 .cf-v2-go-text li[data-active] p { opacity: 1; }
 .cf-v2-go-text p::after { content: ""; display: block; height: 10px; }
 
-.cf-v2-go-counter { position: relative; display: grid; justify-items: center; perspective: 1800px; }
-.cf-v2-tab { position: relative; width: min(100%, calc((100vh - 168px) * 1.42)); padding: 13px; border-radius: 34px; background: #0c0c0b; box-shadow: 0 0 0 1.5px #45433e, 0 0 0 3px #1a1917, 0 60px 120px -40px #000; transform-origin: 50% 100%; transform: translate3d(calc(var(--gate) * -4%), calc(var(--lie) * 90px), 0) rotateX(calc(var(--lie) * 34deg)) scale(calc(1 - var(--lie) * 0.08 - var(--gate) * 0.05)); will-change: transform; opacity: 0.999; /* never solid cover: see Venues.tsx */ }
-.cf-v2-tab::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 4.5px; width: 5px; height: 5px; border-radius: 50%; background: #24231f; }
+/* Small enough for the light to show all round it, and on the same centre. The phone is sized from the tablet. */
+.cf-v2-go-counter { position: relative; justify-self: end; width: min(82%, calc((100vh - 168px) * 1.16)); perspective: 1800px; }
+.cf-v2-tab { position: relative; padding: 11px; border-radius: 30px; background: #0c0c0b; box-shadow: 0 0 0 1.5px #45433e, 0 0 0 3px #1a1917, 0 30px 60px -36px #000; transform-origin: 50% 100%; transform: translate3d(calc(var(--gate) * -4%), calc(var(--lie) * 90px), 0) rotateX(calc(var(--lie) * 34deg)) scale(calc(1 - var(--lie) * 0.08 - var(--gate) * 0.05)); will-change: transform; opacity: 0.999; /* never solid cover: see Venues.tsx */ }
+.cf-v2-tab::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 3.5px; width: 4px; height: 4px; border-radius: 50%; background: #24231f; }
 .cf-v2-tab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #0a0a09; opacity: calc(var(--gate) * 0.5); pointer-events: none; }
-.cf-v2-tab-screen { position: relative; aspect-ratio: 1194 / 834; overflow: hidden; border-radius: 22px; background: #141412; }
+.cf-v2-tab-screen { position: relative; aspect-ratio: 1194 / 834; overflow: hidden; border-radius: 20px; background: #141412; }
 .cf-v2-tab-view { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .cf-v2-tab-view img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cf-v2-tab-finger { position: absolute; width: 46px; height: 46px; border-radius: 50%; opacity: 0; background: rgb(255 255 255 / 0.28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85), 0 6px 20px rgb(0 0 0 / 0.45); }
+.cf-v2-tab-finger { position: absolute; width: 38px; height: 38px; border-radius: 50%; opacity: 0; background: rgb(255 255 255 / 0.28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85), 0 6px 20px rgb(0 0 0 / 0.45); }
 .cf-v2-go-phone { position: absolute; right: 0; bottom: -3%; width: min(27%, 262px); visibility: hidden; opacity: calc(var(--gate) * 1.6); transform: translate3d(calc((1 - var(--gate)) * 46%), calc((1 - var(--gate)) * 26%), 0) rotate(calc((1 - var(--gate)) * 7deg)); will-change: transform; }
 .cf-v2-go-phone > div { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 40px 90px -10px #000; }
 @media (min-width: 768px) and (max-width: 1099px) and (orientation: portrait) {
   .cf-v2-go-left .cf-lead { max-width: 560px; }
   .cf-v2-go-stick { grid-template-columns: 1fr; align-content: center; gap: 32px; }
   .cf-v2-go-left { display: contents; }
-  .cf-v2-go-counter { order: 1; }
+  .cf-v2-go-counter { order: 1; justify-self: center; width: min(84%, calc((100vh - 470px) * 1.2)); min-width: 460px; }
   .cf-v2-go-text { order: 2; margin: 0; }
   .cf-v2-go-bar { display: none; }
   .cf-v2-go-text ol { display: grid; width: 100%; grid-template-columns: repeat(5, 1fr); gap: 16px; }
   .cf-v2-go-text li, .cf-v2-go-text li[data-active] { grid-template-rows: auto auto; }
   .cf-v2-go-text h3 { font-size: 16px; }
   .cf-v2-go-text p { font-size: 13px; opacity: 0.7; }
-  .cf-v2-tab { width: min(100%, calc((100vh - 470px) * 1.42)); min-width: 460px; }
 }
 .cf-v2-go-swipe { display: flex; gap: 20px; margin: 40px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; scrollbar-width: none; }
 .cf-v2-go-swipe::-webkit-scrollbar { display: none; }

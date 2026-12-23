@@ -19,11 +19,11 @@ const STEPS = [
 /* What the tablet shows. `zoom` leans in at `x`, looking from `y` down to `end`; `tap` is where a finger lands just before the next screen. */
 const SCREENS: { at: number; zoom: number; x: number; y: number; end: number; tap?: [number, number] }[] = [
   { at: 0, zoom: 1, x: 0.5, y: 0.5, end: 0.5, tap: [0.31, 0.79] },
-  { at: 0.1, zoom: 1.14, x: 0.55, y: 0.1, end: 1, tap: [0.603, 0.951] },
+  { at: 0.1, zoom: 1.34, x: 0.55, y: 0.1, end: 1, tap: [0.603, 0.951] },
   { at: 0.2, zoom: 1, x: 0.5, y: 0.5, end: 0.5, tap: [0.83, 0.4] },
-  { at: 0.32, zoom: 1.22, x: 1, y: 0.2, end: 1, tap: [0.875, 0.931] },
-  { at: 0.44, zoom: 1.18, x: 1, y: 0, end: 1, tap: [0.835, 0.955] },
-  { at: 0.55, zoom: 1.22, x: 1, y: 0, end: 1, tap: [0.835, 0.96] },
+  { at: 0.32, zoom: 1.46, x: 1, y: 0.2, end: 1, tap: [0.875, 0.931] },
+  { at: 0.44, zoom: 1.42, x: 1, y: 0, end: 1, tap: [0.835, 0.955] },
+  { at: 0.55, zoom: 1.46, x: 1, y: 0, end: 1, tap: [0.835, 0.96] },
   { at: 0.67, zoom: 1, x: 0.5, y: 0.5, end: 0.5 },
 ];
 const FADE = 0.016;
