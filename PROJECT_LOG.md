@@ -20406,3 +20406,8 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
   far in on wide screens while the screens ran close to, or off, the right edge.
 - The hero dashboard, the marketplace panel and the deck end on the grid's right edge. The hero phone is smaller, so more of
   the dashboard's menu shows. The crowd's shapes moved with the grid; how they move is unchanged. v1 is not affected.
+
+## Website v2: wider words beside the till (2026-12-23)
+
+- The till's title, lead and step texts now fill their five columns, so there is no empty band before the light. The title
+  and lead say a little more, and the title stays on two lines from 1024px up.

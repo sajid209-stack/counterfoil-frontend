@@ -30,6 +30,7 @@ metal foil.
 - `GoRail.tsx`: one real sale on the tablet till, played by the scroll: `SCREENS` holds when each capture shows, where the
   view leans in and where the finger taps. Then a phone scans at the gate. Captures are `till-1` to `till-7` and `till-gate`;
   retake them together, as one sale, or the amounts stop matching. Below 768px it is a row of phones to swipe.
+  The title and lead fill columns 1 to 5, the title on two lines; a longer title needs a smaller size to stay there.
   Keep the tablet near half the screen: any larger and
   it hides the crowd's gate behind it. The detail steps lean in to
   stay readable at that size.

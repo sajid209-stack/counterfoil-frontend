@@ -28,8 +28,8 @@ const SCREENS: { at: number; zoom: number; x: number; y: number; end: number; ta
 ];
 const FADE = 0.016;
 
-const TITLE = "A till that keeps up with the queue.";
-const LEAD = "Counterfoil Go turns any tablet or phone into a full till. Free with every plan.";
+const TITLE = "A till that keeps up with the queue, on any device.";
+const LEAD = "Counterfoil Go turns any tablet or phone into a full till. Sell, book, take payment and scan at the gate. Free with every plan.";
 
 /** Pinned from 768px: scrolling plays one sale on the tablet, then a phone steps in to scan the ticket at the gate. */
 export function GoRail() {

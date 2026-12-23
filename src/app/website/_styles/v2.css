@@ -242,6 +242,13 @@
 .cf-v2-go-text p { max-width: 22rem; min-height: 0; text-wrap: pretty; overflow: hidden; font-size: 15px; line-height: 1.5; color: var(--cf-body); opacity: 0; transition: opacity 400ms var(--cf-ease); }
 .cf-v2-go-text li[data-active] p { opacity: 1; }
 .cf-v2-go-text p::after { content: ""; display: block; height: 10px; }
+/* The words fill their five columns, so no empty band is left between them and the light. */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1100px) {
+  .cf-v2 .cf-v2-go-left .cf-v2-headline, .cf-v2 .cf-v2-go-left .cf-lead { max-width: none; }
+  .cf-v2 .cf-v2-go-left .cf-h2 { max-width: none; font-size: clamp(30px, 3.1vw, 55px); }
+  .cf-v2 .cf-v2-go-left .cf-lead { font-size: clamp(16px, 1.15vw, 20px); }
+  .cf-v2 .cf-v2-go-text p { max-width: none; font-size: clamp(14px, 0.95vw, 17px); }
+}
 
 /* Small enough for the light to show all round it, and on the same centre. The phone is sized from the tablet. */
 .cf-v2-go-counter { position: relative; justify-self: end; width: min(94%, calc((100vh - 168px) * 1.16)); perspective: 1800px; }
