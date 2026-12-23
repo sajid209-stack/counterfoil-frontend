@@ -61,7 +61,7 @@ const STOPS: Stop[] = [
     sel: "#office", copy: ".cf-v2-headline",
     // Not before the line of venues has gone by.
     hold: (y, h, H) => [y + H * 0.44, y + H * 0.98],
-    at: (b, { W, H, phone }, c) => ({ shade: phone ? above(c, 90) : beside(c, 0.62, 1.3), form: FORM.rows, x: W * (phone ? 0.9 : 0.8), y: b.y + H * (phone ? 0.12 : 0.13), r: Math.max(W * 0.4, 260), pitch: 0.7, yaw: -0.45, roll: 0.06, fill: 0.55, light: phone ? 0.6 : 0.9 }),
+    at: (b, { W, H, phone }, c) => ({ shade: phone ? above(c, 90) : beside(c, 0.94, 1.45), form: FORM.rows, x: W * (phone ? 0.9 : 0.8), y: b.y + H * (phone ? 0.12 : 0.13), r: Math.max(W * 0.4, 260), pitch: 0.7, yaw: -0.45, roll: 0.06, fill: 0.55, light: phone ? 0.6 : 0.9 }),
   },
   {
     sel: "#plate",

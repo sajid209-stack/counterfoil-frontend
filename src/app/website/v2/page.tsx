@@ -6,7 +6,7 @@ import { Demo } from "../_sections/Demo";
 import { Crowd } from "./_parts/Crowd";
 import { Hero } from "./_parts/Hero";
 import { Venues } from "./_parts/Venues";
-import { Day } from "./_parts/Day";
+import { Office } from "./_parts/Office";
 import { Stub } from "./_parts/Stub";
 import { GoRail } from "./_parts/GoRail";
 import { Rails } from "./_parts/Rails";
@@ -34,7 +34,7 @@ export default function WebsiteV2() {
       <main>
         <Hero />
         <Venues />
-        <Day />
+        <Office />
         <Stub />
         <GoRail />
         <Rails />

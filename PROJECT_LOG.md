@@ -20416,3 +20416,10 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 
 - The details deck shows the public storefront in its dark style, on desktop and phone, instead of the white page. Both are
   new captures of the real page. v1 keeps the light ones.
+
+## Website v2: the OS in short (2026-12-23)
+
+- The full week calendar, the chart and the three counters under it are gone. In their place are five working parts of the
+  dashboard on three equal columns, one screen tall: today's bookings, approvals, sales by the hour, latest orders, activity.
+- They share one state: tap a free time and the booking lands in the sales, orders and activity; approve a refund and the
+  order changes. `Day.tsx` and `WeekCalendar.tsx` were removed; the app's own calendar is untouched.

@@ -24,9 +24,11 @@ metal foil.
   are painted with the page: no `will-change`, 3D transform or `clip-path`. As clipped layers they smeared the page while
   scrolling on machines with a graphics card, which a test browser does not show. The photos are Creative Commons (`public/demo/pages/CREDITS.md`), so the
   credit on each one has to stay.
-- `WeekCalendar.tsx`: the app's own `WeekGrid` with demo bookings, not a drawing of it. Drag to book or hold, drag a booking
-  to move it. It drags out one booking by itself, then waits. `WeekGrid` gives `onCreate` an hour on phones and minutes on
-  the grid. It shows whole, so the page never gets stuck scrolling inside it. Loaded as its own file.
+- `Office.tsx`: Counterfoil OS in short, as five parts of the real dashboard (today, waiting for you, sales, orders,
+  activity) in the app's own tokens, buttons and block colours. One reducer holds the day, so a booking or an answer shows in
+  every part it touches, and each part's edge lights once as the news arrives (`told`). `DAY` plays a few events while the
+  section is in view, waits while the mouse is on it, then stops. Keep it to one screen and keep the sums true: orders,
+  prices, guests and sales all come from the same demo day. Do not bring the full week calendar back.
 - `GoRail.tsx`: one real sale on the tablet till, played by the scroll: `SCREENS` holds when each capture shows, where the
   view leans in and where the finger taps. Then a phone scans at the gate. Captures are `till-1` to `till-7` and `till-gate`;
   retake them together, as one sale, or the amounts stop matching. Below 768px it is a row of phones to swipe.
