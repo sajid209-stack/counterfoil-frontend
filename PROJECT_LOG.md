@@ -20375,3 +20375,10 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
   for marketplaces that links to `/rails` and the integration guide.
 - Platform menu (desktop and phone) has a Counterfoil Rails section, on both versions of the site; the footer links to it too.
 - Copy follows the owner's Rails brief. Partner names, internals and switched-off features are left out on purpose.
+
+## Website v2: venues, calendar and till redesigned (2026-12-23)
+
+- Venues: a strip of photos that open one at a time, each with something the demo till really sells, in place of eight icons.
+- The day is now the week: the app's own calendar component runs on the page. Visitors can book, hold and move bookings.
+- Till: one real sale on the tablet (tickets, a lane booked by dragging, cash, QR tickets), then a phone at the gate.
+- The background motion was not changed.

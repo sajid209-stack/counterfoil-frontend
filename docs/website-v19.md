@@ -20,6 +20,15 @@ metal foil.
   screen towards the copy (`shade`) and dips between some shapes (`dip`). Never darken a box round text: it reads as a card. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
+- `Venues.tsx`: eight kinds of venue as photos, one open at a time, each with a product and price from the demo till. Panels
+  are only moved and clipped, never laid out again. The photos are Creative Commons (`public/demo/pages/CREDITS.md`), so the
+  credit on each one has to stay.
+- `WeekCalendar.tsx`: the app's own `WeekGrid` with demo bookings, not a drawing of it. Drag to book or hold, drag a booking
+  to move it. It drags out one booking by itself, then waits. `WeekGrid` gives `onCreate` an hour on phones and minutes on
+  the grid. It shows whole, so the page never gets stuck scrolling inside it. Loaded as its own file.
+- `GoRail.tsx`: one real sale on the tablet till, played by the scroll: `SCREENS` holds when each capture shows, where the
+  view leans in and where the finger taps. Then a phone scans at the gate. Captures are `till-1` to `till-7` and `till-gate`;
+  retake them together, as one sale, or the amounts stop matching. Below 768px it is a row of phones to swipe.
 - `Rails.tsx`: Counterfoil Rails for venues. The section holds still while one booking rides four stations: list, sell, admit,
   get paid. `data-travel` drives both the stations and the crowd's `rails` form: tracks that part between stations and meet at
   each, lit as far as the booking has come. The marketplace's own site is the only light panel, because it is not ours. Below
