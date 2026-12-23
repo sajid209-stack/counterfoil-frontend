@@ -157,7 +157,8 @@ export function CountUp({
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / duration);
+      // A frame can be stamped just before t0, which would show "-0".
+      const k = Math.min(1, Math.max(0, (t - t0) / duration));
       const eased = 1 - Math.pow(1 - k, 4);
       el.textContent = format(value * eased);
       if (k < 1) raf = requestAnimationFrame(tick);

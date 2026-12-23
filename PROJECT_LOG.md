@@ -20382,3 +20382,8 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - The day is now the week: the app's own calendar component runs on the page. Visitors can book, hold and move bookings.
 - Till: one real sale on the tablet (tickets, a lane booked by dragging, cash, QR tickets), then a phone at the gate.
 - The background motion was not changed.
+
+### Fix: smearing while scrolling (2026-12-23)
+
+- The venue panels are no longer clipped graphics layers of their own; some graphics cards smeared the page around them.
+- A panel opens only when the mouse moves, not when the page scrolls under it. Count-up figures no longer flash "-0".

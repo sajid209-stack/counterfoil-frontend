@@ -22,8 +22,11 @@ const GAP = 8;
 const STAY = 4200;
 
 /**
- * Eight kinds of venue in one strip; one is open at a time and shows what it sells. Every panel is the same full-size
- * photo, only moved and clipped, so opening one never lays the page out again. Below 1024px it is a row to swipe.
+ * Eight kinds of venue in one strip; one is open at a time and shows what it sells. The photo keeps its size while its
+ * panel opens round it. Below 1024px it is a row to swipe.
+ *
+ * Panels are painted with the page on purpose: no will-change, 3D transform or clip-path. As clipped layers of their own,
+ * some graphics cards take them for solid cover and stop repainting the page around them, which smears as you scroll.
  */
 export function Venues() {
   const [open, setOpen] = useState(1);
@@ -53,9 +56,8 @@ export function Venues() {
         }
         const s = share.current[i];
         const w = slim + (full - slim) * s;
-        li.style.transform = `translate3d(${x}px,0,0)`;
-        li.style.clipPath = `inset(0 ${full - w}px 0 0 round 22px)`;
-        li.style.setProperty("--w", `${w}px`);
+        li.style.left = `${x}px`;
+        li.style.width = `${w}px`;
         li.style.setProperty("--x", `${(w - full) / 2}px`);
         li.style.setProperty("--s", s.toFixed(3));
         x += w + GAP;
@@ -121,8 +123,9 @@ export function Venues() {
                 type="button"
                 aria-pressed={open === i}
                 className="cf-v2-venue-hit"
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== "mouse") return;
+                onPointerMove={(e) => {
+                  // Only a hand moving the mouse opens a panel, not the page scrolling under it.
+                  if (e.pointerType !== "mouse" || (!e.movementX && !e.movementY) || (held && open === i)) return;
                   setHeld(true);
                   setOpen(i);
                 }}

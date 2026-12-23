@@ -21,7 +21,8 @@ metal foil.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
 - `Venues.tsx`: eight kinds of venue as photos, one open at a time, each with a product and price from the demo till. Panels
-  are only moved and clipped, never laid out again. The photos are Creative Commons (`public/demo/pages/CREDITS.md`), so the
+  are painted with the page: no `will-change`, 3D transform or `clip-path`. As clipped layers they smeared the page while
+  scrolling on machines with a graphics card, which a test browser does not show. The photos are Creative Commons (`public/demo/pages/CREDITS.md`), so the
   credit on each one has to stay.
 - `WeekCalendar.tsx`: the app's own `WeekGrid` with demo bookings, not a drawing of it. Drag to book or hold, drag a booking
   to move it. It drags out one booking by itself, then waits. `WeekGrid` gives `onCreate` an hour on phones and minutes on
