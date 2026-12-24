@@ -304,7 +304,18 @@
 .cf-v2-go-stick { position: sticky; top: 0; display: grid; height: 100vh; min-height: 640px; grid-template-columns: minmax(300px, 34%) minmax(0, 1fr); align-items: center; gap: clamp(32px, 4vw, 72px); overflow-x: visible; overflow-y: clip; padding-top: 72px; }
 .cf-v2-go-left .cf-lead { max-width: 420px; font-size: 17px; text-wrap: balance; }
 @media (min-width: 1100px), (min-width: 768px) and (orientation: landscape) { .cf-v2 .cf-v2-go-left .cf-h2 { font-size: clamp(32px, 3.3vw, 54px); } }
-.cf-v2-go-text { display: flex; gap: 22px; margin-top: 44px; }
+/* The store badges. Nothing may touch them for a quarter of their height, and they are never tinted, faded or redrawn. */
+.cf-v2-get { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.cf-v2-get > :is(a, button) { display: block; border-radius: 8px; transition: transform 500ms var(--cf-ease); }
+.cf-v2-get > :is(a, button):hover { transform: translateY(-2px); }
+.cf-v2-get > :is(a, button):active { transform: scale(0.98); }
+.cf-v2-get img { display: block; height: 44px; width: auto; }
+.cf-v2-get-note { position: absolute; left: 0; top: calc(100% + 14px); width: min(360px, 100%); padding: 18px 20px 10px; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 18px; background: #1b1a18; box-shadow: 0 30px 60px -12px #000; font-size: 15px; line-height: 1.5; color: var(--cf-body); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 240ms var(--cf-ease), transform 320ms var(--cf-ease), visibility 0s 320ms; }
+.cf-v2-get-note[data-open] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.cf-v2-get-note a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-weight: 500; color: var(--cf-fg); }
+.cf-v2-get-note svg { transition: transform 400ms var(--cf-ease); }
+.cf-v2-get-note a:hover svg { transform: translateX(3px); }
+.cf-v2-go-text { display: flex; gap: 22px; margin-top: 36px; }
 .cf-v2-go-bar { width: 2px; flex-shrink: 0; border-radius: 2px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
 .cf-v2-go-bar > span { display: block; height: 100%; transform-origin: top; transform: scaleY(0); background: var(--cf-accent); }
 .cf-v2-go-text h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--cf-faint); transition: color 400ms var(--cf-ease); }
@@ -339,7 +350,8 @@
   .cf-v2-go-left .cf-lead { max-width: 560px; }
   .cf-v2-go-stick { grid-template-columns: 1fr; align-content: center; gap: 32px; }
   .cf-v2-go-left { display: contents; }
-  .cf-v2-go-counter { order: 1; justify-self: center; width: min(84%, calc((100vh - 470px) * 1.2)); min-width: 460px; }
+  .cf-v2-go-counter { order: 1; justify-self: center; width: min(84%, calc((100vh - 548px) * 1.2)); min-width: 460px; }
+  .cf-v2-get { margin-top: 0; }
   .cf-v2-go-text { order: 2; margin: 0; }
   .cf-v2-go-bar { display: none; }
   .cf-v2-go-text ol { display: grid; width: 100%; grid-template-columns: repeat(5, 1fr); gap: 16px; }

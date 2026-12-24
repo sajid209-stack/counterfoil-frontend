@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Section } from "../../_components/ui";
 import { Clip, Phone, Still } from "../../_components/media";
 import { scrollToTarget } from "../../_components/motion";
+import { GetGo } from "./GetGo";
 import { Head } from "./Head";
 import { clamp, lerp, reduced, smooth, stickyProgress, useGlide } from "./useScrollRaf";
 
@@ -109,6 +110,7 @@ export function GoRail() {
         <div className="cf-v2-go-stick">
           <div className="cf-v2-go-left">
             <Head title={TITLE} lead={LEAD} />
+            <GetGo />
             <div className="cf-v2-go-text">
               <span aria-hidden className="cf-v2-go-bar">
                 <span ref={fill} />
@@ -151,6 +153,7 @@ export function GoRail() {
       {/* phone: the same sale on a phone, to swipe through */}
       <div className="md:hidden">
         <Head title={TITLE} lead={LEAD} />
+        <GetGo />
         <ol className="cf-v2-go-swipe" tabIndex={0} aria-label="One sale on the phone till">
           {STEPS.map((s, i) => (
             <li key={s.title}>

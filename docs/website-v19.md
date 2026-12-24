@@ -20,6 +20,9 @@ metal foil.
   screen towards the copy (`shade`) and dips between some shapes (`dip`). Never darken a box round text: it reads as a card. A slow machine draws fewer points.
 - **Smoothness:** `useGlide` eases every scroll-tied scene to its target; `SmoothScroll glide` eases the wheel. No animated
   blur and no `backdrop-filter` in the page body.
+- `GetGo.tsx`: the App Store and Google Play badges in the till section, both the stores' own artwork, 44px high. Google Play
+  opens the real listing. There is no App Store listing (checked 2026-12-24), so that badge opens a note that leads to `/pos`;
+  set `APP_STORE` in the file when Go is listed and it becomes a plain link.
 - `Trust.tsx`: companies that use Counterfoil, on one line between the hero and the venues, in white. Real customers only,
   with their agreement: no made-up names. RYZE is set in type until its logo file arrives. The last place is a link to start.
 - `Venues.tsx`: eight kinds of venue as photos, one open at a time, each with a product and price from the demo till. Panels

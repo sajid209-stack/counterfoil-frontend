@@ -20429,3 +20429,9 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - A line of customers under the hero: bKash, RYZE, Turfly and ArtPix, then an open place, "Your venue". Turfly and ArtPix
   artwork is from their own sites; bKash is from the open-source `react-bangla-pay-icons` (MIT), recoloured white.
 - Invented customer names were asked for and left out: on a public page they would tell visitors something untrue.
+
+## Website v2: get Counterfoil Go (2026-12-24)
+
+- App Store and Google Play badges under the till's intro. `public/website/google-play-badge.png` is Google's current file with
+  only its empty margin cropped off. The hand-drawn Play mark stays on v1 for now.
+- The App Store badge explains that Go runs in the browser on iPhone and iPad, because Apple has no listing for it yet.
