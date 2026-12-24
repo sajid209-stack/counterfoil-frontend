@@ -5,6 +5,7 @@ import { Faq } from "../_sections/Faq";
 import { Demo } from "../_sections/Demo";
 import { Crowd } from "./_parts/Crowd";
 import { Hero } from "./_parts/Hero";
+import { Trust } from "./_parts/Trust";
 import { Venues } from "./_parts/Venues";
 import { Office } from "./_parts/Office";
 import { Stub } from "./_parts/Stub";
@@ -33,6 +34,7 @@ export default function WebsiteV2() {
       <Nav />
       <main>
         <Hero />
+        <Trust />
         <Venues />
         <Office />
         <Stub />

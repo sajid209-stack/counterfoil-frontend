@@ -119,6 +119,25 @@
 .cf-v2-hero::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(10 10 9 / 0.88), transparent); pointer-events: none; }
 
 /* ── venues: a strip of photos, one open at a time ── */
+/* ── who uses it ── */
+.cf-v2-trust { position: relative; padding: 72px 0 0; }
+.cf-v2-trust-in { display: grid; gap: 28px; }
+.cf-v2-trust h2 { font-size: 18px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; color: var(--cf-body); }
+.cf-v2-trust ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.cf-v2-trust a { display: inline-flex; min-height: 52px; align-items: center; gap: 10px; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; color: var(--cf-fg); opacity: 0.68; animation: cf-v2-wave 7s calc(1.2s + var(--i) * 190ms) ease-in-out infinite; }
+.cf-v2-trust a img { flex-shrink: 0; }
+@keyframes cf-v2-wave { 0%, 22%, 100% { opacity: 0.68; } 9% { opacity: 1; } }
+.cf-v2-trust a:is(:hover, :focus-visible) { opacity: 1; animation: none; }
+.cf-v2-trust .cf-v2-trust-you { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+.cf-v2-trust-you svg { color: var(--cf-accent); }
+@media (min-width: 640px) { .cf-v2-trust ul { display: flex; align-items: center; justify-content: space-between; } }
+/* The label sits over the words' columns, the names over the screen's, as in every other section. */
+@media (min-width: 1024px) {
+  .cf-v2-trust-in { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: var(--grid-gap); }
+  .cf-v2-trust h2 { grid-column: 1 / span 4; }
+  .cf-v2-trust ul { grid-column: 5 / -1; }
+}
+
 .cf-v2-venues { position: relative; padding: 96px 0 72px; scroll-margin-top: 80px; }
 .cf-v2-venues ul { display: flex; gap: 12px; margin: 36px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; scrollbar-width: none; }
 .cf-v2-venues ul::-webkit-scrollbar { display: none; }
@@ -527,6 +546,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-v2.cf-ready [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
   .cf-v2-venues ul[data-playing] li[data-on] .cf-v2-venue-item::before { transition: none; }
+  .cf-v2-trust a { opacity: 0.9; animation: none; }
   .cf-v2-os-told { display: none; }
   .cf-v2-os-row p[data-fresh], .cf-v2-os-ask, .cf-v2-os-pill, .cf-v2-os-list li[data-fresh] { animation: none; }
   .cf-v2-os-bars span i { transition: none; }

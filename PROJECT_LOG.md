@@ -20423,3 +20423,9 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
   dashboard on three equal columns, one screen tall: today's bookings, approvals, sales by the hour, latest orders, activity.
 - They share one state: tap a free time and the booking lands in the sales, orders and activity; approve a refund and the
   order changes. `Day.tsx` and `WeekCalendar.tsx` were removed; the app's own calendar is untouched.
+
+## Website v2: who uses it (2026-12-24)
+
+- A line of customers under the hero: bKash, RYZE, Turfly and ArtPix, then an open place, "Your venue". Turfly and ArtPix
+  artwork is from their own sites; bKash is from the open-source `react-bangla-pay-icons` (MIT), recoloured white.
+- Invented customer names were asked for and left out: on a public page they would tell visitors something untrue.
