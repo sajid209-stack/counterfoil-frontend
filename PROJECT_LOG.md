@@ -20435,3 +20435,9 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - App Store and Google Play badges under the till's intro. `public/website/google-play-badge.png` is Google's current file with
   only its empty margin cropped off. The hand-drawn Play mark stays on v1 for now.
 - The App Store badge explains that Go runs in the browser on iPhone and iPad, because Apple has no listing for it yet.
+
+## Website v2: the customers become a queue at the gate (2026-12-27)
+
+- Real customers and eight made-up venues move in two rows at two speeds through a scan line. The made-up ones were asked for;
+  they sit in their own row under "Example venues", so nobody reads them as customers.
+- RYZE has its own symbol now, from its Google Play page, in white.

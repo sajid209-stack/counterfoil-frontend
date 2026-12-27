@@ -23,8 +23,9 @@ metal foil.
 - `GetGo.tsx`: the App Store and Google Play badges in the till section, both the stores' own artwork, 44px high. Google Play
   opens the real listing. There is no App Store listing (checked 2026-12-24), so that badge opens a note that leads to `/pos`;
   set `APP_STORE` in the file when Go is listed and it becomes a plain link.
-- `Trust.tsx`: companies that use Counterfoil, on one line between the hero and the venues, in white. Real customers only,
-  with their agreement: no made-up names. RYZE is set in type until its logo file arrives. The last place is a link to start.
+- `Trust.tsx`: two moving rows. Names wait dim on the right, cross the gate (`--gate`, 40%) and light up; the light is a mask
+  that stays put while the row moves. Scrolling hurries them; they can be dragged, paused, or walked with Tab, and stop under the
+  mouse. Top row: real customers only, with their agreement. Bottom row: made-up venues, labelled "Example venues". Keep them apart.
 - `Venues.tsx`: eight kinds of venue as photos, one open at a time, each with a product and price from the demo till. Panels
   are painted with the page: no `will-change`, 3D transform or `clip-path`. As clipped layers they smeared the page while
   scrolling on machines with a graphics card, which a test browser does not show. The photos are Creative Commons (`public/demo/pages/CREDITS.md`), so the
