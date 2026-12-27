@@ -58,6 +58,14 @@ metal foil.
 - `Foot.tsx`: links without lines or pills; pointing at one dims the rest. Under them the crowd spells the name on a grid of
   seats: grey is empty, ember is taken, filling left to right as the page runs out. `nameSeats` samples the real typeface and
   puts letters first, so a machine that draws fewer points still gets the whole name. Without WebGL it is plain text.
+- `brand/`: the brand guidelines, at `/website/v2/brand` and under Company in the menu. Ten sections in the owner's order, with
+  the contents in columns 1 to 3 and the guide in 4 to 12. In the hero the crowd takes its seats as the mark (`mark` form, `BRAND`
+  stops), in white, because the logo is only ever black or white. Behind the guide it stays low and dim.
+  `_lib/art.mjs` holds the artwork and `_lib/colours.mjs` the colours. The page draws from them and `npm run brand:kit` makes
+  every file in `public/brand` from them (SVG, PNG, CSS, JSON, the PDF and the zip), so change those two and run it again;
+  never edit `public/brand` by hand. It stops if a colour stops matching `globals.css`. The word in the logo is traced from
+  `logo-counterfoil.png`, the one the products use; `public/logo.svg` has heavier letters, so do not use it.
+  Clear space (a third of the mark) and the smallest sizes (20 px and 16 px, 6 mm and 5 mm) are our proposal: owner to confirm.
 
 ## Rules
 - **One grid.** 12 columns, 24px apart, centred, the same margin left and right: 20px on phones, 32px on tablets, then 32px

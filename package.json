@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "lint:tokens": "node scripts/check-design-tokens.mjs",
-    "deck:pdf": "node scripts/deck-pdf.mjs"
+    "deck:pdf": "node scripts/deck-pdf.mjs",
+    "brand:kit": "node scripts/brand-kit.mjs"
   },
   "dependencies": {
     "@vercel/blob": "2.8.2",

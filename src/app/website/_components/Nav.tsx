@@ -18,9 +18,12 @@ import "../_styles/nav.css";
    (no state per frame). Spec: docs/website-v15.md "Nav (A)". */
 
 /** Go to an in-page target through the smooth scroller. `#use-cases?case=<id>` also selects that card. */
+/** Whether an address is part of the second design of the website: its home page or a page under it. */
+const inV2 = (path: string | null) => path === "/website/v2" || !!path?.startsWith("/website/v2/");
+
 /** Switch between the two designs of the website. */
 function VersionLink() {
-  const v2 = usePathname() === "/website/v2";
+  const v2 = inV2(usePathname());
   return (
     <Link href={v2 ? "/website" : "/website/v2"} className="cf-nv-ver" aria-label={v2 ? "Switch to version 1 of the website" : "Switch to version 2 of the website"}>
       <i aria-hidden />
@@ -35,11 +38,14 @@ export function onThisPage(href: string) {
   return hash && path === window.location.pathname ? `#${hash}` : null;
 }
 
+/** The home page a section link goes to from an inner page. */
+const home = () => (inV2(window.location.pathname) && window.location.pathname !== "/website/v2" ? "/website/v2" : "/website");
+
 export function goTo(href: string) {
   const [hash, query] = href.split("?");
   /* v18: on an inner page the home page's sections are not here: go home to them. */
   if (!document.querySelector(hash)) {
-    window.location.href = `/website${href}`;
+    window.location.href = `${home()}${href}`;
     return;
   }
   scrollToTarget(hash);
@@ -50,7 +56,7 @@ export function goTo(href: string) {
 /** Scroll to the demo section; if this page has none, open the company's contact page. */
 export function bookDemo() {
   if (document.getElementById("demo")) scrollToTarget("#demo");
-  else window.location.href = "/website#demo";
+  else window.location.href = `${home()}#demo`;
 }
 
 type MenuId = "platform" | "solutions" | "resources" | "compare" | "company";
@@ -297,6 +303,7 @@ function SheetEntry({ item, icon: Icon, j, onGo }: { item: LinkItem; icon?: Luci
 }
 
 export function Nav() {
+  const v2 = inV2(usePathname());
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -548,7 +555,7 @@ export function Nav() {
     <header data-site-nav className="cf-nv sticky top-0 z-50 h-[72px]" data-hidden={hidden && !sheet && open === null}>
       <div className="cf-nv-inner">
         <nav ref={navRef} aria-label="Website" onBlur={onNavBlur} data-pill={pill} data-sheet={sheet} className={cn("cf-nv-bar mx-auto flex items-center gap-6", pill && "backdrop-blur-xl backdrop-saturate-150")}>
-          <Link href="/website" aria-label="Counterfoil home" onClick={closeSheet} className="flex min-h-11 shrink-0 items-center">
+          <Link href={v2 ? "/website/v2" : "/website"} aria-label="Counterfoil home" onClick={closeSheet} className="flex min-h-11 shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
           </Link>

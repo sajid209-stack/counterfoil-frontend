@@ -326,10 +326,8 @@ export function scrollToTarget(target: number | string | HTMLElement, offset = 0
     lenisRef.scrollTo(target, { offset, duration: 1.2 });
     return;
   }
-  const y =
-    typeof target === "number"
-      ? target
-      : ((typeof target === "string" ? document.querySelector(target) : target)?.getBoundingClientRect().top ?? 0) + window.scrollY + offset;
+  const el = typeof target === "string" ? document.querySelector(target) : target;
+  const y = typeof el === "number" ? el : el ? el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) + window.scrollY + offset : window.scrollY;
   window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
 }
 

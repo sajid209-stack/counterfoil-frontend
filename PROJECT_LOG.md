@@ -20441,3 +20441,11 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Real customers and eight made-up venues move in two rows at two speeds through a scan line. The made-up ones were asked for;
   they sit in their own row under "Example venues", so nobody reads them as customers.
 - RYZE has its own symbol now, from its Google Play page, in white.
+
+## Website v2: brand guidelines page (2026-12-27)
+
+- Company menu and footer now have Brand. The page has ten sections and downloads: ten logos and icons as SVG and PNG, the colours
+  as CSS and JSON, a 12-page PDF, and one zip of everything. Built by `npm run brand:kit` from the same artwork the page draws.
+- On v2 the menu's logo and section links now stay on v2 instead of going to version 1.
+- Open: the owner has to confirm the clear space and the smallest sizes, which were not written down anywhere. The app icon on
+  Google Play has square corners, unlike the one in the products and in this kit.

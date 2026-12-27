@@ -263,7 +263,8 @@ export const COMPANY: LinkItem[] = [
   { title: "About us", desc: "Who we are and why we build this.", href: "/website/about" },
   { title: "Customer stories", desc: "How venues run their day on Counterfoil.", href: "/website/stories" },
   { title: "Careers", desc: "Help build the system for places that sell time.", href: "/website/careers" },
-  { title: "Press and media", desc: "Releases and brand assets.", href: "/website/press" },
+  { title: "Brand", desc: "Logos, colours and guidelines to download.", href: "/website/v2/brand" },
+  { title: "Press and media", desc: "News, launches and partnerships.", href: "/website/press" },
   { title: "Contact us", desc: "Sales, support and partnerships.", href: "/website/contact" },
 ];
 

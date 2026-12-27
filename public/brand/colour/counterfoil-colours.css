@@ -1,0 +1,74 @@
+/* Counterfoil colours */
+:root {
+  --counterfoil-ember-50: #fff5ee;
+  --counterfoil-ember-100: #ffe6d5;
+  --counterfoil-ember-200: #ffc9a8;
+  --counterfoil-ember-300: #ffa572;
+  --counterfoil-ember-400: #ff7a3d;
+  --counterfoil-ember-500: #f94a00;
+  --counterfoil-ember-600: #d63d00;
+  --counterfoil-ember-700: #aa3000;
+  --counterfoil-ember-800: #802500;
+  --counterfoil-ember-900: #541900;
+  --counterfoil-ember-950: #2d0d00;
+
+  --counterfoil-neutral-50: #f5f2eb;
+  --counterfoil-neutral-100: #efece5;
+  --counterfoil-neutral-200: #e2ded5;
+  --counterfoil-neutral-300: #d1cdc3;
+  --counterfoil-neutral-400: #b8b3a8;
+  --counterfoil-neutral-500: #969188;
+  --counterfoil-neutral-600: #706c65;
+  --counterfoil-neutral-700: #514e48;
+  --counterfoil-neutral-800: #383632;
+  --counterfoil-neutral-900: #22211f;
+  --counterfoil-neutral-950: #141413;
+
+  --counterfoil-green-50: #f0fdf4;
+  --counterfoil-green-100: #dcfce7;
+  --counterfoil-green-200: #bbf7d0;
+  --counterfoil-green-300: #86efac;
+  --counterfoil-green-400: #4ade80;
+  --counterfoil-green-500: #22c55e;
+  --counterfoil-green-600: #16a34a;
+  --counterfoil-green-700: #15803d;
+  --counterfoil-green-800: #166534;
+  --counterfoil-green-900: #14532d;
+  --counterfoil-green-950: #052e16;
+
+  --counterfoil-amber-50: #fffbeb;
+  --counterfoil-amber-100: #fef3c7;
+  --counterfoil-amber-200: #fde68a;
+  --counterfoil-amber-300: #fcd34d;
+  --counterfoil-amber-400: #fbbf24;
+  --counterfoil-amber-500: #f59e0b;
+  --counterfoil-amber-600: #d97706;
+  --counterfoil-amber-700: #b45309;
+  --counterfoil-amber-800: #92400e;
+  --counterfoil-amber-900: #78350f;
+  --counterfoil-amber-950: #451a03;
+
+  --counterfoil-red-50: #fef2f2;
+  --counterfoil-red-100: #fee2e2;
+  --counterfoil-red-200: #fecaca;
+  --counterfoil-red-300: #fca5a5;
+  --counterfoil-red-400: #f87171;
+  --counterfoil-red-500: #ef4444;
+  --counterfoil-red-600: #dc2626;
+  --counterfoil-red-700: #b91c1c;
+  --counterfoil-red-800: #991b1b;
+  --counterfoil-red-900: #7f1d1d;
+  --counterfoil-red-950: #450a0a;
+
+  --counterfoil-blue-50: #eff6ff;
+  --counterfoil-blue-100: #dbeafe;
+  --counterfoil-blue-200: #bfdbfe;
+  --counterfoil-blue-300: #93c5fd;
+  --counterfoil-blue-400: #60a5fa;
+  --counterfoil-blue-500: #3b82f6;
+  --counterfoil-blue-600: #2563eb;
+  --counterfoil-blue-700: #1d4ed8;
+  --counterfoil-blue-800: #1e40af;
+  --counterfoil-blue-900: #1e3a8a;
+  --counterfoil-blue-950: #172554;
+}

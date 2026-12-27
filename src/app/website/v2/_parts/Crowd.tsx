@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ART } from "../brand/_lib/art.mjs";
 import { clamp, damp, reduced } from "./useScrollRaf";
 
 /**
@@ -10,7 +11,7 @@ import { clamp, damp, reduced } from "./useScrollRaf";
  *
  * Each point works out its own place in the vertex shader, so nothing is simulated or uploaded per frame.
  */
-const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6, name: 7, rails: 8 } as const;
+const FORM = { arena: 0, rows: 1, rush: 2, gate: 3, theatre: 4, queue: 5, clock: 6, name: 7, rails: 8, mark: 9 } as const;
 type Pose = {
   form: number;
   /** Centre and size in px. */
@@ -119,6 +120,44 @@ const STOPS: Stop[] = [
   },
 ];
 
+/** The brand page: the crowd takes its seats as the mark, in white, because the mark is never ember. Then it keeps out of the way. */
+const BRAND: Stop[] = [
+  {
+    sel: "#top", copy: ".cf-v2-hero-copy", dip: 0.8,
+    hold: (y, h, H) => [y - H, y + H * 0.62],
+    at: (b, { W, H }, c) => W < 1024
+      ? { shade: below(c, 60), form: FORM.mark, x: W * 0.5, y: (c.y + c.h + b.y + b.h) / 2 + 8, r: Math.min(W * 0.27, 170), pitch: 0.06, yaw: -0.42, roll: 0, fill: 1, light: 1 }
+      : { shade: beside(c, 0.9, 1.2), form: FORM.mark, x: W / 2 + column(W) * 0.255, y: b.y + H * 0.53, r: Math.min(H * 0.31, W * 0.17), pitch: 0.08, yaw: -0.46, roll: 0, fill: 1, light: 1 },
+  },
+  {
+    sel: "#guide",
+    hold: (y, h, H) => [y + H * 0.5, y + h - H * 0.4],
+    at: (b, { W, H }) => ({ shade: [0, H * 0.56, 0, H * 1.06], form: FORM.rows, x: W * 0.5, y: H * 0.98, r: Math.max(W * 0.55, 300), pitch: 0.36, yaw: 0.3, roll: -0.03, fill: 0.55, light: W < 1024 ? 0.05 : 0.22 }),
+  },
+  STOPS[STOPS.length - 1],
+];
+
+/** Seats for the mark on a grid, in units of half its width: x, y and the row back from the front, from 1. Zero is a guest still outside. */
+function markSeats(total: number) {
+  const out = new Float32Array(total * 3), n = 84, k = 4;
+  const c = document.createElement("canvas");
+  c.width = c.height = n * k;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  if (!g) return out;
+  g.scale((n * k) / 80, (n * k) / 80);
+  g.fill(new Path2D(ART.mark));
+  const px = g.getImageData(0, 0, c.width, c.height).data, seats: [number, number][] = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+    if (px[((y * k + k / 2) * c.width + x * k + k / 2) * 4 + 3] > 127) seats.push([((x + 0.5) / n) * 2 - 1, ((y + 0.5) / n) * 2 - 1]);
+  // The front row fills first, and one guest in eight stays outside, so a slow machine that draws fewer still shows both.
+  for (let i = 0, j = 0; i < total; i++) {
+    if (i % 8 === 7) continue;
+    out.set([...seats[j % seats.length], 1 + Math.floor(j / seats.length)], i * 3);
+    j++;
+  }
+  return out;
+}
+
 const nameWidth = column;
 /**
  * Seats on a grid for the name, in units of half its width: x, y and 1 for a seat in a letter, 0 for one outside, -1 for a
@@ -160,9 +199,10 @@ precision highp float;
 #define TAU 6.28318531
 layout(location=0) in vec4 a;            // rank 0..1, golden angle 0..1, two randoms
 layout(location=1) in vec3 n;            // seat in the name
+layout(location=2) in vec3 m;            // seat in the mark
 float faint, grow=1.;                    // below 1 for seats that must stay in the background; size of the dots in the name
 uniform int form[2]; uniform vec4 P[2], Q[2];   // x y r fill / pitch yaw roll light
-uniform vec4 S[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born;
+uniform vec4 S[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born, hand;
 out vec4 tint; out float soft;
 mat2 rot(float x){float c=cos(x),s=sin(x);return mat2(c,s,-s,c);}
 
@@ -283,10 +323,20 @@ vec4 name(float fill){
   float front=on*(1.-on)*4.;
   return vec4(n.x,y,0.,on*(.86+.2*sin(t*.9+a.w*40.))+front*1.1+.75*wave*on);
 }
+vec4 mark(){
+  if(m.z<.5){                              // guests on their way to the torn edge
+    float q=fract(a.x*37.+t*(.02+.035*a.z)), k=1.-q;
+    faint=.8*smoothstep(0.,.2,q)*smoothstep(1.,.8,q);
+    return vec4(.95+k*k*1.5,(a.w-.5)*(1.7+k*1.4)+.05*sin(t*.6+a.w*30.),(a.z-.5)*(.4+k*1.6),step(.35,fract(a.z*9.7)));
+  }
+  float back=m.z-1., wave=pow(.5+.5*cos(m.x*2.2+m.y*1.1-t*.6),24.);
+  faint=back<.5?.92:.5/(back+.4);
+  return vec4(m.xy,.17-back*.075+.05*wave,back<.5?1.75+.12*sin(t*.9+a.w*40.)+.5*wave:0.);
+}
 vec4 place(int f,float fill){
   faint=1.;
   if(f==0) return arena(fill); if(f==1) return rows(fill); if(f==2) return rush(fill); if(f==3) return gate(fill);
-  if(f==4) return theatre(fill); if(f==5) return queue(fill); if(f==6) return clock(fill); if(f==7) return name(fill); return rails(fill);
+  if(f==4) return theatre(fill); if(f==5) return queue(fill); if(f==6) return clock(fill); if(f==7) return name(fill); if(f==9) return mark(); return rails(fill);
 }
 float shade(int i,vec2 s){
   vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
@@ -320,7 +370,7 @@ void main(){
   float z=min(p.z,1080.), f=1300./(1300.-z);
   vec2 s=(p.xy-res*.5)*f+res*.5;
   // The pointer parts the crowd.
-  vec2 d=s-(mouse*.5+.5)*res; float push=exp(-dot(d,d)/11000.);
+  vec2 d=s-(mouse*.5+.5)*res; float push=hand*exp(-dot(d,d)/11000.);
   s+=normalize(d+1e-3)*push*26.;
 
   float hush=mix(shade(0,s),u>0.?shade(1,s):0.,e);
@@ -334,6 +384,8 @@ void main(){
   vec3 ember=mix(vec3(1.,.225,.02),vec3(1.,.52,.16),fract(a.z*3.7)*fract(a.z*3.7));
   vec3 c=mix(vec3(.36,.38,.46),ember,smoothstep(0.,.55,lit));
   c=mix(c,vec3(1.,.90,.78)*1.25,hot);
+  float white=form[0]==9?1.-e:u>0.&&form[1]==9?e:0.;   // the mark is black or white, never ember
+  c=mix(c,vec3(.80,.79,.77),white*step(1.3,lit));
   c+=push*vec3(.35,.14,.05)*step(0.,p.w);
   tint=vec4(c*seen,1.); soft=clamp(blur/size*1.4,0.,1.);
   gl_PointSize=max(size*1.55*dpr,1.);
@@ -350,14 +402,14 @@ void main(){
   o=vec4(tint.rgb*a,1.);
 }`;
 
-export function Crowd() {
+export function Crowd({ page = "home" }: { page?: "home" | "brand" }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const gl = canvas?.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
     if (!canvas || !gl) return;
-    const still = reduced();
+    const still = reduced(), stops = page === "brand" ? BRAND : STOPS;
     const prog = gl.createProgram()!;
     for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
       const s = gl.createShader(type)!;
@@ -367,7 +419,7 @@ export function Crowd() {
     }
     gl.linkProgram(prog); gl.useProgram(prog);
     const at = (n: string) => gl.getUniformLocation(prog, n);
-    const U = { form: at("form"), P: at("P"), Q: at("Q"), S: at("S"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born") };
+    const U = { form: at("form"), P: at("P"), Q: at("Q"), S: at("S"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born"), hand: at("hand") };
 
     const total = innerWidth < 768 ? 20000 : 46000;
     const seats = new Float32Array(total * 4);
@@ -388,6 +440,10 @@ export function Crowd() {
       gl.bindBuffer(gl.ARRAY_BUFFER, names); gl.bufferData(gl.ARRAY_BUFFER, nameSeats(W, total, family), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
     };
+    if (page === "brand") {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, markSeats(total), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+    }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0.039, 0.039, 0.035, 1);
 
@@ -400,18 +456,18 @@ export function Crowd() {
       gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, dpr);
     };
 
-    const els = STOPS.map((s) => document.querySelector<HTMLElement>(s.sel));
+    const els = stops.map((s) => document.querySelector<HTMLElement>(s.sel));
     const travelEl = document.querySelector<HTMLElement>("[data-travel]");
     const peopleEl = document.querySelector<HTMLElement>("[data-people]");
-    const copyEls = STOPS.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
-    const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = STOPS.map(empty), copies = STOPS.map(empty);
+    const copyEls = stops.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
+    const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = stops.map(empty), copies = stops.map(empty);
     const measure = (el: HTMLElement | null, b: Box) => {
       if (!el) return;
       const r = el.getBoundingClientRect();
       b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
     };
     const S = new Float32Array(8), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0, hand: 0, on: 0 };   // on: there is a mouse, and it has moved
     let frame = 0, last = performance.now(), clock = 20, born = still ? 1 : 0, slow = 0, mid = -1, people = 8, beat = 9;
 
     const draw = (now: number) => {
@@ -424,30 +480,30 @@ export function Crowd() {
       mid = mid < 0 || still || Math.abs(want - mid) > vh * 4 ? want : damp(mid, want, 4.2, dt);
       const p = Number(peopleEl?.dataset.people ?? 8);
       people = still ? p : damp(people, p, 6, dt);
-      mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt);
+      mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt); mouse.hand = damp(mouse.hand, mouse.on, 3, dt);
 
       els.forEach((el, k) => measure(el, boxes[k]));
       const view = { W, H: vh, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
       let k = 0, u = 0;
-      for (let j = 0; j < STOPS.length; j++) {
-        const [from, to] = STOPS[j].hold(boxes[j].y + y0, boxes[j].h, vh);
+      for (let j = 0; j < stops.length; j++) {
+        const [from, to] = stops[j].hold(boxes[j].y + y0, boxes[j].h, vh);
         if (mid < from) break;
         k = j; u = 0;
-        if (mid > to && j < STOPS.length - 1) {
-          const next = STOPS[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
+        if (mid > to && j < stops.length - 1) {
+          const next = stops[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
           u = clamp((mid - to) / Math.max(1, next - to));
         }
       }
-      const dim = 1 - (STOPS[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
-      [k, Math.min(k + 1, STOPS.length - 1)].forEach((s, i) => {
+      const dim = 1 - (stops[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
+      [k, Math.min(k + 1, stops.length - 1)].forEach((s, i) => {
         measure(copyEls[s], copies[s]);
-        const o = STOPS[s].at(boxes[s], view, copies[s]);
+        const o = stops[s].at(boxes[s], view, copies[s]);
         forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light * dim], i * 4); S.set(o.shade, i * 4);
       });
 
       gl.uniform1iv(U.form, forms); gl.uniform4fv(U.P, P); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.S, S);
       gl.uniform2f(U.mouse, mouse.x, mouse.y); gl.uniform2f(U.beat, beat, clamp(1.2 - beat));
-      gl.uniform1f(U.u, u); gl.uniform1f(U.t, clock); gl.uniform1f(U.born, born);
+      gl.uniform1f(U.u, u); gl.uniform1f(U.t, clock); gl.uniform1f(U.born, born); gl.uniform1f(U.hand, mouse.hand);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, count);
     };
@@ -459,7 +515,7 @@ export function Crowd() {
       if (still) draw(last);
       else if (!document.hidden) frame = requestAnimationFrame(loop);
     };
-    const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
+    const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.on = 1; mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
     const onSize = () => { size(); seatName(); if (still) go(); };
     const onGuest = () => { beat = 0; };
     size(); seatName();
@@ -480,7 +536,7 @@ export function Crowd() {
       removeEventListener("scroll", go);
       removeEventListener("pointermove", onMove);
     };
-  }, []);
+  }, [page]);
 
   return <canvas ref={ref} aria-hidden className="cf-v2-crowd" />;
 }
