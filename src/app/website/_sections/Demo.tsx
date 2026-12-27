@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Check } from "lucide-react";
-import { Section, Arrow, LinkButton } from "../_components/ui";
+import { Section, Arrow } from "../_components/ui";
 import { Picker, type PickerOption } from "../_components/Picker";
 import { CF } from "../_components/siteMap";
+import { useSay } from "../_market/client";
 import "../_styles/demo.css";
 
 /* Book a demo: one grouped field (day · time · contact) and a ticket stub.
@@ -76,8 +76,6 @@ const ROWS = [
   ["New York hours", "10 AM to 5 PM ET, shown in your time too"],
 ] as const;
 
-const START = ["Free until you are ready", "Set up a venue in an afternoon", "Sells on any phone, tablet or desktop"] as const;
-
 const CalIcon = (
   <svg aria-hidden viewBox="0 0 20 20" className="cf-pick-icon">
     <rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -91,12 +89,12 @@ const ClockIcon = (
   </svg>
 );
 
-/** `closing`: the page's last section. Leads with the start-free call, then offers the demo. */
-export function Demo({ closing = false }: { closing?: boolean } = {}) {
+export function Demo() {
+  const say = useSay();
   const id = useId();
   const today = useSyncExternalStore(noop, clientToday, () => "");
   const zone = useSyncExternalStore(noop, clientZone, () => HQ);
-  const days = today ? nextDays(today) : [];
+  const days = today ? nextDays(today).map((d) => ({ ...d, date: say(d.date) })) : [];
 
   const [dayPick, setDayPick] = useState("");
   const [slotPick, setSlotPick] = useState("");
@@ -142,37 +140,12 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
   };
 
   return (
-    <Section id="demo" className={closing ? "relative overflow-hidden" : undefined}>
-      {closing ? <div aria-hidden className="cf-sunrise" /> : null}
-      <div data-reveal data-closing={closing ? "" : undefined} className="cf-demo relative">
+    <Section id="demo">
+      <div data-reveal className="cf-demo relative">
         <div className="cf-demo-copy">
-          {closing ? (
-            <>
-              <p className="cf-eyebrow mb-5">Get started</p>
-              <h2 className="cf-h2">
-                Start selling with <span className="cf-shine">Counterfoil today.</span>
-              </h2>
-              <p className="cf-lead mt-6">Set up a venue in an afternoon. Free until you&apos;re ready.</p>
-              <ul className="cf-start-list">
-                {START.map((x) => (
-                  <li key={x}>
-                    <Check aria-hidden size={16} strokeWidth={2} />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <LinkButton href="/sign-up">Start free</LinkButton>
-              </div>
-            </>
-          ) : (
-            <>
               <p className="cf-eyebrow mb-5">Book a demo</p>
               <h2 className="cf-h2">See it on your venue.</h2>
               <p className="cf-lead mt-6">Thirty minutes on your own schedule, ticket types and check-in, with someone from our team.</p>
-            </>
-          )}
-          {closing ? null : (
           <dl className="cf-demo-rows">
             {ROWS.map(([t, d]) => (
               <div key={t}>
@@ -181,16 +154,9 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
               </div>
             ))}
           </dl>
-          )}
         </div>
 
         <div className="cf-demo-book">
-          {closing ? (
-            <div className="cf-demo-head">
-              <p className="cf-eyebrow mb-3">Or book a demo</p>
-              <p className="cf-demo-title">Thirty minutes on your own setup.</p>
-            </div>
-          ) : null}
           {done && day ? (
             <div role="status" className="cf-demo-done">
               <div className="cf-stub">
@@ -281,16 +247,6 @@ export function Demo({ closing = false }: { closing?: boolean } = {}) {
               </p>
             </form>
           )}
-          {closing ? (
-            <dl className="cf-demo-rows cf-demo-rows-tight">
-              {ROWS.map(([t, d]) => (
-                <div key={t}>
-                  <dt>{t}</dt>
-                  <dd>{d}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
         </div>
       </div>
     </Section>

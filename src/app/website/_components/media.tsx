@@ -1,23 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useMarket } from "../_market/client";
+import { US_ALT } from "../_market/alt";
 import { useInView, useReducedMotion } from "./motion";
 
 /* Recordings of the REAL product — Counterfoil Go at phone size and Counterfoil
    OS on a desktop — filmed from the running app (public/website/<name>.webm,
    poster <name>.jpg). The website shows the product itself, not a drawing of it. */
 
-/* v8: the dark-theme recordings and captures live in public/website/dark. */
-export const clip = (name: string) => ({ src: `/website/dark/${name}.webm`, poster: `/website/dark/${name}.jpg` });
-export const still = (name: string) => `/website/dark/${name}.jpg`;
+/* Captures live in public/website/dark (Bangladesh) and dark-us (United States). Recordings exist for Bangladesh only. */
+const clip = (name: string) => ({ src: `/website/dark/${name}.webm`, poster: `/website/dark/${name}.jpg` });
+
+/** A recording, or in the United States the same screen as a still. */
+export function Clip(props: ComponentProps<typeof Recording>) {
+  return useMarket() === "us" ? <Still name={props.name} alt={props.label} className={props.className} /> : <Recording {...props} />;
+}
 
 /**
  * A recording that plays only while on screen: muted, looping, inline, and not
  * downloaded until it is near the viewport. Reduced motion shows the poster.
  * `onTime` reports the playhead (seconds) for captions synced to the footage.
  */
-export function Clip({
+function Recording({
   name,
   className,
   onTime,
@@ -164,10 +170,11 @@ export function Browser({ children, className }: { children: ReactNode; classNam
   );
 }
 
-/** A capture of the real app (public/website/dark/<name>.jpg). */
+/** A capture of the real app, from this country's demo venue. */
 export function Still({ name, alt, className, eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
+  const us = useMarket() === "us";
   return (
     // eslint-disable-next-line @next/next/no-img-element -- static captures; next/image adds nothing here
-    <img src={still(name)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-full w-full object-cover object-top", className)} />
+    <img src={`/website/dark${us ? "-us" : ""}/${name}.jpg`} alt={us && alt ? US_ALT[name] ?? "" : alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-full w-full object-cover object-top", className)} />
   );
 }

@@ -3,9 +3,25 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** The website has a country in its address. Without one: the country picked last time, else Bangladesh for a visitor there,
+ *  else the United States. Only the website's own pages are named, because /website/… also serves its pictures. */
+const PAGES = "about|blog|brand|careers|compare|contact|legal|platform|press|pricing|solutions|stories";
+const website = [
+  { has: [{ type: "cookie" as const, key: "cf-market", value: "bd" }], to: "bd" },
+  { has: [{ type: "cookie" as const, key: "cf-market", value: "us" }], to: "us" },
+  { has: [{ type: "header" as const, key: "x-vercel-ip-country", value: "BD" }], to: "bd" },
+  { to: "us" },
+].flatMap(({ to, ...when }) => [
+  // The second version of the site lived at /website/v2; it is the site now.
+  { source: "/website{/v2}?", destination: `/website/${to}`, permanent: false, ...when },
+  { source: `/website/v2/:page(${PAGES})/:rest*`, destination: `/website/${to}/:page/:rest*`, permanent: false, ...when },
+  { source: `/website/:page(${PAGES})/:rest*`, destination: `/website/${to}/:page/:rest*`, permanent: false, ...when },
+]);
+
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      ...website,
       // The two early reference pages are the Design System now: /tokens was
       // the palette, type and spacing (Foundations), /kitchen-sink the
       // primitives (Components). Anything linked or bookmarked still lands on

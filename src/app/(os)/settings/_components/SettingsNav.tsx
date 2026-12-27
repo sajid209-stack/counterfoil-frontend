@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useRegionCurrency } from "@/lib/useRegion";
 import { NAV_IDLE, NAV_SELECTED, NAV_SELECTED_ICON } from "@/components/ui/navStyles";
 import { SETTINGS_GROUPS, isCurrentSettingsHref, type SettingsItemKey } from "../_lib/nav";
 
@@ -43,6 +44,8 @@ interface ListProps {
 export function SettingsSectionList({ pathname, noun, attention, variant, onNavigate }: ListProps) {
   const t = useTranslations("settings");
   const sheet = variant === "sheet";
+  // VAT registration is a Bangladesh form; a US business has only Tax.
+  const us = useRegionCurrency() === "USD";
   return (
     <nav aria-label={t("nav.label")} className={cn("flex flex-col", sheet ? "pb-[max(env(safe-area-inset-bottom),0.5rem)]" : "gap-1")}>
       {SETTINGS_GROUPS.map((group, i) => (
@@ -53,7 +56,7 @@ export function SettingsSectionList({ pathname, noun, attention, variant, onNavi
             {t(`nav.groups.${group.key}.title`)}
           </p>
           <ul className="flex flex-col gap-0.5">
-            {group.items.map(({ key, href, icon: Icon }) => {
+            {group.items.filter((item) => !(us && item.key === "vat")).map(({ key, href, icon: Icon }) => {
               const current = isCurrentSettingsHref(pathname, href);
               const reason = attention[key];
               const label = key === "resources" && noun ? noun : t(`nav.items.${key}.title`);

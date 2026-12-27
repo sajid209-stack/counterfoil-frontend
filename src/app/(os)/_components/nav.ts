@@ -2,7 +2,6 @@ import {
   Activity,
   BadgeCheck,
   AppWindow,
-  Sparkles,
   Waypoints,
   Boxes,
   CalendarDays,
@@ -148,9 +147,8 @@ export const NAV_OPEN: readonly NavDestination[] = [
   { href: "/emails", key: "emails", icon: Mails },
   /* The public website — the story of Counterfoil told to a venue that has not
      bought it yet. A browser window, since that is what it is. */
-  { href: "/website", key: "website", icon: AppWindow },
-  /* The second design of the same website: a stream of light down the page, glass that leans, blocks that settle. */
-  { href: "/website/v2", key: "websiteV2", icon: Sparkles },
+  { href: "/website/bd", key: "website", icon: AppWindow },
+  { href: "/website/us", key: "websiteUs", icon: AppWindow },
   /* Counterfoil Rails: the panel a marketplace (Turfly) runs its sales of Counterfoil venues from.
      A separate product with its own sign-in, so it leaves OS like the others. */
   { href: "/rails", key: "rails", icon: Waypoints },

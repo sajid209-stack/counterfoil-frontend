@@ -8,7 +8,9 @@ import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
 import { Still } from "./media";
 import { scrollToTarget } from "./motion";
-import { COMPANY, COMPARE, PLATFORM, RAILS, RESOURCES, USE_CASES, openUseCase, solutionHref, type LinkItem, type Status } from "./siteMap";
+import { COMPANY, COMPARE, PLATFORM, RESOURCES, railsFor, solutionHref, useCases, type LinkItem, type Status } from "./siteMap";
+import { MarketLink, useLocal, useMarket } from "../_market/client";
+import { MARKETS, MARKET_COOKIE, MARKET_NAME, isMarket, swap, to } from "../_market/market";
 import "../_styles/nav.css";
 
 /* v15 nav. Behaviour from v9 (transparent at the top, a floating glass pill once
@@ -17,40 +19,51 @@ import "../_styles/nav.css";
    The panel's size and position are written straight to CSS variables from refs
    (no state per frame). Spec: docs/website-v15.md "Nav (A)". */
 
-/** Go to an in-page target through the smooth scroller. `#use-cases?case=<id>` also selects that card. */
-/** Whether an address is part of the second design of the website: its home page or a page under it. */
-const inV2 = (path: string | null) => path === "/website/v2" || !!path?.startsWith("/website/v2/");
-
-/** Switch between the two designs of the website. */
-function VersionLink() {
-  const v2 = inV2(usePathname());
+/** The same page for the other country. The choice is kept, so an address without a country in it opens on it next time. */
+export function Country({ long = false }: { long?: boolean }) {
+  const path = usePathname();
+  const market = useMarket();
   return (
-    <Link href={v2 ? "/website" : "/website/v2"} className="cf-nv-ver" aria-label={v2 ? "Switch to version 1 of the website" : "Switch to version 2 of the website"}>
-      <i aria-hidden />
-      {v2 ? "Version 1" : "Version 2"}
-    </Link>
+    <div role="group" aria-label="Country" className="cf-nv-country" data-long={long || undefined}>
+      {MARKETS.map((m) => {
+        const next = swap(path, m);
+        return (
+          <Link
+            key={m}
+            href={next.startsWith(`/website/${m}`) ? next : `/website/${m}`}
+            scroll={false}
+            prefetch={false}
+            aria-current={m === market ? "true" : undefined}
+            aria-label={MARKET_NAME[m]}
+            title={MARKET_NAME[m]}
+            onClick={() => {
+              document.cookie = `${MARKET_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`;
+            }}
+          >
+            {long ? MARKET_NAME[m] : m.toUpperCase()}
+          </Link>
+        );
+      })}
+    </div>
   );
 }
 
-/** The part of `href` after this page's own address, if that is where it points: "/website/v2#rails" is "#rails" on v2. */
+/** The part of `href` after this page's own address, if that is where it points: "/website/us#rails" is "#rails" on that page. */
 export function onThisPage(href: string) {
   const [path, hash] = href.split("#");
   return hash && path === window.location.pathname ? `#${hash}` : null;
 }
 
-/** The home page a section link goes to from an inner page. */
-const home = () => (inV2(window.location.pathname) && window.location.pathname !== "/website/v2" ? "/website/v2" : "/website");
+/** This country's home page. Read from the address, because it is asked for outside React. */
+const home = () => {
+  const m = window.location.pathname.split("/")[2] ?? "";
+  return `/website/${isMarket(m) ? m : "us"}`;
+};
 
-export function goTo(href: string) {
-  const [hash, query] = href.split("?");
-  /* v18: on an inner page the home page's sections are not here: go home to them. */
-  if (!document.querySelector(hash)) {
-    window.location.href = `${home()}${href}`;
-    return;
-  }
-  scrollToTarget(hash);
-  const id = query ? new URLSearchParams(query).get("case") : null;
-  if (id) openUseCase(id);
+/** Go to a section through the smooth scroller, or to the home page if it is not on this one. */
+export function goTo(hash: string) {
+  if (document.querySelector(hash)) scrollToTarget(hash);
+  else window.location.href = `${home()}${hash}`;
 }
 
 /** Scroll to the demo section; if this page has none, open the company's contact page. */
@@ -74,6 +87,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** One link, whatever it points at: an anchor on this page, a page in this app, or the company's site. */
 function MenuLink({ href, className, onGo, children, style }: { href: string; className?: string; onGo: () => void; children: ReactNode; style?: CSSProperties }) {
+  const market = useMarket();
   if (href.startsWith("#")) {
     return (
       <a
@@ -91,9 +105,10 @@ function MenuLink({ href, className, onGo, children, style }: { href: string; cl
     );
   }
   if (href.startsWith("/")) {
+    const at = to(market, href);
     return (
       <Link
-        href={href}
+        href={at}
         className={className}
         style={style}
         onClick={(e) => {
@@ -153,10 +168,12 @@ function Entry({ item, icon: Icon, onGo, compact = false }: { item: LinkItem; ic
 }
 
 function PlatformPanel({ onGo }: { onGo: () => void }) {
+  const groups = useLocal(PLATFORM);
+  const rails = railsFor(useMarket());
   return (
     <div className="grid grid-cols-[220px_1fr] gap-5">
       <div className="self-start">
-      <MenuLink href="#office" className="cf-nv-feature" onGo={onGo}>
+      <MenuLink href="/website/platform" className="cf-nv-feature" onGo={onGo}>
         <span className="cf-nv-feature-img h-[132px] flex-none">
           <Still name="os-dashboard" alt="" className="absolute left-0 top-0 h-auto! w-[185%]! max-w-none" />
         </span>
@@ -170,11 +187,11 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
       </MenuLink>
       <section aria-labelledby="cf-nv-rails" className="cf-nv-rails">
         <p id="cf-nv-rails" className="px-4 pb-1.5 text-[15px] font-medium text-[var(--cf-fg)]">
-          Counterfoil {RAILS.title}
-          <span className="mt-1 block text-[12.5px] font-normal leading-snug text-[var(--cf-body)]">{RAILS.blurb}</span>
+          Counterfoil {rails.title}
+          <span className="mt-1 block text-[12.5px] font-normal leading-snug text-[var(--cf-body)]">{rails.blurb}</span>
         </p>
         <ul>
-          {RAILS.items.map((it) => (
+          {rails.items.map((it) => (
             <li key={it.title}>
               <MenuLink href={it.href!} className="cf-nv-row flex! items-center gap-2.5 px-4!" onGo={onGo}>
                 <it.icon aria-hidden size={15} strokeWidth={1.7} className="cf-nv-ico" />
@@ -186,7 +203,7 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
       </section>
       </div>
       <div className="grid grid-cols-4 gap-x-2">
-        {PLATFORM.map((g) => (
+        {groups.map((g) => (
           <div key={g.title} className="min-w-0">
             <p className="px-2.5 pb-2 text-[13px] font-medium text-[var(--cf-fg)]">
               {g.title}
@@ -207,12 +224,13 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
 }
 
 function SolutionsPanel({ onGo }: { onGo: () => void }) {
+  const cases = useCases(useMarket());
   return (
     <div className="grid grid-cols-[220px_1fr] gap-5">
       <MenuLink href="/website/solutions" className="cf-nv-feature" onGo={onGo}>
         <span className="cf-nv-feature-img">
           {/* eslint-disable-next-line @next/next/no-img-element -- the repo's own demo photograph */}
-          <img src="/seed/bowling.jpg" alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" />
+          <img src={cases.find((u) => u.id === "play")!.photo} alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" />
         </span>
         <span className="relative block p-4 pt-3">
           <span className="flex items-center justify-between text-[15px] font-medium text-[var(--cf-fg)]">
@@ -223,19 +241,15 @@ function SolutionsPanel({ onGo }: { onGo: () => void }) {
         </span>
       </MenuLink>
       <ul className="grid grid-cols-3 gap-x-2 gap-y-0.5 self-start">
-        {USE_CASES.map((u) => (
+        {cases.map((u) => (
           <li key={u.id}>
-            <Link
-              href={solutionHref(u.id)}
-              className="cf-nv-row"
-              onClick={onGo}
-            >
+            <MarketLink href={solutionHref(u.id)} className="cf-nv-row" onClick={onGo}>
               <span className="flex items-center gap-2">
                 <u.icon aria-hidden size={15} strokeWidth={1.7} className="cf-nv-ico" />
                 <span className="text-[14px] font-medium leading-tight text-[var(--cf-fg)]">{u.name}</span>
               </span>
               <span className="mt-1 block line-clamp-2 text-[12.5px] leading-snug text-[var(--cf-body)]">{u.line}</span>
-            </Link>
+            </MarketLink>
           </li>
         ))}
       </ul>
@@ -303,7 +317,10 @@ function SheetEntry({ item, icon: Icon, j, onGo }: { item: LinkItem; icon?: Luci
 }
 
 export function Nav() {
-  const v2 = inV2(usePathname());
+  const market = useMarket();
+  const cases = useCases(market);
+  const platform = useLocal(PLATFORM);
+  const lists = useLocal(LISTS);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -555,7 +572,7 @@ export function Nav() {
     <header data-site-nav className="cf-nv sticky top-0 z-50 h-[72px]" data-hidden={hidden && !sheet && open === null}>
       <div className="cf-nv-inner">
         <nav ref={navRef} aria-label="Website" onBlur={onNavBlur} data-pill={pill} data-sheet={sheet} className={cn("cf-nv-bar mx-auto flex items-center gap-6", pill && "backdrop-blur-xl backdrop-saturate-150")}>
-          <Link href={v2 ? "/website/v2" : "/website"} aria-label="Counterfoil home" onClick={closeSheet} className="flex min-h-11 shrink-0 items-center">
+          <Link href={`/website/${market}`} aria-label="Counterfoil home" onClick={closeSheet} className="flex min-h-11 shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
           </Link>
@@ -585,7 +602,7 @@ export function Nav() {
             <li>
               <Link
                 ref={pricingRef}
-                href="/website/pricing"
+                href={`/website/${market}/pricing`}
                 className="cf-nv-item cf-nv-plain"
                 onPointerEnter={(e) => e.pointerType === "mouse" && scheduleClose()}
                 onClick={() => close()}
@@ -604,7 +621,7 @@ export function Nav() {
           </ul>
 
           <div className="ml-auto hidden items-center gap-1.5 lg:flex">
-            <VersionLink />
+            <Country />
             <Link href="/sign-in" className="cf-nv-signin">
               Sign in
             </Link>
@@ -651,7 +668,7 @@ export function Nav() {
                   inert={i !== last}
                   style={{ width: m.width }}
                 >
-                  {m.id === "platform" ? <PlatformPanel onGo={close} /> : m.id === "solutions" ? <SolutionsPanel onGo={close} /> : <ListPanel items={LISTS[m.id]} onGo={close} />}
+                  {m.id === "platform" ? <PlatformPanel onGo={close} /> : m.id === "solutions" ? <SolutionsPanel onGo={close} /> : <ListPanel items={lists[m.id]} onGo={close} />}
                 </div>
               ))}
             </div>
@@ -666,7 +683,7 @@ export function Nav() {
           {MENUS.map((m, i) => (
             <Accordion key={m.id} id={m.id} label={m.label} index={i} open={acc === m.id} onToggle={() => setAcc(acc === m.id ? null : m.id)}>
               {m.id === "platform" &&
-                [...PLATFORM.slice(0, 3), { ...RAILS, title: "Counterfoil Rails" }, ...PLATFORM.slice(3)].map((g, gi) => (
+                [...platform.slice(0, 3), { ...railsFor(market), title: "Counterfoil Rails" }, ...platform.slice(3)].map((g, gi) => (
                   <div key={g.title} className={cn(gi > 0 && "mt-3")}>
                     <p className="cf-nv-s-link pb-1 text-[13px] font-medium text-[var(--cf-faint)]" style={{ ["--j" as string]: gi * 3 } as CSSProperties}>
                       {g.title}
@@ -677,8 +694,8 @@ export function Nav() {
                   </div>
                 ))}
               {m.id === "solutions" &&
-                USE_CASES.map((u, k) => (
-                  <Link
+                cases.map((u, k) => (
+                  <MarketLink
                     key={u.id}
                     href={solutionHref(u.id)}
                     className={sheetRow}
@@ -690,14 +707,14 @@ export function Nav() {
                       <span className="block text-[16px] font-medium text-[var(--cf-fg)]">{u.name}</span>
                       <span className="mt-0.5 block text-[14px] leading-snug text-[var(--cf-body)]">{u.line}</span>
                     </span>
-                  </Link>
+                  </MarketLink>
                 ))}
-              {(m.id === "resources" || m.id === "compare" || m.id === "company") && LISTS[m.id].map((it, k) => <SheetEntry key={it.title} item={it} j={k} onGo={closeSheet} />)}
+              {(m.id === "resources" || m.id === "compare" || m.id === "company") && lists[m.id].map((it, k) => <SheetEntry key={it.title} item={it} j={k} onGo={closeSheet} />)}
             </Accordion>
           ))}
           <div className="cf-nv-s-item border-b border-[var(--cf-line)]" style={{ ["--i" as string]: MENUS.length } as CSSProperties}>
             <Link
-              href="/website/pricing"
+              href={`/website/${market}/pricing`}
               onClick={closeSheet}
               className="flex min-h-14 items-center text-[22px] font-medium tracking-[-0.025em] text-[var(--cf-fg)]"
             >
@@ -724,6 +741,7 @@ export function Nav() {
               Sign in
             </LinkButton>
           </div>
+          <Country long />
         </div>
       </div>
     </header>

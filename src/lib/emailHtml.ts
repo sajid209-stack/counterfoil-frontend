@@ -22,6 +22,7 @@
  * the same output with real orders.
  */
 import QRCode from "qrcode";
+import { regionCurrency } from "@/lib/region";
 import type { EmailBlock, EmailBrand, EmailButtonAction, EmailKind, EmailTemplate, Operator } from "@/lib/api/types";
 
 /* ── Defaults ─────────────────────────────────────────────────────────────── */
@@ -551,7 +552,7 @@ export function sampleEmailData(
     phone: op?.contactPhone,
     email: op?.contactEmail,
     website: op?.website,
-    customerName: "Ayesha Rahman",
+    customerName: regionCurrency() === "USD" ? "Emily Parker" : "Ayesha Rahman",
     reference: "CF-2026-000123",
     date: "Saturday 12 December",
     time: "2:00 PM",

@@ -1,11 +1,8 @@
 import {
-  Banknote,
   BarChart3,
   BellRing,
   BookOpen,
-  Boxes,
   CalendarDays,
-  ClipboardCheck,
   Clapperboard,
   Code2,
   CreditCard,
@@ -29,7 +26,6 @@ import {
   TicketCheck,
   TrainTrack,
   Trophy,
-  Users,
   Utensils,
   Waves,
   Ship,
@@ -37,12 +33,12 @@ import {
   Flower2,
   Palette,
   TrendingUp,
-  Undo2,
 } from "lucide-react";
+import type { Market } from "../_market/market";
+import { local } from "../_market/words";
 
-/* v15: the website's one map of links and copy that more than one section uses.
-   Nav, Footer, UseCases and GetApp read from here; Opus owns this file.
-   Spec: docs/website-v15.md.
+/* The website's one map of links and copy that more than one section uses, written for Bangladesh. Addresses have no
+   country in them: `to` and `useLocal` in _market add it. Spec: docs/website-v20.md.
 
    Taxonomy and statuses follow counterfoil.app (the company's own site, rendered
    2026-12-13). v18: every live page now exists here under /website (spec
@@ -75,7 +71,7 @@ export const PLATFORM: MenuGroup[] = [
     blurb: "Online, at the counter, one cart.",
     items: [
       { title: "Direct online sales", desc: "A storefront on your own link, selling from live availability.", icon: Globe, href: `/website/platform/sell/online-sales` },
-      { title: "Counter till", desc: "Tickets, sessions and add-ons rung up from one screen.", icon: Store, href: "#till" },
+      { title: "Counter till", desc: "Tickets, sessions and add-ons rung up from one screen.", icon: Store, href: "/website#till" },
       { title: "Payments", desc: "Cash, cards, bKash and Bangla QR, part payments tracked.", icon: CreditCard, href: `/website/platform/sell/payments` },
       { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", icon: Repeat, href: `/website/platform/sell/memberships`, status: "beta" },
       { title: "Food and drink", desc: "The café on the same till as the main attraction.", icon: Utensils, status: "upcoming" },
@@ -122,11 +118,14 @@ export const RAILS: MenuGroup = {
   title: "Rails",
   blurb: "Marketplaces sell, you stay in charge.",
   items: [
-    { title: "How Rails works", desc: "List, sell, admit and get paid: one booking, followed.", icon: TrainTrack, href: "/website/v2#rails" },
+    { title: "How Rails works", desc: "List, sell, admit and get paid: one booking, followed.", icon: TrainTrack, href: "/website#rails" },
     { title: "Rails panel", desc: "Sales, commission and payouts for a marketplace.", icon: LayoutDashboard, href: "/rails" },
     { title: "Integration guide", desc: "Sell Counterfoil venues through one API.", icon: BookOpen, href: "/rails/developers/guide" },
   ],
 };
+
+/** The panel and its guide are a Bangladesh demo, so the United States menu goes to the walkthrough alone. */
+export const railsFor = (market: Market): MenuGroup => (market === "us" ? { ...local(market, RAILS), items: local(market, RAILS.items.slice(0, 1)) } : RAILS);
 
 export type UseCase = {
   id: string;
@@ -263,7 +262,7 @@ export const COMPANY: LinkItem[] = [
   { title: "About us", desc: "Who we are and why we build this.", href: "/website/about" },
   { title: "Customer stories", desc: "How venues run their day on Counterfoil.", href: "/website/stories" },
   { title: "Careers", desc: "Help build the system for places that sell time.", href: "/website/careers" },
-  { title: "Brand", desc: "Logos, colours and guidelines to download.", href: "/website/v2/brand" },
+  { title: "Brand", desc: "Logos, colours and guidelines to download.", href: "/website/brand" },
   { title: "Press and media", desc: "News, launches and partnerships.", href: "/website/press" },
   { title: "Contact us", desc: "Sales, support and partnerships.", href: "/website/contact" },
 ];
@@ -285,7 +284,21 @@ export const SOCIAL = [
 ] as const;
 
 /** Words, not logos: how guests can pay. */
-export const PAYMENT_METHODS = ["bKash", "Nagad", "Rocket", "Bangla QR", "Visa", "Mastercard", "Amex", "Cash"] as const;
+const PAY: Record<Market, string[]> = {
+  bd: ["bKash", "Nagad", "Rocket", "Bangla QR", "Visa", "Mastercard", "Amex", "Cash"],
+  us: ["Visa", "Mastercard", "Amex", "Apple Pay", "Google Pay", "Cash App Pay", "Cash"],
+};
+export const payWith = (market: Market) => PAY[market];
+
+/** Where the United States pages show an American place instead. Photos: public/demo/hudson/CREDITS.md. */
+const US_PHOTO: Record<string, { photo: string; credit: string }> = {
+  heritage: { photo: "/demo/hudson/fort-1.jpg", credit: "Fort Ticonderoga, Dvortygirl, CC BY 2.0" },
+  turf: { photo: "/demo/hudson/field.jpg", credit: "Collin Anderson, CC BY 2.0" },
+  tours: { photo: "/demo/hudson/harbor-2.jpg", credit: "massmatt, CC BY 2.0" },
+  play: { photo: "/demo/hudson/bowling.jpg", credit: "Steve Snodgrass, CC BY 2.0" },
+  workshops: { photo: "/demo/hudson/gallery-1.jpg", credit: "Christina Rutz, CC BY 2.0" },
+};
+export const useCases = (market: Market): UseCase[] => (market === "us" ? local(market, USE_CASES).map((u) => ({ ...u, ...US_PHOTO[u.id] })) : USE_CASES);
 
 export const STORE = {
   /** The real Play listing (from counterfoil.app). */
@@ -301,10 +314,10 @@ export const FOOTER: { title: string; links: LinkItem[] }[] = [
   {
     title: "Product",
     links: [
-      { title: "Counterfoil OS", href: "#office" },
-      { title: "Counterfoil Go", href: "#till" },
+      { title: "Counterfoil OS", href: "/website#office" },
+      { title: "Counterfoil Go", href: "/website#till" },
       { title: "Online booking", href: `/website/platform/sell/online-sales` },
-      { title: "Counterfoil Rails", href: "/website/v2#rails" },
+      { title: "Counterfoil Rails", href: "/website#rails" },
       { title: "Check-in", href: `/website/platform/operate/check-in` },
       { title: "Calendar", href: `/website/platform/operate/calendar`, status: "beta" },
       { title: "Memberships", href: `/website/platform/sell/memberships`, status: "beta" },
@@ -317,12 +330,3 @@ export const FOOTER: { title: string; links: LinkItem[] }[] = [
   { title: "Compare", links: COMPARE.map(({ title, href }) => ({ title: `vs ${title}`, href })) },
   { title: "Company", links: COMPANY.map(({ title, href }) => ({ title, href })) },
 ];
-
-/** Open the use-case card `id`: UseCases listens for this and scrolls itself in. */
-export const USECASE_EVENT = "cf:usecase";
-export function openUseCase(id: string) {
-  window.dispatchEvent(new CustomEvent(USECASE_EVENT, { detail: { id } }));
-}
-
-/** Icons other sections may want for the "pay with" strip or facts. */
-export const ICONS = { Banknote, Boxes, ClipboardCheck, Undo2, Users };

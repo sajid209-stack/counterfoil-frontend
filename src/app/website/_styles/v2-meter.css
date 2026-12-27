@@ -126,6 +126,7 @@
   font-size: 13px;
   color: var(--cf-faint);
 }
+.cf-v2-meter-more[data-fit] { color: var(--cf-accent-text); }
 
 /* ---------- segmented radiogroups ---------- */
 .cf-v2-meter-seg {
@@ -213,7 +214,7 @@
 
 /* phones: the track is too short for five labels, so only the plan that fits is named */
 @media (max-width: 639px) {
-  .cf-v2-meter-more { display: none; }
+  .cf-v2-meter-more:not([data-fit]) { display: none; }
   .cf-v2-meter-tick:not([data-fit]) { font-size: 0; }
 }
 

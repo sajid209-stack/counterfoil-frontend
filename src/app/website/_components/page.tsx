@@ -1,117 +1,79 @@
-import Link from "next/link";
+"use client";
+
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Crowd, type Shape } from "../_home/Crowd";
+import { Foot } from "../_home/Foot";
+import { useSay } from "../_market/client";
+import { MarketLink } from "../_market/client";
+import { Demo } from "../_sections/Demo";
+import { Browser, Phone, Still } from "./media";
 import { RevealRoot, SmoothScroll } from "./motion";
 import { Nav } from "./Nav";
-import { Footer } from "./Footer";
 import { Arrow, Container, delay } from "./ui";
-import { Demo } from "../_sections/Demo";
-import "../_styles/page.css";
+import "../_styles/v2.css";
+import "../_styles/v2-pages.css";
 
-/* v18: the kit every inner page of the website is built from. Spec: docs/website-v18.md.
-   One shell (nav, smooth scroll, reveals, footer), one hero, and a handful of
-   blocks: rows of real product beside plain copy, hairline point lists, related
-   links and long-form prose. Inner pages close on the same Book a demo section
-   as the home page, so the nav's "Book a demo" always has somewhere to land. */
+/* What every inner page is built from: the home page's crowd, menu, grid and footer, a title beside one shape of the crowd,
+   and a few ways to lay out what follows. Words that come in as text are said in the visitor's country. Spec: docs/website-v20.md. */
 
-/** The shell of an inner page. `demo` adds the Book a demo section before the footer. */
-export function SitePage({ children, demo = true }: { children: ReactNode; demo?: boolean }) {
+/** The shell. `form` is the shape the crowd takes beside the title; `demo` closes the page on Book a demo. */
+export function SitePage({ form = "rush", hero, children, demo = true }: { form?: Shape; hero: ReactNode; children?: ReactNode; demo?: boolean }) {
   return (
-    <div id="cf-root" className="cf-root">
+    <div id="cf-root" className="cf-root cf-v2 cf-in">
       <RevealRoot rootId="cf-root" />
-      <SmoothScroll rootId="cf-root" />
-      <div aria-hidden className="cf-grain" />
+      <SmoothScroll rootId="cf-root" glide />
+      <Crowd page={form} />
       <Nav />
       <main>
-        {children}
+        {hero}
+        {children && <div id="body">{children}</div>}
         {demo && <Demo />}
       </main>
-      <Footer />
+      <Foot />
     </div>
   );
 }
 
-export type Crumb = { label: string; href?: string };
+export type Crumb = { label: string; href: string };
 
-/** Where this page sits. The last crumb is the page itself and is not a link. */
-export function Crumbs({ items }: { items: Crumb[] }) {
+/** The page's one title. With `media` it fills a screen like the home page; without, the crowd has the right half to itself. */
+export function PageHero({ crumb, title, lead, actions, note, media, small = false }: { crumb?: Crumb; title: string; lead?: string; actions?: ReactNode; note?: ReactNode; media?: ReactNode; small?: boolean }) {
+  const say = useSay();
   return (
-    <nav aria-label="Breadcrumb" className="cf-pg-crumbs" data-reveal>
-      <ol>
-        <li>
-          <Link href="/website">Home</Link>
-        </li>
-        {items.map((c, i) => (
-          <li key={i}>
-            <span aria-hidden className="cf-pg-crumb-sep">
-              /
-            </span>
-            {i === items.length - 1 ? (
-              <span aria-current="page">{c.label}</span>
-            ) : c.href ? (
-              <Link href={c.href}>{c.label}</Link>
-            ) : (
-              <span>{c.label}</span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
-/**
- * How every inner page opens: crumbs, eyebrow, the page's one h1, a lead and
- * actions. `media` sits beside the copy on wide screens and under it on phones;
- * `wide` puts it full-width under the copy instead (big product shots).
- */
-export function PageHero({
-  crumbs,
-  eyebrow,
-  title,
-  lead,
-  actions,
-  media,
-  wide = false,
-  className,
-}: {
-  crumbs?: Crumb[];
-  eyebrow?: ReactNode;
-  title: ReactNode;
-  lead?: ReactNode;
-  actions?: ReactNode;
-  media?: ReactNode;
-  wide?: boolean;
-  className?: string;
-}) {
-  const side = Boolean(media) && !wide;
-  return (
-    <header className={cn("cf-pg-hero", className)}>
+    <header id="top" className="cf-in-hero" data-media={media ? "" : undefined} data-small={small || undefined}>
       <Container>
-        {crumbs && <Crumbs items={crumbs} />}
-        <div className={cn(side && "cf-pg-hero-split")}>
-          <div className="cf-pg-hero-copy">
-            {eyebrow && (
-              <p data-reveal className="cf-eyebrow mb-5">
-                {eyebrow}
+        <div className="cf-in-hero-in">
+          <div className="cf-in-copy">
+            {crumb && (
+              <p data-reveal className="cf-in-crumb">
+                <MarketLink href={crumb.href}>
+                  <Arrow />
+                  {say(crumb.label)}
+                </MarketLink>
               </p>
             )}
-            <h1 data-reveal style={delay(70)} className="cf-display cf-pg-title">
-              {title}
+            <h1 data-reveal className="cf-display">
+              {say(title)}
             </h1>
             {lead && (
-              <p data-reveal style={delay(140)} className="cf-lead mt-6 max-w-[620px]">
-                {lead}
+              <p data-reveal style={delay(90)} className="cf-lead">
+                {say(lead)}
               </p>
             )}
             {actions && (
-              <div data-reveal style={delay(210)} className="mt-9 flex flex-wrap items-center gap-3">
+              <div data-reveal style={delay(170)} className="cf-v2-hero-cta">
                 {actions}
               </div>
             )}
+            {note && (
+              <p data-reveal style={delay(230)} className="cf-v2-hero-note">
+                {note}
+              </p>
+            )}
           </div>
           {media && (
-            <div data-reveal style={delay(240)} className={cn("cf-pg-hero-media", wide && "cf-pg-hero-media-wide")}>
+            <div data-reveal style={delay(200)} className="cf-in-hero-media">
               {media}
             </div>
           )}
@@ -121,122 +83,101 @@ export function PageHero({
   );
 }
 
-/**
- * Real product beside plain copy. Rows alternate with `flip`. `points` are short
- * hairline-separated lines under the body, not cards.
- */
-export function FeatureRow({
-  eyebrow,
-  title,
-  body,
-  points,
-  media,
-  flip = false,
-  id,
-}: {
-  eyebrow?: ReactNode;
-  title: ReactNode;
-  body: ReactNode;
-  points?: { title: string; body?: string }[];
-  media: ReactNode;
-  flip?: boolean;
-  id?: string;
-}) {
+/** A stretch of the page. With a `title` it sits in the words' columns and stays in view beside what it introduces;
+ *  `over` puts it on top instead, for things that need the whole width. */
+export function Part({ id, title, lead, over = false, className, children }: { id?: string; title?: string; lead?: ReactNode; over?: boolean; className?: string; children: ReactNode }) {
+  const say = useSay();
   return (
-    <div id={id} className={cn("cf-pg-row", flip && "cf-pg-row-flip")}>
-      <div className="cf-pg-row-copy">
-        {eyebrow && (
-          <p data-reveal className="cf-eyebrow mb-4">
-            {eyebrow}
-          </p>
-        )}
-        <h2 data-reveal style={delay(60)} className="cf-pg-h">
-          {title}
-        </h2>
-        <div data-reveal style={delay(120)} className="cf-body mt-4">
-          {body}
+    <section id={id} aria-label={title && say(title)} className={cn("cf-in-part", className)}>
+      <Container>
+        <div className={title && !over ? "cf-in-split" : undefined}>
+          {title && (
+            <div className="cf-in-say">
+              <h2 data-reveal className="cf-h2">
+                {say(title)}
+              </h2>
+              {lead && (
+                <div data-reveal style={delay(80)} className="cf-lead">
+                  {typeof lead === "string" ? say(lead) : lead}
+                </div>
+              )}
+            </div>
+          )}
+          <div className="min-w-0">{children}</div>
         </div>
-        {points && points.length > 0 && (
-          <ul data-reveal style={delay(180)} className="cf-pg-points mt-7">
-            {points.map((p) => (
-              <li key={p.title}>
-                <span className="cf-pg-point-title">{p.title}</span>
-                {p.body && <span className="cf-pg-point-body">{p.body}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div data-reveal style={delay(160)} className="cf-pg-row-media">
-        {media}
-      </div>
-    </div>
+      </Container>
+    </section>
   );
 }
 
-/** A grid of short facts divided by hairlines (never boxed cards). */
-export function Points({ items, cols = 3 }: { items: { title: string; body: string; icon?: ReactNode }[]; cols?: 2 | 3 | 4 }) {
+export type Row = { title: string; body?: string; tag?: string; href?: string; end?: ReactNode };
+
+/** Large lines, one under another. A line with an `href` is one link. */
+export function Rows({ items }: { items: Row[] }) {
+  const say = useSay();
   return (
-    <ul className={cn("cf-pg-grid", cols === 2 && "cf-pg-grid-2", cols === 4 && "cf-pg-grid-4")}>
+    <ul className="cf-in-rows">
+      {items.map((r, i) => {
+        const inner = (
+          <>
+            <span className="cf-in-row-title">
+              {say(r.title)}
+              {r.tag && <small>{say(r.tag)}</small>}
+            </span>
+            {r.body && <span className="cf-in-row-body">{say(r.body)}</span>}
+            {r.end ?? (r.href && <Arrow />)}
+          </>
+        );
+        return (
+          <li key={r.title} data-reveal style={delay(Math.min(i, 5) * 60)}>
+            {r.href ? (
+              <SiteLink href={r.href} className="cf-in-row">
+                {inner}
+              </SiteLink>
+            ) : (
+              <div className="cf-in-row">{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Short facts in three columns, set as plain text. */
+export function Facts({ items }: { items: { title: string; body: string }[] }) {
+  const say = useSay();
+  return (
+    <ul className="cf-in-facts">
       {items.map((p, i) => (
-        <li key={p.title} data-reveal style={delay((i % cols) * 70)}>
-          {p.icon && <span className="cf-pg-grid-icon">{p.icon}</span>}
-          <h3 className="cf-pg-grid-title">{p.title}</h3>
-          <p className="cf-pg-grid-body">{p.body}</p>
+        <li key={p.title} data-reveal style={delay((i % 3) * 80)}>
+          <h3>{say(p.title)}</h3>
+          <p>{say(p.body)}</p>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Links to neighbouring pages. Each row is one link with an arrow. */
-export function Related({ title = "Keep exploring", items }: { title?: string; items: { title: string; desc?: string; href: string }[] }) {
-  return (
-    <div className="cf-pg-related">
-      <h2 data-reveal className="cf-pg-h">
-        {title}
-      </h2>
-      <ul className="mt-8">
-        {items.map((it, i) => (
-          <li key={it.href} data-reveal style={delay(i * 60)}>
-            <SiteLink href={it.href} className="cf-pg-related-link">
-              <span className="cf-pg-related-title">{it.title}</span>
-              {it.desc && <span className="cf-pg-related-desc">{it.desc}</span>}
-              <Arrow />
-            </SiteLink>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** A link that is a Next Link inside the site and a plain anchor (new tab) outside it. */
+/** A link inside the site keeps the visitor's country; one outside it opens in a new tab. */
 export function SiteLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
-  if (href.startsWith("/")) {
-    return (
-      <Link href={href} className={className}>
-        {children}
-      </Link>
-    );
-  }
-  return (
+  return href.startsWith("/") ? (
+    <MarketLink href={href} className={className}>
+      {children}
+    </MarketLink>
+  ) : (
     <a href={href} className={className} target="_blank" rel="noopener noreferrer">
       {children}
     </a>
   );
 }
 
-/** Long-form text (legal, about). Styles plain h2/h3/p/ul/ol children. */
-export function Prose({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("cf-prose", className)}>{children}</div>;
-}
+export type ShotSpec = { kind: "browser" | "phone" | "paper"; name: string; alt: string };
 
-/** A band inside an inner page: same rhythm as the home page's sections. */
-export function Band({ children, tone = "bg", id, className, label }: { children: ReactNode; tone?: "bg" | "raise"; id?: string; className?: string; label?: string }) {
-  return (
-    <section id={id} aria-label={label} className={cn("cf-pg-band", tone === "raise" && "bg-[var(--cf-raise)]", className)}>
-      <Container>{children}</Container>
-    </section>
-  );
+/** A real capture: a desktop screen in a window, a phone in its case, a receipt as it prints. */
+export function Shot({ shot, eager = false }: { shot: ShotSpec; eager?: boolean }) {
+  const img = <Still name={shot.name} alt={shot.alt} eager={eager} />;
+  if (shot.kind === "phone") return <Phone className="cf-in-phone">{img}</Phone>;
+  if (shot.kind === "paper") return <div className="cf-in-paper">{img}</div>;
+  return <Browser>{img}</Browser>;
 }

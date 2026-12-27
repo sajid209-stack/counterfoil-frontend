@@ -94,7 +94,7 @@ export const FEATURES: FeatureContent[] = [
     h1: "Sell online from your own page.",
     lead: "Every venue gets a public storefront in its own name and colours. Guests pick a date, pay with bKash, a card or Bangla QR, and get a ticket with a QR code.",
     description: "A public storefront for each venue, selling from the same live availability as your counter, with tickets sent by SMS and e-mail.",
-    hero: { device: "browser", still: "web-storefront", alt: "A venue's public storefront: Lalbagh Fort with a Book tickets button, the opening status, a price from 300 taka and bKash, card and Bangla QR listed as ways to pay" },
+    hero: { device: "browser", still: "web-storefront-dark", alt: "A venue's public storefront: Lalbagh Fort with a Book tickets button, the opening status, a price from 300 taka and bKash, card and Bangla QR listed as ways to pay" },
     rows: [
       {
         title: "One catalog, two doors.",
@@ -114,7 +114,7 @@ export const FEATURES: FeatureContent[] = [
           { title: "Price from, address and a basket", body: "The first things a guest looks for are on the first screen." },
           { title: "Pay your way", body: "bKash, card or Bangla QR." },
         ],
-        media: { device: "phone", still: "web-m-storefront", alt: "The storefront on a phone: venue name and basket at the top, a ticket illustration, Closed now opens tomorrow at 10:00 AM, a headline and Book tickets and Plan your visit buttons" },
+        media: { device: "phone", still: "web-m-storefront-dark", alt: "The storefront on a phone: venue name and basket at the top, a ticket illustration, Closed now opens tomorrow at 10:00 AM, a headline and Book tickets and Plan your visit buttons" },
       },
       {
         title: "A ticket the moment they pay.",

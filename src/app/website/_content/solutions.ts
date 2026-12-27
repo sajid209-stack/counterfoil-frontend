@@ -40,7 +40,7 @@ export const SOLUTIONS: Record<string, Solution> = {
         title: "Your own storefront, on your venue's look.",
         body: "Visitors choose a date and tickets on a page that carries your name and photographs and pays by bKash, card or Bangla QR. What they buy comes out of the same capacity the counter sells from.",
         points: [{ title: "Instant confirmation, tickets by SMS" }, { title: "Opening hours stated on the page" }],
-        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public storefront for Lalbagh Fort in a light theme, with Book tickets, opening hours and a From ৳300 price." },
+        shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's public storefront for Lalbagh Fort in a light theme, with Book tickets, opening hours and a From ৳300 price." },
       },
       {
         title: "A gate that tells staff yes or no in one glance.",
@@ -186,7 +186,7 @@ export const SOLUTIONS: Record<string, Solution> = {
       {
         title: "Sell online from the same capacity.",
         body: "Your event page takes bKash, cards and Bangla QR, confirms instantly and texts the ticket.",
-        shot: { kind: "browser", name: "web-storefront", alt: "A venue's public storefront with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
+        shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's public storefront with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
       },
     ],
     points: [

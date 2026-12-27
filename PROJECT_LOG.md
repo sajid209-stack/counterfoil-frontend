@@ -20449,3 +20449,16 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - On v2 the menu's logo and section links now stay on v2 instead of going to version 1.
 - Open: the owner has to confirm the clear space and the smallest sizes, which were not written down anywhere. The app icon on
   Google Play has square corners, unlike the one in the products and in this kit.
+
+## Website: two countries, version 1 removed, every page in one design (2026-12-27)
+
+- `/website/bd` and `/website/us` are one design with different facts: money, prices, people, places, products, payments,
+  photos and product screens. The menu has a BD / US switch that stays on the same page. Spec: docs/website-v20.md.
+- Version 1 is gone: its home page, sections, styles and recordings. Old addresses, `/website/v2` included, land on the new ones.
+- Every page a button reaches is rebuilt in the version 2 design: platform and its nine features, nine solutions, compare and its
+  six pages, pricing, about, careers, contact, press, stories, blog, policies, not found.
+- US only: a calculator for what a card sale leaves in the venue's bank, on Pricing and Payments.
+- New demo venue for the US screens: Hudson Heritage Attractions, `/demo/hudson`.
+- `npm run check:market` reads every page of a running build and fails on Bangladesh words in the US or a link across countries.
+- Open for the owner: the 4.7% in-person rate on the US Advanced plan looks like a slip on counterfoil.app; "save up to 25%"
+  there does not match its own yearly prices; the US customer row shows RYZE, Turfly and ArtPix, which are not American.

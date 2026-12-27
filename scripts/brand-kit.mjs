@@ -4,14 +4,14 @@
  *   npm run dev              # or any running copy of the app: the PDF borrows its typeface
  *   npm run brand:kit        # BASE=http://localhost:3000 by default
  *
- * The artwork and the colours come from src/app/website/v2/brand/_lib, the same files the brand page draws from.
+ * The artwork and the colours come from src/app/website/_brand/_lib, the same files the brand page draws from.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import sharp from "sharp";
-import { FILES, SHAPES, svgFile } from "../src/app/website/v2/brand/_lib/art.mjs";
-import { FUNCTIONAL, MODES, PALETTE, SCALES, STEPS, hexOf, textOn, written } from "../src/app/website/v2/brand/_lib/colours.mjs";
+import { FILES, SHAPES, svgFile } from "../src/app/website/_brand/_lib/art.mjs";
+import { FUNCTIONAL, MODES, PALETTE, SCALES, STEPS, hexOf, textOn, written } from "../src/app/website/_brand/_lib/colours.mjs";
 
 const OUT = "public/brand";
 const BASE = process.env.BASE || "http://localhost:3000";
@@ -83,7 +83,7 @@ table{border-collapse:collapse;font-size:20px;align-self:start}td,th{padding:15p
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const tab = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
-await tab.goto(`${BASE}/website/v2`);
+await tab.goto(`${BASE}/website/us`);
 await tab.evaluate(([html, css]) => {
   const face = getComputedStyle(document.querySelector("#cf-root")).fontFamily;
   document.querySelectorAll("style").forEach((s) => s.remove());

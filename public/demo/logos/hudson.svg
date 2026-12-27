@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" role="img" aria-label="Hudson Heritage">
+  <g fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 84h68M20 84V46h56v38"/>
+    <path d="M20 46v-8h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v8"/>
+    <path d="M39 84V68c0-5 4-9 9-9s9 4 9 9v16"/>
+    <path d="M48 38V12l16 5-16 6"/>
+  </g>
+  <text x="96" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" letter-spacing="2" fill="#1f2328">HUDSON</text>
+  <text x="97" y="70" font-family="Arial, Helvetica, sans-serif" font-size="12.5" letter-spacing="3" fill="#1f2328">HERITAGE ATTRACTIONS</text>
+</svg>

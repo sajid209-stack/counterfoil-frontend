@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Section, delay } from "../_components/ui";
+import { useLocal } from "../_market/client";
 
-const QA: { q: string; a: string }[] = [
+const HOME: { q: string; a: string }[] = [
   {
     q: "What is Counterfoil?",
     a: "A system for venues, tours and attractions that sell time: timed entry, tickets, bookings, seats and passes. The counter, the office and the scanner share one live record.",
@@ -26,17 +27,16 @@ const QA: { q: string; a: string }[] = [
   { q: "How do I start?", a: "Start with Lite, which is free: one seat and one location. Add the rest when you are ready." },
 ];
 
-export function Faq() {
+/** Questions. The home page asks its own; an inner page brings `items`, already in this country's words. */
+export function Faq({ items = HOME, title = "Questions, answered." }: { items?: { q: string; a: string }[]; title?: string } = {}) {
+  const QA = useLocal(items);
   const [open, setOpen] = useState<number | null>(0);
   return (
     <Section id="faq">
       <div className="cf-faq-grid grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
         <div>
-          <p data-reveal className="cf-eyebrow mb-5">
-            FAQ
-          </p>
           <h2 data-reveal style={delay(70)} className="cf-h2">
-            Questions, <span className="cf-shine">answered.</span>
+            {title}
           </h2>
         </div>
         <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">

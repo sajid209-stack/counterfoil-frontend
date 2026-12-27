@@ -81,6 +81,15 @@ export const DEMOS: DemoBusiness[] = [
     types: "Sections · bundle · credits · course · waitlist",
     productIds: ["prd_film", "prd_bundle", "prd_yoga_pack", "prd_swim", "prd_yoga"],
   },
+  {
+    id: "hudson",
+    name: "Hudson Heritage Attractions",
+    currency: "USD",
+    tagline: "A fort, a museum and a garden in New York",
+    types: "Admission · timed shows · guided tours · courts and lanes · memberships",
+    productIds: [],
+    bundle: true,
+  },
   // TrustHer partner demos — US businesses, dollars, sales tax and US payments
   // (lib/mock/trusther, lib/region).
   {

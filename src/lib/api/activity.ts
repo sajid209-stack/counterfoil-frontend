@@ -25,6 +25,7 @@
  * Language-neutral by design: an event stores what happened and a few facts,
  * never a sentence.
  */
+import { regionCurrency } from "@/lib/region";
 import { demoNow } from "@/lib/schedule";
 import { formatClockOf } from "@/lib/format";
 import { delay, ok } from "./client";
@@ -319,7 +320,7 @@ function seeded(ctx: Ctx): Raw[] {
         push(raw(`s:pin:${key}:1`, atMin(d, start - 2), "staff.wrong_pin", { ...where, data: { attempt: 1, max: 3 } }));
       }
       push(raw(`s:in:${key}`, atMin(d, start), "staff.signed_in", where));
-      const floats = [300000, 500000, 1000000];
+      const floats = regionCurrency() === "USD" ? [15000, 20000, 30000] : [300000, 500000, 1000000];
       push(raw(`s:open:${key}`, atMin(d, start + 2), "shift.opened", { ...where, data: { float: floats[Math.floor(r() * 3)] } }));
 
       if (d > 0) {

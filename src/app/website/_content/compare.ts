@@ -1,4 +1,6 @@
-import type { ShotSpec } from "./shot";
+import type { Market } from "../_market/market";
+import { local } from "../_market/words";
+import type { ShotSpec } from "../_components/page";
 
 /* Compare pages. Every fact about another company comes from that company's own
    website, read 15 December 2026 and linked under each page (SOURCES_READ). The
@@ -141,10 +143,9 @@ export type Reason = {
   ours: string;
   points: { title: string; body?: string }[];
   shot: ShotSpec;
-  cta?: { label: string; href: string };
 };
 
-export const REASONS: Reason[] = [
+const BD: Reason[] = [
   {
     title: "Made for how Bangladesh pays.",
     body: (c) => `${c.name}'s own website does not list bKash, Nagad or Bangla QR.`,
@@ -153,8 +154,7 @@ export const REASONS: Reason[] = [
       { title: "Priced in taka", body: "Reasonable plans, sized to your venue." },
       { title: "Bangla and English", body: "Every screen of the till, in both." },
     ],
-    shot: { kind: "browser", name: "web-storefront", alt: "A venue's own storefront for Lalbagh Fort with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
-    cta: { label: "See pricing", href: "/website/pricing" },
+    shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's own storefront for Lalbagh Fort with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
   },
   {
     title: "Every kind of booking, one catalog.",
@@ -178,6 +178,19 @@ export const REASONS: Reason[] = [
     shot: { kind: "phone", name: "go-scan", alt: "Counterfoil Go scan result reading Let in, General Admission Adult, ticket for 9 Dec." },
   },
 ];
+
+/** In the United States the first reason is who holds the money, said of Counterfoil alone. */
+const MONEY: Reason = {
+  title: "The money goes to your bank.",
+  body: () => "",
+  ours: "Card payments run on Stripe in an account that belongs to you. You are the merchant of record, and sales settle directly to your bank.",
+  points: [
+    { title: "Priced in dollars", body: "Reasonable plans, sized to your venue." },
+    { title: "Sales tax by line", body: "On every sale, at the register and online." },
+  ],
+  shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's own storefront" },
+};
+export const REASONS: Record<Market, Reason[]> = { bd: BD, us: [MONEY, ...local("us", BD.slice(1))] };
 
 export const MOVING = [
   { title: "Talk to us", body: "A 30-minute walkthrough on your real venue, so we can see how you sell today." },

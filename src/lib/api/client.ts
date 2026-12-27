@@ -14,6 +14,7 @@ import { generateSales as generateAsWritten } from "@/lib/mock/generate";
 import * as doersAsWritten from "@/lib/mock/doers";
 import * as bcdAsWritten from "@/lib/mock/bcd";
 import * as dreamworld from "@/lib/mock/dreamworld";
+import * as hudson from "@/lib/mock/hudson";
 import * as trustherAsWritten from "@/lib/mock/trusther";
 import * as turfsAsWritten from "@/lib/mock/turfs";
 import type { TurfDemoId } from "@/lib/mock/turfs";
@@ -293,8 +294,8 @@ export const DEMO_KEY = "cf_demo";
    names, the bKash payment account, the customers and the tax. Those are
    kept here when a US demo first loads and put back when any other business
    is chosen, so switching back to a Dhaka demo is exactly the Dhaka demo. */
-const US_KEYS = ["staff", "paymentAccounts", "customers", "locations", "counters", "devices", "storefronts", "inventoryItems", "stockMovements", "expenses", "financeLines"] as const;
-let usBackup: { rows: Record<string, unknown[]>; tax: TaxConfig } | null = null;
+const US_KEYS = ["staff", "paymentAccounts", "customers", "locations", "counters", "devices", "storefronts", "inventoryItems", "stockMovements", "expenses", "financeLines", "membershipTiers", "memberships", "loyaltyEntries", "resources", "bookingRules", "priceRules", "holds", "marketplaceConnections", "marketplaceListings"] as const;
+let usBackup: { rows: Record<string, unknown[]>; tax: TaxConfig; loyalty: LoyaltyProgram } | null = null;
 function leaveUsBusiness(): void {
   // Every business switch passes through here. A demo with its own seating plan
   // (Breakfast Club's boat) replaces the seeded hall, so put the seeded one back
@@ -307,6 +308,7 @@ function leaveUsBusiness(): void {
   const S = store as Record<string, unknown[]>;
   for (const k of US_KEYS) S[k] = usBackup.rows[k];
   taxConfigState = usBackup.tax;
+  loyaltyProgramState = usBackup.loyalty;
   usBackup = null;
 }
 /** How a US business is paid: cards most, then Cash App, then cash; online adds
@@ -316,11 +318,56 @@ const US_PAY = {
   online: ["card_terminal", "card_terminal", "wallet", "cashapp", "paylater"] as PaymentMethod[],
   split: ["card_terminal", "cashapp"] as PaymentMethod[],
 };
+/** Put the last business away, then keep the seed's own rows to put back. */
+function keepSeed(): Record<string, unknown[]> {
+  leaveUsBusiness();
+  const S = store as Record<string, unknown[]>;
+  usBackup = { rows: Object.fromEntries(US_KEYS.map((k) => [k, S[k]])), tax: taxConfigState, loyalty: loyaltyProgramState };
+  return usBackup.rows;
+}
+/** The default demo as a New York business (lib/mock/hudson): the US website's venue. */
+function applyHudson(): void {
+  const S = store as Record<string, unknown[]>;
+  keepSeed();
+  const us = <T>(rows: T[]): T[] => hudson.american(structuredClone(rows));
+  operatorState = { ...structuredClone(seed.operator), ...hudson.hudsonOperator };
+  const products = us(seed.products);
+  const locations = us(seed.locations);
+  const counters = us(seed.counters).map((c) => ({ ...c, allowedPaymentMethods: ["cash", "card_terminal", "cashapp"] as PaymentMethod[] }));
+  const staff = hudson.americanStaff(structuredClone(seed.staff));
+  const sales = generateSales({
+    products: products.filter((p) => p.bookingType !== "BT-15"), locations, staff, counters, taxRatePct: operatorState.taxRatePct, reducedRatePct: 0,
+    roster: hudson.hudsonRoster(seed.customers.filter((c) => c.id !== "cus_stress")), payMethods: US_PAY, cashStep: 2000,
+  });
+  const byHand = structuredClone(seed.orders).filter((o) => /^ord_(stress|mk_)/.test(o.id)).map(hudson.americanOrder);
+  // The seed's own hand-kept detail (consents, notes, tags), under the American name.
+  const detail = new Map(us(seed.customers).map((c) => [c.id, c]));
+  Object.assign(S, {
+    products, locations, counters, staff,
+    devices: us(seed.devices), resources: us(seed.resources), bookingRules: us(seed.bookingRules), priceRules: us(seed.priceRules),
+    storefronts: us(seed.storefronts).map((s) => ({ ...s, contactPhone: s.contactPhone ? "(212) 555-0100" : s.contactPhone })),
+    inventoryItems: us(seed.inventoryItems), stockMovements: us(seed.stockMovements), seatLayouts: us(seed.seatLayouts),
+    promotions: us(seed.promotions), coupons: us(seed.coupons), holds: us(seed.holds),
+    membershipTiers: us(seed.membershipTiers), memberships: us(seedAsWritten.memberships), loyaltyEntries: structuredClone(seed.loyaltyEntries),
+    marketplaceConnections: us(seed.marketplaceConnections), marketplaceListings: us(seed.marketplaceListings),
+    paymentAccounts: structuredClone(trusther.usPaymentAccounts),
+    orders: [...sales.orders, ...byHand],
+    tickets: [...sales.tickets, ...us(seed.tickets).filter((t) => t.creditsUsed != null)],
+    bookings: [...sales.bookings, ...us(seed.bookings).filter((b) => b.orderId === "ord_seed" || b.orderId?.startsWith("ord_mk_"))],
+    customers: [
+      ...sales.customers.map((c) => ({ ...c, consents: detail.get(c.id)?.consents ?? [], notes: detail.get(c.id)?.notes ?? [], tags: detail.get(c.id)?.tags ?? [] })),
+      ...us(seed.customers.filter((c) => c.id === "cus_stress")).map((c) => ({ ...c, phone: "(212) 555-0168", phoneKey: "2125550168" })),
+    ],
+  });
+  for (const k of ["ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "spotGrants", "spotGrantChanges", "expenses", "financeLines"]) S[k] = [];
+  loyaltyProgramState = { ...structuredClone(seed.loyaltyProgram), pointValue: 5 };
+  taxConfigState = structuredClone(hudson.hudsonTax);
+  setRegionCurrency("USD");
+}
 function applyUsBusiness(id: TrustherId): void {
   const d = trusther.TRUSTHER_DEMOS[id];
   const S = store as Record<string, unknown[]>;
-  if (!usBackup) usBackup = { rows: Object.fromEntries(US_KEYS.map((k) => [k, S[k]])), tax: taxConfigState };
-  const seedStaff = usBackup.rows.staff as typeof seed.staff;
+  const seedStaff = keepSeed().staff as typeof seed.staff;
   operatorState = { ...structuredClone(seed.operator), logo: null, ...d.operator };
   S.products = structuredClone(d.products);
   S.locations = structuredClone(d.locations);
@@ -465,6 +512,7 @@ const BUNDLES: Record<string, { slug: string; apply: () => void }> = {
       S.bookings = sales.bookings;
     },
   },
+  hudson: { slug: hudson.HUDSON_SLUG, apply: applyHudson },
   kinks: usBundle("kinks"),
   sweat: usBundle("sweat"),
   velvet: usBundle("velvet"),
@@ -479,6 +527,7 @@ const BUNDLE_ITEMS: Record<string, () => Product[]> = {
   doers: () => doers.doersProducts,
   bcd: () => bcd.bcdProducts,
   dreamworld: () => dreamworld.dreamworldProducts,
+  hudson: () => hudson.american(structuredClone(seed.products)),
   kinks: () => trusther.TRUSTHER_DEMOS.kinks.products,
   sweat: () => trusther.TRUSTHER_DEMOS.sweat.products,
   velvet: () => trusther.TRUSTHER_DEMOS.velvet.products,
@@ -676,7 +725,7 @@ if (typeof window !== "undefined") {
 export const isBundleDemo = (id: string) => id in BUNDLES;
 /** The catalogues of the whole-business demos, so a server that only holds the default seed can
  *  still tell a demo's item link from a made-up one (see `demoItemAtSlug`). */
-export const bundleProductLists = (): Product[][] => [doers.doersProducts, bcd.bcdProducts, dreamworld.dreamworldProducts, ...Object.values(trusther.TRUSTHER_DEMOS).map((d) => d.products), ...Object.values(turfs.TURF_DEMOS).map((d) => d.products)];
+export const bundleProductLists = (): Product[][] => [doers.doersProducts, bcd.bcdProducts, dreamworld.dreamworldProducts, hudson.american(structuredClone(seed.products)), ...Object.values(trusther.TRUSTHER_DEMOS).map((d) => d.products), ...Object.values(turfs.TURF_DEMOS).map((d) => d.products)];
 /** Load a whole-business demo and remember it for this browser. */
 export function loadBundleDemo(id: string): void {
   clearFreshAccount();

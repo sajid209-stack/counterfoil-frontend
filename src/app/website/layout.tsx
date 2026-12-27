@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./website.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Counterfoil — runs the places that sell time" },
+  title: { absolute: "Counterfoil: one system for venues that sell time" },
   description:
-    "Tickets, sessions, courts and tours — sold at the counter, checked at the gate and reconciled by close. Counterfoil OS runs the business; Counterfoil Go sells and admits.",
+    "Tickets, sessions, courts and tours, sold at the counter and online, checked at the gate and counted once.",
 };
 
 export const viewport: Viewport = { themeColor: "#0a0a09" };

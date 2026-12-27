@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:market": "node scripts/check-market.mjs",
     "lint:tokens": "node scripts/check-design-tokens.mjs",
     "deck:pdf": "node scripts/deck-pdf.mjs",
     "brand:kit": "node scripts/brand-kit.mjs"

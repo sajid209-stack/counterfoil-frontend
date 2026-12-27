@@ -58,7 +58,7 @@
 .cf-bk-pick button[aria-pressed="true"] { color: #141310; background: var(--cf-fg); }
 
 /* construction */
-.cf-bk-build { display: grid; gap: 20px; }
+.cf-bk-build { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .cf-bk-space { min-height: clamp(240px, 32vw, 460px); padding: 24px clamp(20px, 5vw, 80px); }
 .cf-bk-space > svg { width: 100%; height: auto; animation: cf-bk-in 900ms var(--cf-ease); }
 @keyframes cf-bk-in { from { opacity: 0; transform: scale(0.97); } }
@@ -66,7 +66,7 @@
 .cf-bk-clear rect { fill: rgb(249 74 0 / 0.85); }
 .cf-bk-thirds path { fill: none; stroke: #f94a00; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; animation: cf-bk-line 1.6s 200ms var(--cf-ease) both; }
 @keyframes cf-bk-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.cf-bk-build-say { display: grid; gap: 16px var(--grid-gap); align-items: center; margin-bottom: 40px; }
+.cf-bk-build-say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px var(--grid-gap); align-items: center; margin-bottom: 40px; }
 .cf-bk-build-say:last-child { margin-bottom: 0; }
 .cf-bk-build-say > p { max-width: 600px; font-size: 16px; line-height: 1.55; color: var(--cf-body); }
 .cf-bk-build-say > .cf-bk-pick { justify-self: start; }

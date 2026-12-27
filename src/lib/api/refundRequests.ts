@@ -30,6 +30,7 @@
 
    Contract for the backend lane: RefundRequest, RefundScope, RefundReason,
    RefundRequestStatus, and the calls below. */
+import { regionCurrency } from "@/lib/region";
 import { useSyncExternalStore } from "react";
 import { createResource, fail, ok, validationError } from "./client";
 import { cancelBooking, peekBookings } from "./bookings";
@@ -542,7 +543,7 @@ export function seedDemoRefundRequests(): void {
       amount: found.amount,
       reason: "customer_cancelled",
       note: null,
-      requestedBy: "Nadia Islam",
+      requestedBy: regionCurrency() === "USD" ? "Natalie Brooks" : "Nadia Islam",
       requestedAt: at,
       dueAt: new Date(Date.parse(at) + 24 * HOUR).toISOString(),
       status: "pending",
@@ -553,7 +554,7 @@ export function seedDemoRefundRequests(): void {
   };
   const pick = (i: number) => candidates[Math.floor((i * candidates.length) / 4) % candidates.length];
   make(pick(0), 30, { reason: "weather", note: "Heavy rain — the guest could not travel." });
-  make(pick(1), 3, { reason: "customer_cancelled", requestedBy: "Rahim Uddin" });
+  make(pick(1), 3, { reason: "customer_cancelled", requestedBy: regionCurrency() === "USD" ? "Ryan Mitchell" : "Rahim Uddin" });
   const goodwill = pick(2);
   const gwOrder = refundableFor(goodwill.id)!.order;
   make(goodwill, 6, {
