@@ -1,4 +1,4 @@
-import { peekTicketCodeSettings } from "@/lib/api";
+import { peekTicketCodeSettings, ticketUses, type IncludedKey } from "@/lib/api";
 import { useTranslations } from "next-intl";
 import type { TicketCardData, TicketField } from "@/components/ui/TicketCard";
 import type { Order, Ticket } from "@/lib/api/types";
@@ -15,6 +15,7 @@ export interface TicketLabels {
   gateHint: string;
   reference: string;
   indexOf: (index: number, total: number) => string;
+  use: (key: IncludedKey) => string;
 }
 
 /** The words a printed ticket uses, in the reader's language. */
@@ -29,6 +30,7 @@ export function useTicketLabels(): TicketLabels {
     holder: t("holderLabel"),
     gateHint: t("gateHint"),
     reference: t("referenceLabel"),
+    use: (key) => t(`use_${key}`),
     indexOf: (index, total) => t("indexOf", { index, total }),
   };
 }
@@ -78,7 +80,9 @@ export function ticketCards(
     /* The seat, which the sale now records. A ticket for a seated performance
        that does not say which seat is one the holder cannot use at the door. */
     if (booking?.seatLabel) fields.push({ label: labels.seat, value: booking.seatLabel });
-    if (admits > 1) fields.push({ label: labels.guests, value: String(admits) });
+    const carried = ticketUses(ticket);
+    if (carried.length > 1) for (const u of carried) fields.push({ label: labels.use(u.key), value: String(u.count) });
+    else if (admits > 1) fields.push({ label: labels.guests, value: String(admits) });
     if (order?.customerName) fields.push({ label: labels.holder, value: order.customerName });
 
     return {

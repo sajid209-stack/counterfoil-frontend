@@ -280,6 +280,14 @@ export interface ProductSection {
   price: Minor;
 }
 
+/** Something a ticket carries a number of: a park package is 4 entries, 12
+ *  rides and 4 swims on one code, and the scanner counts each down. */
+export type IncludedKey = "entry" | "rides" | "swim" | "games";
+export interface IncludedUse {
+  key: IncludedKey;
+  count: number;
+}
+
 export interface PriceTier {
   id: ID;
   name: string; // "Adult", "Child", "Senior"
@@ -307,6 +315,8 @@ export interface PriceTier {
   dayIds?: ID[];
   /** An early-bird ticket stops selling on its own. */
   salesEndsAt?: ISODateTime;
+  /** Counted uses on the ticket (entries, rides, swims), spent one by one at the scanner. */
+  includes?: IncludedUse[];
   /** What it includes, listed — the line a buyer compares across tickets. */
   perks?: string[];
 }
@@ -979,6 +989,8 @@ export interface Ticket {
   redeemedAt: ISODateTime | null;
   creditsUsed?: number; // BT-12 packs: credits spent against this pass so far
   admitted?: number; // group tickets: people through the gate so far (3 of 4)
+  includes?: IncludedUse[]; // counted uses as sold, so a later change to the offer leaves this ticket alone
+  used?: Partial<Record<IncludedKey, number>>; // counted uses spent so far (PriceTier.includes)
   /** Terminated by hand: the entitlement is dead, with a reason on the record.
    *  Distinct from `void`, which is what a refund does to it. */
   terminatedAt?: ISODateTime | null;

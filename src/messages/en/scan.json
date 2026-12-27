@@ -67,5 +67,14 @@
   "idleInstruction": "Tap Start camera, then hold the ticket QR code inside the square.",
   "method_cashapp": "Cash App Pay",
   "method_wallet": "Apple Pay / Google Pay",
-  "method_paylater": "Pay in 4 with Afterpay"
+  "method_paylater": "Pay in 4 with Afterpay",
+  "use_entry": "Entry",
+  "use_rides": "Rides",
+  "use_swim": "Swimming",
+  "use_games": "Game Zone",
+  "useLeft": "{left} of {count} left",
+  "useOne": "Use 1",
+  "useAll": "Use all {count}",
+  "useDone": "All used",
+  "allUsed": "Everything on this ticket is used"
 }

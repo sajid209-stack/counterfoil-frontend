@@ -1,7 +1,7 @@
 import { createResource, fail, notFoundError, ok } from "./client";
 import { credentialsFor, resolveCredential, revokeCredentials } from "./credentials";
 import { peekProducts } from "./products";
-import type { ApiResult, ListParams, ListResponse, Ticket, TicketCredential } from "./types";
+import type { ApiResult, IncludedKey, ListParams, ListResponse, Ticket, TicketCredential } from "./types";
 
 const resource = createResource<Ticket>("tickets", "Ticket", {
   search: (t, q) => t.code.toLowerCase().includes(q),
@@ -111,6 +111,32 @@ export async function admitTicket(id: string, count: number): Promise<ApiResult<
   });
 }
 
+const tierIncludes = (productId: string, tierName: string) =>
+  peekProducts().find((p) => p.id === productId)?.tiers.find((t) => t.name === tierName)?.includes;
+
+/** What a ticket carries a number of, and how many are left of each. Empty for a
+ *  ticket that is only a way in. */
+export function ticketUses(ticket: Ticket): { key: IncludedKey; count: number; left: number }[] {
+  const includes = ticket.includes ?? tierIncludes(ticket.productId, ticket.tierName) ?? [];
+  return includes.map((i) => ({ ...i, left: Math.max(0, i.count - (ticket.used?.[i.key] ?? 0)) }));
+}
+
+/** Spend some of what a ticket carries. The last one used closes the ticket. */
+export async function spendIncluded(id: string, key: IncludedKey, count: number): Promise<ApiResult<Ticket>> {
+  const ticket = resource.peek().find((t) => t.id === id);
+  if (!ticket) return fail(notFoundError("Ticket"));
+  if (ticket.status !== "issued") return fail({ code: "conflict", message: "This ticket can no longer be used." });
+  const uses = ticketUses(ticket);
+  const hit = uses.find((u) => u.key === key);
+  if (!hit || count <= 0 || count > hit.left) return fail({ code: "conflict", message: "Not enough left on this ticket." });
+  const done = uses.every((u) => (u.key === key ? u.left - count : u.left) === 0);
+  return resource.update(id, {
+    used: { ...ticket.used, [key]: (ticket.used?.[key] ?? 0) + count },
+    ...(key === "entry" ? { admitted: (ticket.admitted ?? 0) + count } : {}),
+    ...(done ? { status: "redeemed" as const, redeemedAt: new Date().toISOString() } : {}),
+  });
+}
+
 /** Issue a fresh ticket (used by POS checkout). Carries its order line id so
  *  a scan traces back to what was sold, and the admits snapshot. */
 export function issueTicket(input: {
@@ -122,7 +148,8 @@ export function issueTicket(input: {
   admits?: number;
   validFor: string;
 }): Promise<ApiResult<Ticket>> {
-  return resource.create({ ...input, status: "issued", redeemedAt: null });
+  const includes = tierIncludes(input.productId, input.tierName);
+  return resource.create({ ...input, ...(includes ? { includes: structuredClone(includes) } : {}), status: "issued", redeemedAt: null });
 }
 
 // ── Credits packs (BT-12) — a sold pack's ticket IS the pass ────────────────

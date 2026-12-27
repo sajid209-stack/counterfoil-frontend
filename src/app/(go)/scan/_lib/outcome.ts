@@ -1,5 +1,5 @@
 import { FEATURES } from "@/lib/features";
-import { peekOrders, peekProducts, resolveTicketCode, scanMembership, ticketAdmits, type Ticket } from "@/lib/api";
+import { peekOrders, peekProducts, resolveTicketCode, scanMembership, ticketAdmits, ticketUses, type Ticket } from "@/lib/api";
 import { DEMO_TODAY } from "@/lib/schedule";
 
 /**
@@ -51,6 +51,9 @@ export interface ScanOutcome {
   /** Which token was presented, for the ticket own check-in history. */
   credentialId?: string;
   group?: { ticketId: string; tierName: string; admits: number; admitted: number };
+  /** Set when the ticket carries counted uses (rides, swims): the screen reads
+   *  what is left from the ticket and spends them one kind at a time. */
+  uses?: ReturnType<typeof ticketUses>;
   /** `paid` and `total` so the screen can say what was settled at the
    *  counter — "you paid half already" is the sentence a steward needs. */
   balance?: { orderId: string; ticketId: string; amount: number; paid: number; total: number };
@@ -124,7 +127,10 @@ export async function resolveScan(raw: string): Promise<ScanOutcome> {
   const dated = ticket.validFor < DEMO_TODAY ? ticket.validFor : null;
 
   const admits = ticketAdmits(ticket);
-  const group = admits > 1 ? { ticketId: ticket.id, tierName: ticket.tierName, admits, admitted: ticket.admitted ?? 0 } : undefined;
+  const carried = ticketUses(ticket);
+  // More than a single entry on it: counted down here rather than used up by one scan.
+  const uses = carried.reduce((n, u) => n + u.count, 0) > 1 ? carried : undefined;
+  const group = admits > 1 || uses ? { ticketId: ticket.id, tierName: ticket.tierName, admits, admitted: ticket.admitted ?? 0 } : undefined;
 
   /* Tickets are issued at checkout whatever was actually paid, so a deposit
      booking turns up at the gate holding a valid one. Admitting it gives the
@@ -140,9 +146,10 @@ export async function resolveScan(raw: string): Promise<ScanOutcome> {
       credentialId: credential.id,
       balance: { orderId: owed.orderId, ticketId: ticket.id, amount: owed.amount, paid: owed.paid, total: owed.total },
       ...(group ? { group } : {}),
+      ...(uses ? { uses } : {}),
     };
   }
 
-  if (group) return { verdict: "group", code: ticket.code, title: label(ticket), dated, ...traced, group };
+  if (group) return { verdict: "group", code: ticket.code, title: label(ticket), dated, ...traced, group, ...(uses ? { uses } : {}) };
   return { verdict: "admit", code: ticket.code, title: label(ticket), dated, ...traced };
 }

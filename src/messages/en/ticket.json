@@ -68,5 +68,9 @@
     "paperA4": "A4",
     "noLogoHint": "Add a logo in Settings → Business profile",
     "options": "Print options"
-  }
+  },
+  "use_entry": "Entry",
+  "use_rides": "Rides",
+  "use_swim": "Swimming",
+  "use_games": "Game Zone"
 }

@@ -67,5 +67,14 @@
   "idleInstruction": "ক্যামেরা চালু করুন, তারপর টিকিটের QR কোড বর্গের ভেতরে ধরুন।",
   "method_cashapp": "ক্যাশ অ্যাপ পে",
   "method_wallet": "অ্যাপল পে / গুগল পে",
-  "method_paylater": "আফটারপে দিয়ে ৪ কিস্তিতে"
+  "method_paylater": "আফটারপে দিয়ে ৪ কিস্তিতে",
+  "use_entry": "এন্ট্রি",
+  "use_rides": "রাইড",
+  "use_swim": "সুইমিং",
+  "use_games": "গেম জোন",
+  "useLeft": "{count}টির মধ্যে {left}টি বাকি",
+  "useOne": "১টি ব্যবহার",
+  "useAll": "সব {count}টি ব্যবহার",
+  "useDone": "সব ব্যবহার হয়েছে",
+  "allUsed": "এই টিকিটের সব ব্যবহার হয়েছে"
 }

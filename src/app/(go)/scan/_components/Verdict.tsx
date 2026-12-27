@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { Ban, Check, X, RefreshCw, RotateCcw, SearchX, ShieldOff, Wallet } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { PaymentMethod } from "@/lib/api";
+import type { IncludedKey, PaymentMethod } from "@/lib/api";
 import type { RefuseReason, ScanOutcome } from "../_lib/outcome";
 
 /**
@@ -47,6 +47,72 @@ export interface VerdictLabels {
   paidOf?: string;
   previewNote: string;
   methodLabel: (m: PaymentMethod) => string;
+  /** Tickets that carry rides and swims. */
+  useLabel: (key: IncludedKey) => string;
+  useLeft: (left: number, count: number) => string;
+  useOne: string;
+  useAll: (count: number) => string;
+  useDone: string;
+  allUsed: string;
+}
+
+/** What a package still has on it: one row per kind, counted down here. The
+ *  paper slip with a tick box per ride, on the guest's one code. */
+function UsesVerdict({ outcome, preview, compact, labels, busy, onSpend, onClose }: Pick<Parameters<typeof Verdict>[0], "outcome" | "preview" | "compact" | "labels" | "busy" | "onSpend" | "onClose">) {
+  const uses = outcome.uses ?? [];
+  const spent = uses.every((u) => u.left === 0);
+  return (
+    <div
+      data-verdict="uses"
+      className={cn("bg-ink text-paper", compact ? "flex flex-col gap-tight rounded-card p-comfortable" : "fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto px-section py-section")}
+      role="dialog"
+      aria-modal={!compact}
+      aria-label={outcome.title}
+    >
+      <div className={cn("flex w-full flex-col", compact ? "gap-tight" : "max-w-md gap-comfortable")}>
+        <div className="flex items-center gap-tight">
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-ink"><Check size={16} strokeWidth={3} /></span>
+          <p className={cn("min-w-0 flex-1 font-semibold", compact ? "text-md" : "text-xl")}>{spent ? labels.allUsed : outcome.title}</p>
+        </div>
+        <p className="font-mono text-sm text-neutral-400">{labels.code}</p>
+        {preview && <p className="text-sm text-neutral-400">{labels.previewNote}</p>}
+        <ul className="flex flex-col">
+          {uses.map((u) => (
+            <li key={u.key} data-use={u.key} className={cn("flex flex-col gap-tight border-t border-neutral-800", compact ? "py-tight" : "py-comfortable")}>
+              <div className="flex items-baseline justify-between gap-tight">
+                <span className={cn("font-semibold", compact ? "text-base" : "text-lg")}>{labels.useLabel(u.key)}</span>
+                <span className="text-sm tabular-nums text-neutral-300">{labels.useLeft(u.left, u.count)}</span>
+              </div>
+              <span aria-hidden className="flex flex-wrap gap-1">
+                {Array.from({ length: u.count }).map((_, i) => (
+                  <span key={i} className={cn("flex size-5 items-center justify-center rounded-sm border border-paper", i < u.count - u.left && "bg-paper text-ink")}>
+                    {i < u.count - u.left && <Check size={12} strokeWidth={3} />}
+                  </span>
+                ))}
+              </span>
+              {u.left > 0 ? (
+                <div className="flex gap-tight">
+                  <button type="button" disabled={busy} onClick={() => onSpend(u.key, 1)} className={cn("min-w-0 flex-1 rounded-control bg-paper px-comfortable text-base font-medium text-ink disabled:opacity-50 active:bg-neutral-200", compact ? "h-10" : "h-14")}>
+                    {labels.useOne}
+                  </button>
+                  {u.left > 1 && (
+                    <button type="button" disabled={busy} onClick={() => onSpend(u.key, u.left)} className={cn("rounded-control border border-paper px-comfortable text-base font-medium disabled:opacity-50 active:bg-neutral-800", compact ? "h-10" : "h-14")}>
+                      {labels.useAll(u.left)}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-neutral-400">{labels.useDone}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={onClose} className="min-h-10 self-start rounded-control px-tight text-sm text-neutral-300 underline-offset-4 hover:underline">
+          {labels.dismiss}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /** A refusal's kind, beside the reason. The big cross is the verdict and
@@ -140,6 +206,7 @@ export function Verdict({
   method,
   onMethod,
   onAdmit,
+  onSpend,
   onSettle,
   onClose,
 }: {
@@ -156,6 +223,7 @@ export function Verdict({
   method: PaymentMethod;
   onMethod: (m: PaymentMethod) => void;
   onAdmit: (count: number) => void;
+  onSpend: (key: IncludedKey, count: number) => void;
   onSettle: () => void;
   onClose: () => void;
 }) {
@@ -179,6 +247,10 @@ export function Verdict({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  if (outcome.verdict === "group" && outcome.uses) {
+    return <UsesVerdict outcome={outcome} preview={preview} compact={compact} labels={labels} busy={busy} onSpend={onSpend} onClose={onClose} />;
+  }
 
   if (compact) {
     return <CompactVerdict outcome={outcome} preview={preview} labels={labels} admitted={admitted} busy={busy} methods={methods} method={method} onMethod={onMethod} onAdmit={onAdmit} onSettle={onSettle} onClose={onClose} />;

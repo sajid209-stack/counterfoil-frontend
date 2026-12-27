@@ -19,6 +19,9 @@ import {
   listTickets,
   peekOrders,
   redeemTicket,
+  spendIncluded,
+  ticketUses,
+  type IncludedKey,
   tillMethods,
   type PaymentMethod,
 } from "@/lib/api";
@@ -241,6 +244,26 @@ export function ScanPanel({
     }
   };
 
+  /* A ticket that carries rides and swims: spend one kind, then show what is left. */
+  const spend = async (key: IncludedKey, count: number) => {
+    if (!outcome?.uses || !outcome.group || busy) return;
+    if (preview) {
+      setOutcome({ ...outcome, uses: outcome.uses.map((u) => (u.key === key ? { ...u, left: u.left - count } : u)) });
+      return;
+    }
+    setBusy(true);
+    const res = await spendIncluded(outcome.group.ticketId, key, count);
+    if (res.ok) {
+      setOutcome({ ...outcome, uses: ticketUses(res.data) });
+      if (key === "entry") {
+        const filed = await recordScan({ ticketId: outcome.group.ticketId, credentialId: outcome.credentialId, outcome: "admitted", admitted: count });
+        if (filed.ok) recordScanActivity(filed.data, { counterId: gateCounter });
+      }
+      onScan?.({ outcome, orderId: orderOf(outcome.group.ticketId) });
+    }
+    setBusy(false);
+  };
+
   const tally = useMemo(() => {
     const out = { admit: 0, refuse: 0, balance: 0 };
     for (const e of log) {
@@ -296,6 +319,12 @@ export function ScanPanel({
       : undefined,
     methodLabel: (m: PaymentMethod) => t(`method_${m}`),
     previewNote: t("previewNote"),
+    useLabel: (key: IncludedKey) => t(`use_${key}`),
+    useLeft: (left: number, count: number) => t("useLeft", { left, count }),
+    useOne: t("useOne"),
+    useAll: (count: number) => t("useAll", { count }),
+    useDone: t("useDone"),
+    allUsed: t("allUsed"),
   };
 
   const camLabels = {
@@ -367,6 +396,7 @@ export function ScanPanel({
             method={method}
             onMethod={setMethod}
             onAdmit={admit}
+            onSpend={spend}
             onSettle={settle}
             onClose={close}
           />
@@ -574,6 +604,7 @@ export function ScanPanel({
           method={method}
           onMethod={setMethod}
           onAdmit={admit}
+            onSpend={spend}
           onSettle={settle}
           onClose={close}
         />
