@@ -149,6 +149,8 @@ function Booking() {
   const [places, setPlaces] = useState<Place[]>([...Array(12).fill("counter"), ...Array(9).fill("online"), ...Array(6).fill("hold")]);
   const [wait, setWait] = useState(0);
   const cap = 48, left = cap - places.length, held = places.filter((p) => p === "hold").length;
+  const count = (k: Place) => places.filter((p) => p === k).length;
+  const rows = [["counter", count("counter"), "Sold at the counter"], ["online", count("online"), "Sold online"], ["hold", held, "On hold"], ["left", left, "Still free"]] as const;
   const add = (p: Place, n: number) => (n <= left ? setPlaces([...places, ...Array<Place>(n).fill(p)]) : setWait(wait + n));
   return (
     <Try
@@ -156,15 +158,16 @@ function Booking() {
       stage={
         <div className="cf-try-room">
           <div aria-hidden>
-            {Array.from({ length: cap }, (_, i) => (
-              <i key={i} data-as={places[i]} />
-            ))}
+            {rows.map(([as, n]) => <i key={as} data-as={as} style={{ flexGrow: n }} />)}
           </div>
-          <ul>
-            <li data-as="counter">Sold at the counter</li>
-            <li data-as="online">Sold online</li>
-            <li data-as="hold">On hold</li>
-          </ul>
+          <dl>
+            {rows.map(([as, n, label]) => (
+              <div key={as} data-as={as}>
+                <dt>{label}</dt>
+                <dd>{n}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       }
     >

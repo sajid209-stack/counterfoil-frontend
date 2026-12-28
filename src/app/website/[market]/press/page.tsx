@@ -1,4 +1,4 @@
-import { Cover } from "@/app/website/_components/Cover";
+import { Card, Pic, creditFor } from "@/app/website/_components/Card";
 import { Onward } from "@/app/website/_components/Endings";
 import { PageHero, Part, SiteLink, SitePage } from "@/app/website/_components/page";
 import { CF } from "@/app/website/_components/siteMap";
@@ -24,35 +24,22 @@ const FILES = [
 
 export default async function PressPage({ params }: InMarket) {
   const { market } = await params;
-  const [first, ...rest] = local(market, releasesFor(market));
+  const news = local(market, releasesFor(market)), [first, ...rest] = news;
   return (
     <SitePage form="rush" hero={<PageHero small title="Press and media." lead="News from Counterfoil, facts you can quote, and logos you can use." />}>
       <section aria-label="News" className="cf-in-part">
         <Container>
-          <SiteLink href={`/website/press/${first.slug}`} className="cf-news-first">
-            <span>
-              <small>
-                {first.kind}, <time dateTime={first.iso}>{first.date}</time>
-              </small>
-              <b>{first.title}</b>
-              <em>{first.lead}</em>
-            </span>
-            <Cover kind={first.art} />
-          </SiteLink>
-          <ul className="cf-news">
+          <div data-reveal className="cf-card-lead" data-flip>
+            <Card big href={`/website/press/${first.slug}`} pic={<Pic name={first.art} market={market} />} kind={first.kind} meta={<time dateTime={first.iso}>{first.date}</time>} title={first.title} lead={first.lead} more="Read the announcement" />
+          </div>
+          <ul className="cf-cards" data-n={rest.length}>
             {rest.map((r) => (
-              <li key={r.slug} data-reveal>
-                <SiteLink href={`/website/press/${r.slug}`}>
-                  <time dateTime={r.iso}>{r.date}</time>
-                  <span>
-                    <b>{r.title}</b>
-                    <em>{r.lead}</em>
-                  </span>
-                  <Cover kind={r.art} />
-                </SiteLink>
+              <li key={r.slug}>
+                <Card href={`/website/press/${r.slug}`} pic={<Pic name={r.art} market={market} />} kind={r.kind} meta={<time dateTime={r.iso}>{r.date}</time>} title={r.title} lead={r.lead} more="Read" />
               </li>
             ))}
           </ul>
+          <p className="cf-in-fine">Library photos, not the venues in the news: {creditFor(news.map((r) => r.art))}. CC BY 2.0.</p>
         </Container>
       </section>
       <Part title="The company, in facts.">

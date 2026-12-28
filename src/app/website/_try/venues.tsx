@@ -24,11 +24,7 @@ function Heritage() {
             <li key={s.h}>
               <button type="button" aria-pressed={at === i} onClick={() => setAt(i)}>
                 <b>{clock(s.h)}</b>
-                <span aria-hidden className="cf-try-dots">
-                  {Array.from({ length: ROOM }, (_, k) => (
-                    <i key={k} data-on={k < sold[i] || undefined} data-next={(at === i && fits && k >= sold[i] && k < sold[i] + size) || undefined} />
-                  ))}
-                </span>
+                <span aria-hidden className="cf-try-fill" style={vars({ "--p": sold[i] / ROOM, "--q": at === i && fits ? size / ROOM : 0 })} />
                 <small>{sold[i] === ROOM ? "Full" : `${ROOM - sold[i]} left`}</small>
               </button>
             </li>
@@ -306,6 +302,10 @@ function Spa() {
 
 const PASSES = [{ id: 1, label: "Day", taka: 200 }, { id: 7, label: "Week", taka: 600 }, { id: 28, label: "Four weeks", taka: 1500 }, { id: 0, label: "Season", taka: 3500 }];
 const OPEN = Date.UTC(2027, 0, 4), DAY = 864e5;
+const MONTHS = [0, 1, 2].map((m) => {
+  const first = new Date(Date.UTC(2027, m, 1));
+  return { name: first.toLocaleString("en-US", { month: "long", timeZone: "UTC" }), lead: (first.getUTCDay() + 6) % 7, days: new Date(Date.UTC(2027, m + 1, 0)).getUTCDate(), from: (first.getTime() - OPEN) / DAY };
+});
 
 function Workshops() {
   const say = useSay(), price = usePrice();
@@ -319,15 +319,25 @@ function Workshops() {
       stage={
         <div className="cf-try-season">
           <p>A twelve-week exhibition, closed on Mondays</p>
-          <div>
-            {Array.from({ length: 84 }, (_, i) => (
-              <button key={i} type="button" data-shut={i % 7 === 0 || undefined} data-in={(i >= start && i < end) || undefined} aria-pressed={i === start} aria-label={`Start on ${date(i)}`} disabled={i % 7 === 0} onClick={() => setStart(i)} />
+          <div tabIndex={0} role="region" aria-label={say("The season's days")}>
+            {MONTHS.map((m) => (
+              <section key={m.name}>
+                <h3>{m.name}</h3>
+                <div>
+                  {["M", "T", "W", "T", "F", "S", "S"].map((d, k) => <b key={k} aria-hidden>{d}</b>)}
+                  {Array.from({ length: m.lead }, (_, k) => <span key={k} />)}
+                  {Array.from({ length: m.days }, (_, k) => {
+                    const i = m.from + k, off = i < 0 || i > 83 || i % 7 === 0;
+                    return (
+                      <button key={k} type="button" data-in={(!off && i >= start && i < end) || undefined} aria-pressed={i === start} aria-label={`${say("Start on")} ${date(i)}`} disabled={off} onClick={() => setStart(i)}>
+                        {k + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             ))}
           </div>
-          <p>
-            <span>{date(0)}</span>
-            <span>{date(83)}</span>
-          </p>
         </div>
       }
     >

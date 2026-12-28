@@ -3,7 +3,7 @@
 
 export type Block = { h: string } | { p: string } | { list: string[] } | { table: string[][]; note?: string } | { say: string } | { tool: "slots" | "pack" };
 export type Topic = "Capacity" | "Pricing" | "The gate" | "Members" | "Switching";
-export type Cover = "room" | "bands" | "queue" | "pack" | "move" | "deposit" | "noshow";
+export type Cover = "slots" | "evening" | "gate" | "packs" | "deposit" | "switching" | "empty";
 export type Post = { slug: string; title: string; topic: Topic; minutes: number; cover: Cover; lead: string; body: Block[]; next: { title: string; href: string } };
 
 export const POSTS: Post[] = [
@@ -12,7 +12,7 @@ export const POSTS: Post[] = [
     title: "How many people should one time slot hold?",
     topic: "Capacity",
     minutes: 5,
-    cover: "room",
+    cover: "slots",
     lead: "Most venues pick a round number and find out on a holiday that it was wrong. There is a short sum that gets you close before you open.",
     body: [
       { p: "Start with the building, not the ticket. Ask how many people can be inside at once and still see something, sit down and find a toilet. That number is your comfortable limit. It is almost always lower than what a fire certificate allows, and it is the one that decides whether people come back." },
@@ -35,7 +35,7 @@ export const POSTS: Post[] = [
     title: "Pricing the evening without annoying the regulars",
     topic: "Pricing",
     minutes: 4,
-    cover: "bands",
+    cover: "evening",
     lead: "Your six o'clock hour is worth more than your two o'clock hour. Charging for that is fair, as long as nobody is surprised at the counter.",
     body: [
       { p: "Courts, lanes and pitches have the same problem: everyone wants the same three hours. One flat price means the evening sells out in minutes and the afternoon stays empty. Two prices move a few people, and a few is usually enough." },
@@ -56,7 +56,7 @@ export const POSTS: Post[] = [
     title: "The day before a holiday, at the gate",
     topic: "The gate",
     minutes: 4,
-    cover: "queue",
+    cover: "gate",
     lead: "A slow gate is rarely slow because of scanning. It is slow because of the four things people stop to ask. Fix those the afternoon before.",
     body: [
       { h: "Walk in like a guest" },
@@ -77,7 +77,7 @@ export const POSTS: Post[] = [
     title: "Class packs or memberships? Do the sum from their side",
     topic: "Members",
     minutes: 5,
-    cover: "pack",
+    cover: "packs",
     lead: "A pack and a membership look alike on a price list. To the person paying, they answer two different questions.",
     body: [
       { p: "A pack says: come when you can, nothing is wasted. A membership says: come often, it gets cheaper. Someone who is not sure yet wants the first. Someone who has made it part of their week wants the second. Offering only one of them loses the other." },
@@ -114,7 +114,7 @@ export const POSTS: Post[] = [
     title: "Changing booking software without closing the doors",
     topic: "Switching",
     minutes: 6,
-    cover: "move",
+    cover: "switching",
     lead: "The software is the easy part. The hard part is the bookings already sold, and the one colleague who knows how everything really works.",
     body: [
       { h: "Two weeks before: write down what you sell" },
@@ -138,7 +138,7 @@ export const POSTS: Post[] = [
     title: "People who book and don't come",
     topic: "Capacity",
     minutes: 3,
-    cover: "noshow",
+    cover: "empty",
     lead: "Before you fine anyone, find out which of three things is happening. Each one has a different fix, and only one of them is about money.",
     body: [
       { h: "They forgot" },

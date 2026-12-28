@@ -1,4 +1,5 @@
-import { PageHero, Part, Rows, SiteLink, SitePage } from "@/app/website/_components/page";
+import { Card } from "@/app/website/_components/Card";
+import { PageHero, Part, Rows, SitePage } from "@/app/website/_components/page";
 import { Onward } from "@/app/website/_components/Endings";
 import { useCases as casesOf } from "@/app/website/_components/siteMap";
 import { DemoButton } from "@/app/website/_components/DemoButton";
@@ -18,18 +19,13 @@ export default async function StoriesPage({ params }: InMarket) {
     <SitePage form="clock" hero={<PageHero small title="One day at a time." lead="What a busy day looks like when the counter, the gate and the website share one count. Told by the hour, at example venues." />}>
       <section aria-label="Stories" className="cf-in-part">
         <Container>
-          <ul className="cf-stories">
+          <ul className="cf-cards">
             {stories.map((s, i) => {
               const u = cases.find((c) => c.id === s.solution)!;
               return (
                 <li key={s.slug} data-reveal style={delay(i * 90)}>
-                  <SiteLink href={`/website/stories/${s.slug}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
-                    <img src={u.photo} alt="" decoding="async" />
-                    <small>{s.kind}. Example venue</small>
-                    <h2>{s.title}</h2>
-                    <p>{s.lead}</p>
-                  </SiteLink>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
+                  <Card href={`/website/stories/${s.slug}`} pic={<img src={u.photo} alt="" decoding="async" />} kind={s.kind} meta="Example venue" title={s.title} lead={s.lead} more="Follow the day" />
                 </li>
               );
             })}

@@ -3,13 +3,13 @@ import type { Market } from "../_market/market";
 /* The newsroom. The five announcements are the company's own, from counterfoil.app/press/news (read 28 December 2026): dates,
    figures and the quote are theirs, wording lightly trimmed. `bd`: news of the Bangladesh service only. */
 
-export type Release = { slug: string; kind: string; date: string; iso: string; title: string; lead: string; body: string[]; list?: { title: string; items: string[] }; quote?: { text: string; who: string }; more?: { title: string; href: string }; art: "sold" | "gallery" | "pay" | "centre" | "two"; bd?: boolean; source: string };
+export type Release = { slug: string; kind: string; date: string; iso: string; title: string; lead: string; body: string[]; list?: { title: string; items: string[] }; quote?: { text: string; who: string }; more?: { title: string; href: string }; art: "concert" | "gallery" | "orders" | "playzone" | "dashboard"; bd?: boolean; source: string };
 
 const news = (s: string) => `https://counterfoil.app/press/news/${s}`;
 
 export const RELEASES: Release[] = [
   {
-    slug: "bkash-payments", kind: "Partnership", date: "June 6, 2025", iso: "2025-06-06", art: "pay", bd: true, source: news("bkash-integration"),
+    slug: "bkash-payments", kind: "Partnership", date: "June 6, 2025", iso: "2025-06-06", art: "orders", bd: true, source: news("bkash-integration"),
     title: "Counterfoil and bKash: payment built into every checkout",
     lead: "bKash is now part of every Counterfoil checkout, online and at the gate, beside cards.",
     body: ["Counterfoil is partnering with bKash to bring its payments to operators as part of the checkout they already use. Guests can pay with bKash on a venue's own page or at the counter, and the sale lands in the same reports as every card payment."],
@@ -17,7 +17,7 @@ export const RELEASES: Release[] = [
     more: { title: "How payments work", href: "/website/platform/sell/payments" },
   },
   {
-    slug: "storyland", kind: "Customer", date: "June 2, 2025", iso: "2025-06-02", art: "centre", source: news("storyland-activity-center"),
+    slug: "storyland", kind: "Customer", date: "June 2, 2025", iso: "2025-06-02", art: "playzone", source: news("storyland-activity-center"),
     title: "Storyland picks Counterfoil for its activity centres",
     lead: "Bookings, ticketing, the counter and memberships across every Storyland location now run on one system.",
     body: ["Storyland, a growing activity centre brand, has chosen Counterfoil to run bookings, ticketing, point of sale and member management across all of its locations.", "The team had been using four separate tools for online bookings, gate scanning, the gift shop and memberships. Counterfoil replaces all four, with stock and places shared across every way they sell."],
@@ -25,7 +25,7 @@ export const RELEASES: Release[] = [
     more: { title: "Counterfoil for play zones", href: "/website/solutions/play" },
   },
   {
-    slug: "version-2", kind: "Product", date: "June 1, 2025", iso: "2025-06-01", art: "two", source: news("version-2-release"),
+    slug: "version-2", kind: "Product", date: "June 1, 2025", iso: "2025-06-01", art: "dashboard", source: news("version-2-release"),
     title: "Counterfoil Version 2",
     lead: "A rebuilt point of sale, memberships as part of the product, a new checkout and a calendar that knows about rooms and people.",
     body: ["Version 2 is the largest release in the company's history. It lays the ground for what comes next, and reached every customer over the following 30 days with nothing for them to do: data, integrations and settings moved by themselves."],
@@ -33,7 +33,7 @@ export const RELEASES: Release[] = [
     more: { title: "See the platform", href: "/website/platform" },
   },
   {
-    slug: "50000-tickets", kind: "Milestone", date: "April 12, 2025", iso: "2025-04-12", art: "sold", source: news("50000-tickets-sold"),
+    slug: "50000-tickets", kind: "Milestone", date: "April 12, 2025", iso: "2025-04-12", art: "concert", source: news("50000-tickets-sold"),
     title: "50,000 tickets sold on Counterfoil",
     lead: "Operators using Counterfoil have together sold their 50,000th ticket.",
     body: ["The number of active operators has grown threefold from one quarter to the next, across seven kinds of venue, among them adventure parks, museums, escape rooms and tours.", "Thank you to every operator who chose us. The next 500,000 are right around the corner."],

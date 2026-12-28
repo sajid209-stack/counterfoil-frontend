@@ -20472,3 +20472,9 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Removed claims nobody could back: "three reasons operators move", points in memberships, a signed-waiver gate at the spa.
 - Open for the owner: posts, job text, hiring steps and stories are drafts to edit. Pricing lists kitchen display, API and
   waivers, while Platform calls food and drink, the open API and waivers upcoming.
+
+## Website: photographs and real cards instead of dot drawings (2026-12-28)
+
+- The dot-drawn covers are gone from blog, press and article pages. Ten licensed photographs and two product screens replace them,
+  in one card used for posts, news and stories. Article and news pages open on the same picture.
+- The dot grids in four working examples became bars, a month calendar and people. About lists the team by name, without initials.

@@ -13,6 +13,8 @@ demo section. No other page repeats them.
 
 - Content: `_content/{blog,press,careers,stories}.ts`. Press releases and roles come from counterfoil.app. Posts, job text and
   stories are drafts. Stories use example venues and say so on the page.
-- Covers are drawn with dots by `_components/Cover.tsx`, no stock pictures.
+- Cards: `_components/Card.tsx`, one card for posts, news and stories: a real picture edge to edge, topic and date, title, lead.
+  Photos are licensed (`public/website/posts/CREDITS.md`) and show the scene the words describe; our own news shows our own screens.
+  No dot-drawn pictures: the owner rejected them. The working examples use bars, a real calendar and people, not dot grids.
 - Styles: `_styles/v2-try.css` for the examples, `_styles/v2-more.css` for the rest.
 - `npm run check:market` does not read the words of careers pages (the jobs are in Dhaka), nor the bodies of about, press and policies.

@@ -29,7 +29,7 @@ const FORM: Record<string, Shape> = { heritage: "gate", turf: "arena", classes: 
 
 /** What the visitor can try on each page (_try/venues.tsx). */
 const TRY: Record<string, { title: string; lead: string }> = {
-  heritage: { title: "Sell a family into eleven o'clock.", lead: "Every dot is a person. Pick a time and a ticket, and see what is left." },
+  heritage: { title: "Sell a family into eleven o'clock.", lead: "Forty places every hour. Pick a time and a ticket, and see what is left." },
   turf: { title: "One field, two sports.", lead: "Book football and watch cricket close for that hour." },
   classes: { title: "Ten classes, one code.", lead: "Scan the pack until it runs out, and see what the door says then." },
   tours: { title: "Give every departure a guide.", lead: "Two tours leave at ten. One person cannot lead both." },

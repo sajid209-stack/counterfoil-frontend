@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { MarketLink, useSay } from "@/app/website/_market/client";
+import { useSay } from "@/app/website/_market/client";
 
-export type Card = { slug: string; title: string; topic: string; minutes: number; lead: string; art: ReactNode };
+export type Listed = { slug: string; topic: string; card: ReactNode };
 
 /** The posts under their topics. The topics stay in reach while the list scrolls. */
-export function PostList({ posts }: { posts: Card[] }) {
+export function PostList({ posts }: { posts: Listed[] }) {
   const say = useSay(), all = "All";
   const topics = [all, ...new Set(posts.map((p) => p.topic))];
   const [topic, setTopic] = useState(all);
@@ -19,18 +19,9 @@ export function PostList({ posts }: { posts: Card[] }) {
           </button>
         ))}
       </div>
-      <ul className="cf-posts" aria-live="polite">
+      <ul className="cf-cards" aria-live="polite">
         {posts.filter((p) => topic === all || p.topic === topic).map((p) => (
-          <li key={p.slug}>
-            <MarketLink href={`/website/blog/${p.slug}`}>
-              {p.art}
-              <h2>{p.title}</h2>
-              <p>{p.lead}</p>
-              <small>
-                {say(p.topic)}, {p.minutes} min read
-              </small>
-            </MarketLink>
-          </li>
+          <li key={p.slug}>{p.card}</li>
         ))}
       </ul>
     </>

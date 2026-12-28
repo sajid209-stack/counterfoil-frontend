@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Cover } from "@/app/website/_components/Cover";
+import { Card, HeroPic, Pic, creditFor } from "@/app/website/_components/Card";
 import { PageHero, SiteLink, SitePage } from "@/app/website/_components/page";
 import { PackSum, SlotSum } from "@/app/website/_components/PostTools";
 import { Arrow, Container } from "@/app/website/_components/ui";
@@ -52,9 +52,9 @@ export default async function PostPage({ params }: Params) {
   const posts = local(market, POSTS), at = POSTS.findIndex((x) => x.slug === slug);
   if (at < 0) notFound();
   const p = posts[at], heads = p.body.flatMap((b) => ("h" in b ? [{ id: id(b.h), title: b.h }] : []));
-  const more = [1, 2].map((k) => posts[(at + k) % posts.length]);
+  const more = [1, 2, 3].map((k) => posts[(at + k) % posts.length]);
   return (
-    <SitePage form="rows" hero={<PageHero small crumb={{ label: "Blog", href: "/website/blog" }} title={p.title} lead={p.lead} note={`${p.topic}, ${p.minutes} min read. By the Counterfoil team.`} />}>
+    <SitePage form="rows" hero={<PageHero media={<HeroPic name={p.cover} market={market} />} crumb={{ label: "Blog", href: "/website/blog" }} title={p.title} lead={p.lead} note={`${p.topic}, ${p.minutes} min read. By the Counterfoil team.`} />}>
       <article className="cf-in-part cf-post">
         <Container>
           <div className="cf-in-policy">
@@ -73,17 +73,15 @@ export default async function PostPage({ params }: Params) {
       </article>
       <section aria-label="Read next" className="cf-in-part">
         <Container>
-          <ul className="cf-posts" data-two>
+          <h2 data-reveal className="cf-h2">Read next.</h2>
+          <ul className="cf-cards">
             {more.map((m) => (
               <li key={m.slug}>
-                <SiteLink href={`/website/blog/${m.slug}`}>
-                  <Cover kind={m.cover} />
-                  <h2>{m.title}</h2>
-                  <small>Read next: {m.topic}, {m.minutes} min</small>
-                </SiteLink>
+                <Card href={`/website/blog/${m.slug}`} pic={<Pic name={m.cover} market={market} />} kind={m.topic} meta={`${m.minutes} min read`} title={m.title} lead={m.lead} more="Read" />
               </li>
             ))}
           </ul>
+          <p className="cf-in-fine">Photos: {creditFor(more.map((m) => m.cover))}. CC BY 2.0.</p>
         </Container>
       </section>
     </SitePage>

@@ -72,16 +72,15 @@ export default function AboutPage() {
           ))}
         </ul>
       </Part>
-      <Part title="The people." lead="A small group of operators and engineers across three time zones." over>
-        <ul className="cf-people">
-          {TEAM.map((t, i) => (
-            <li key={t.name} data-reveal style={delay(i * 70)}>
-              <span aria-hidden>{t.name.split(" ").map((w) => w[0]).join("")}</span>
-              <b>{t.name}</b>
-              <p>{t.role}</p>
-            </li>
+      <Part title="The people." lead="A small group of operators and engineers across three time zones.">
+        <dl className="cf-factsheet">
+          {TEAM.map((t) => (
+            <div key={t.name} data-reveal>
+              <dt>{t.role}</dt>
+              <dd>{t.name}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </Part>
       <Onward title="New York, Toronto and Dhaka. Come and say hello.">
         <LinkButton href="/website/contact">Contact us</LinkButton>

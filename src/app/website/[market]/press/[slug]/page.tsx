@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Cover } from "@/app/website/_components/Cover";
+import { HeroPic } from "@/app/website/_components/Card";
 import { PageHero, Rows, SiteLink, SitePage, Part } from "@/app/website/_components/page";
 import { Arrow, Container } from "@/app/website/_components/ui";
 import { BOILER, RELEASES, releasesFor } from "@/app/website/_content/press";
@@ -24,7 +24,7 @@ export default async function ReleasePage({ params }: Params) {
   const all = local(market, releasesFor(market)), r = all.find((x) => x.slug === slug);
   if (!r) notFound();
   return (
-    <SitePage form="rush" hero={<PageHero small crumb={{ label: "Press and media", href: "/website/press" }} title={r.title} lead={r.lead} />}>
+    <SitePage form="rush" hero={<PageHero media={<HeroPic name={r.art} note="Library photo." market={market} />} crumb={{ label: "Press and media", href: "/website/press" }} title={r.title} lead={r.lead} />}>
       <article className="cf-in-part">
         <Container>
           <div className="cf-release">
@@ -33,7 +33,6 @@ export default async function ReleasePage({ params }: Params) {
                 <time dateTime={r.iso}>{r.date}</time>
                 <span>{r.kind} news</span>
               </p>
-              <Cover kind={r.art} />
             </aside>
             <div className="cf-in-prose">
               {r.body.map((t) => <p key={t}>{t}</p>)}
