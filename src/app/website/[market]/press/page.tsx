@@ -1,52 +1,92 @@
-import { LinkButton } from "@/app/website/_components/ui";
-import { PageHero, Part, Rows, SiteLink, SitePage } from "@/app/website/_components/page";
+import { Cover } from "@/app/website/_components/Cover";
+import { Onward } from "@/app/website/_components/Endings";
+import { PageHero, Part, SiteLink, SitePage } from "@/app/website/_components/page";
 import { CF } from "@/app/website/_components/siteMap";
+import { Container, LinkButton } from "@/app/website/_components/ui";
+import { releasesFor } from "@/app/website/_content/press";
 import { pageMeta, type InMarket } from "@/app/website/_market/meta";
+import { local } from "@/app/website/_market/words";
+import { Boiler } from "./Boiler";
 
-export const generateMetadata = pageMeta("/press", "Press and updates", "What Counterfoil is shipping and the milestones along the way, plus brand assets.");
+export const generateMetadata = pageMeta("/press", "Press and media", "News from Counterfoil, facts about the company, and logos to download.");
 
-/* Titles, categories and dates as on counterfoil.app/press. The items have no article pages. `bd`: news of the Bangladesh service only. */
-const ITEMS = [
-  { title: "Counterfoil and bKash: Seamless Integrated Payment Processing", kind: "Partnership", date: "June 6, 2025", bd: true },
-  { title: "Storyland Picks Counterfoil to Streamline Activity Center Operations", kind: "Launch", date: "June 2, 2025" },
-  { title: "Unveiling Version 2: A Major Leap Forward in Application Capabilities", kind: "Product update", date: "June 1, 2025" },
-  { title: "50,000 Tickets Sold: Counterfoil's Milestone Achievement", kind: "Milestone", date: "April 12, 2025" },
-  { title: "Counterfoil Launches at 3D Art Gallery", kind: "Launch", date: "November 27, 2024" },
+const FACTS = [
+  ["Company", "Counterfoil, Inc."],
+  ["Started", "2024"],
+  ["Offices", "New York, Toronto and Dhaka"],
+  ["Tickets sold", "More than 50,000 by April 2025"],
+  ["What we make", "Counterfoil OS for the office, Counterfoil Go for the counter and the gate, and Counterfoil Rails for selling through others"],
+];
+const FILES = [
+  { title: "All brand assets", kind: "ZIP", href: "/brand/counterfoil-brand-assets.zip" },
+  { title: "Brand guidelines", kind: "PDF", href: "/brand/counterfoil-brand-guidelines.pdf" },
 ];
 
 export default async function PressPage({ params }: InMarket) {
   const { market } = await params;
+  const [first, ...rest] = local(market, releasesFor(market));
   return (
-    <SitePage
-      form="theatre"
-      demo={false}
-      hero={
-        <PageHero
-          title="Press and updates."
-          lead="What we're shipping, who we're working with, and the milestones along the way."
-          actions={
-            <>
-              <LinkButton href="/website/brand">Get the brand assets</LinkButton>
-              <SiteLink href={`${CF}/contact`} className="cf-btn cf-btn-ghost">
-                Write to us
-              </SiteLink>
-            </>
-          }
-        />
-      }
-    >
-      <Part title="What happened, and when.">
-        <Rows items={ITEMS.filter((i) => market === "bd" || !i.bd).map((i) => ({ title: i.title, body: `${i.kind}, ${i.date}` }))} />
+    <SitePage form="rush" hero={<PageHero small title="Press and media." lead="News from Counterfoil, facts you can quote, and logos you can use." />}>
+      <section aria-label="News" className="cf-in-part">
+        <Container>
+          <SiteLink href={`/website/press/${first.slug}`} className="cf-news-first">
+            <span>
+              <small>
+                {first.kind}, <time dateTime={first.iso}>{first.date}</time>
+              </small>
+              <b>{first.title}</b>
+              <em>{first.lead}</em>
+            </span>
+            <Cover kind={first.art} />
+          </SiteLink>
+          <ul className="cf-news">
+            {rest.map((r) => (
+              <li key={r.slug} data-reveal>
+                <SiteLink href={`/website/press/${r.slug}`}>
+                  <time dateTime={r.iso}>{r.date}</time>
+                  <span>
+                    <b>{r.title}</b>
+                    <em>{r.lead}</em>
+                  </span>
+                  <Cover kind={r.art} />
+                </SiteLink>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+      <Part title="The company, in facts.">
+        <dl className="cf-factsheet">
+          {FACTS.map(([k, v]) => (
+            <div key={k} data-reveal>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
       </Part>
-      <Part title="Using our name and logo.">
-        <div data-reveal className="cf-in-prose">
-          <p>All Counterfoil trademarks and copyrights are the sole property of Counterfoil, Inc. and may not be used without prior written permission. Any use must comply with the brand guidelines.</p>
-          <p>When necessary, please use the following credit line: “Counterfoil is a registered trademark of Counterfoil, Inc. All rights reserved.”</p>
-          <p>
-            <SiteLink href="/website/brand">Read the brand guidelines</SiteLink>
-          </p>
-        </div>
+      <Part title="About Counterfoil, ready to paste.">
+        <Boiler />
       </Part>
+      <Part title="Logos and guidelines.">
+        <ul className="cf-files">
+          {FILES.map((f) => (
+            <li key={f.href} data-reveal>
+              <a href={f.href} download>
+                <b>{f.title}</b>
+                <small>{f.kind}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="cf-in-fine">
+          Counterfoil’s names and logos belong to Counterfoil, Inc. Please ask before using them, follow the <SiteLink href="/website/brand">brand guidelines</SiteLink>, and where a credit is needed use: “Counterfoil is a registered trademark of Counterfoil, Inc. All rights reserved.”
+        </p>
+      </Part>
+      <Onward title="Writing about venues, tickets or us?">
+        <SiteLink href={`${CF}/contact`} className="cf-btn cf-btn-primary">Write to the press team</SiteLink>
+        <LinkButton href="/website/about" variant="ghost">About the company</LinkButton>
+      </Onward>
     </SitePage>
   );
 }

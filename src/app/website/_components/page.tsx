@@ -4,21 +4,21 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Crowd, type Shape } from "../_home/Crowd";
 import { Foot } from "../_home/Foot";
-import { useSay } from "../_market/client";
-import { MarketLink } from "../_market/client";
-import { Demo } from "../_sections/Demo";
+import { MarketLink, useSay } from "../_market/client";
 import { Browser, Phone, Still } from "./media";
 import { RevealRoot, SmoothScroll } from "./motion";
 import { Nav } from "./Nav";
 import { Arrow, Container, delay } from "./ui";
 import "../_styles/v2.css";
 import "../_styles/v2-pages.css";
+import "../_styles/v2-more.css";
+import "../_styles/v2-try.css";
 
 /* What every inner page is built from: the home page's crowd, menu, grid and footer, a title beside one shape of the crowd,
    and a few ways to lay out what follows. Words that come in as text are said in the visitor's country. Spec: docs/website-v20.md. */
 
-/** The shell. `form` is the shape the crowd takes beside the title; `demo` closes the page on Book a demo. */
-export function SitePage({ form = "rush", hero, children, demo = true }: { form?: Shape; hero: ReactNode; children?: ReactNode; demo?: boolean }) {
+/** The shell. `form` is the shape the crowd takes beside the title. Each kind of page brings its own ending (Endings.tsx). */
+export function SitePage({ form = "rush", hero, children }: { form?: Shape; hero: ReactNode; children?: ReactNode }) {
   return (
     <div id="cf-root" className="cf-root cf-v2 cf-in">
       <RevealRoot rootId="cf-root" />
@@ -28,7 +28,6 @@ export function SitePage({ form = "rush", hero, children, demo = true }: { form?
       <main>
         {hero}
         {children && <div id="body">{children}</div>}
-        {demo && <Demo />}
       </main>
       <Foot />
     </div>

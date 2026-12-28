@@ -28,7 +28,7 @@ const ROWS_BD: readonly Row[] = [
   { title: "Refunds on the spot", body: "Choose who can refund without asking, booking by booking.", still: "os-refund-spot", alt: "The refund setting on a booking, with who may refund without asking", zoom: 1.6, x: 0.88, y: 0.42, small: "os-refund-spot-crop" },
   { title: "The office in your pocket", body: "Approve a refund, move a booking or call a guest from anywhere.", still: "os-m-refund", alt: "Counterfoil OS on a phone: a refund request with buttons to refund or decline it", phone: true, zoom: 1, x: 0, y: 0 },
   { title: "Write-offs with a second check", body: "Large balances need another manager.", still: "os-writeoff", alt: "The write-off screen clearing old balances", zoom: 1.96, x: 1, y: 0.06, right: true },
-  { title: "E-mails in your brand", body: "Confirmations and reminders that look like you.", still: "os-emails", alt: "The e-mail templates for confirmations and reminders", zoom: 1.9, x: 0.98, y: 0.24, right: true },
+  { title: "Emails in your brand", body: "Confirmations and reminders that look like you.", still: "os-emails", alt: "The email templates for confirmations and reminders", zoom: 1.9, x: 0.98, y: 0.24, right: true },
   { title: "Every booking type", body: "Tickets, sessions, lanes, seats, tours and passes.", still: "os-catalog", alt: "The catalog listing every kind of bookable item", zoom: 1.45, x: 0.56, y: 0.42, small: "os-m-catalog" },
 ];
 const LAST = ROWS_BD.length - 1;

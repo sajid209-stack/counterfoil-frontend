@@ -93,7 +93,7 @@ export const FEATURES: FeatureContent[] = [
     name: "Direct online sales",
     h1: "Sell online from your own page.",
     lead: "Every venue gets a public storefront in its own name and colours. Guests pick a date, pay with bKash, a card or Bangla QR, and get a ticket with a QR code.",
-    description: "A public storefront for each venue, selling from the same live availability as your counter, with tickets sent by SMS and e-mail.",
+    description: "A public storefront for each venue, selling from the same live availability as your counter, with tickets sent by SMS and email.",
     hero: { device: "browser", still: "web-storefront-dark", alt: "A venue's public storefront: Lalbagh Fort with a Book tickets button, the opening status, a price from 300 taka and bKash, card and Bangla QR listed as ways to pay" },
     rows: [
       {
@@ -120,11 +120,11 @@ export const FEATURES: FeatureContent[] = [
         title: "A ticket the moment they pay.",
         body: "Confirmation goes out in your brand with the QR code inside, so there is nothing to print. You write the subject and the wording.",
         points: [
-          { title: "Your logo and your words", body: "Edit the subject line and the message for each e-mail." },
+          { title: "Your logo and your words", body: "Edit the subject line and the message for each email." },
           { title: "Preview before it goes", body: "See it on desktop and phone, in light and dark, and send yourself a test." },
           { title: "Tickets by SMS too", body: "The guest gets the ticket on their phone." },
         ],
-        media: { device: "browser", still: "os-emails", alt: "The e-mail settings in Counterfoil: a booking confirmation with the venue logo, a greeting, the booking details and a QR code, with desktop, phone, light and dark previews" },
+        media: { device: "browser", still: "os-emails", alt: "The email settings in Counterfoil: a booking confirmation with the venue logo, a greeting, the booking details and a QR code, with desktop, phone, light and dark previews" },
       },
     ],
     factsTitle: "What the page does",
@@ -133,8 +133,8 @@ export const FEATURES: FeatureContent[] = [
       { title: "Live availability", body: "Guests only see what can really be booked now.", icon: CalendarDays },
       { title: "Local ways to pay", body: "bKash, card or Bangla QR at checkout.", icon: CreditCard },
       { title: "Same catalog as the counter", body: "Prices and capacity are set once.", icon: Store },
-      { title: "Tickets by SMS and e-mail", body: "A QR code on the guest's phone.", icon: Send },
-      { title: "Your brand on the paper", body: "Logo and wording on every e-mail.", icon: Palette },
+      { title: "Tickets by SMS and email", body: "A QR code on the guest's phone.", icon: Send },
+      { title: "Your brand on the paper", body: "Logo and wording on every email.", icon: Palette },
     ],
     faq: [
       { q: "Do I need my own website?", a: "No. Counterfoil hosts the storefront. Link to it from wherever you already have guests: your site, social pages or a QR code on a poster." },
@@ -250,7 +250,7 @@ export const FEATURES: FeatureContent[] = [
           { title: "Pausing adds the days back", body: "A member who pauses does not pay for the pause." },
           { title: "Cancelling asks for a reason" },
         ],
-        media: { device: "browser", still: "os-customer", alt: "A customer record in Counterfoil OS with call, SMS and e-mail buttons, upcoming bookings, notes, contact details and whether they agreed to messages" },
+        media: { device: "browser", still: "os-customer", alt: "A customer record in Counterfoil OS with call, SMS and email buttons, upcoming bookings, notes, contact details and whether they agreed to messages" },
       },
     ],
     factsTitle: "What it tracks",
@@ -390,7 +390,7 @@ export const FEATURES: FeatureContent[] = [
       { title: "Used tickets refused", body: "A second scan of the same ticket does not get in.", icon: ShieldCheck },
     ],
     faq: [
-      { q: "Do guests need to print anything?", a: "No. The QR code on the phone is enough, whether it arrived by SMS or e-mail." },
+      { q: "Do guests need to print anything?", a: "No. The QR code on the phone is enough, whether it arrived by SMS or email." },
       { q: "What if a group arrives in two waves?", a: "Admit the first people now and the rest when they arrive. The count on the arrivals list keeps track." },
       { q: "Can I find a booking without the ticket?", a: "Yes. Search by name, booking code or phone number." },
       { q: "Does check-in capture waivers?", a: "Not today. Waivers and forms are on the roadmap, and are not part of check-in yet." },

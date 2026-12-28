@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { Arrow } from "./ui";
 import { bookDemo } from "./Nav";
 
-/** A button that takes the visitor to the Book a demo section on this page (inner pages all have one). */
+/** Takes the visitor to where a demo is booked: the home page's own section, else the contact page. */
 export function DemoButton({
   children = "Book a demo",
   variant = "primary",

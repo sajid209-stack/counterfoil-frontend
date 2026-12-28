@@ -148,20 +148,19 @@ const OPEN: Record<Shape, (W: number, H: number) => Pick<Pose, "r" | "pitch" | "
   queue: (W, H) => ({ r: H * 0.42, pitch: 0.12, yaw: 0.2, roll: 0.3, fill: 0.55 }),
   clock: (W, H) => ({ r: Math.min(H * 0.34, W * 0.2), pitch: 0, yaw: 0, roll: 0, fill: 0.7 }),
 };
-/** An inner page: one shape beside its title, a low floor of seats under the reading, then the clock and the name as at home. */
+/** An inner page: one shape beside its title, a low floor of seats under the reading, then the name as at home. */
 const inner = (shape: Shape): Stop[] => [
   {
     sel: "#top", copy: ".cf-in-copy", dip: 0.8,
     hold: (y, h, H) => [y - H, y + Math.min(h, H) * 0.7],
     at: (b, { W, H }, c) => {
       const form = FORM[shape], h = Math.min(b.h, H);
-      if (W >= 1024) return { shade: beside(c, 0.85, 1.3), form, x: W / 2 + column(W) * 0.25, y: b.y + h * (shape === "theatre" ? 0.72 : 0.55), light: 1, ...OPEN[shape](W, Math.max(h, 560)) };
+      if (W >= 1024) return { shade: beside(c, 0.85, 1.3), form, x: W / 2 + column(W) * 0.25, y: b.y + h * (shape === "theatre" ? 0.72 : h < 520 ? 0.44 : 0.55), light: 1, ...OPEN[shape](W, Math.max(h, 560)) };
       const o = OPEN[shape](W * 1.7, 560), under = c.y + c.h, room = b.y + b.h - under;
       return { shade: below(c, 90), form, x: W * 0.5, y: under + Math.min(room / 2, 190) + 10, light: 0.9, ...o, r: shape === "theatre" ? W * 0.5 : Math.min(o.r, 250) };
     },
   },
   { ...BRAND[1], sel: "#body" },
-  STOPS.find((s) => s.sel === "#demo")!,
   STOPS[STOPS.length - 1],
 ];
 

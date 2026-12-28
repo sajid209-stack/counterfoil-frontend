@@ -66,10 +66,11 @@ export function goTo(hash: string) {
   else window.location.href = `${home()}${hash}`;
 }
 
-/** Scroll to the demo section; if this page has none, open the company's contact page. */
+/** The home page and the contact page each have a place to book; from any other page it is the contact page. */
 export function bookDemo() {
-  if (document.getElementById("demo")) scrollToTarget("#demo");
-  else window.location.href = `${home()}#demo`;
+  const here = ["#demo", "#book"].find((id) => document.querySelector(id));
+  if (here) scrollToTarget(here);
+  else window.location.href = `${home()}/contact#book`;
 }
 
 type MenuId = "platform" | "solutions" | "resources" | "compare" | "company";

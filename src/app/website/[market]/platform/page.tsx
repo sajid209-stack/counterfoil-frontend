@@ -1,4 +1,5 @@
 import { DemoButton } from "@/app/website/_components/DemoButton";
+import { Onward } from "@/app/website/_components/Endings";
 import { LinkButton } from "@/app/website/_components/ui";
 import { PageHero, Part, Rows, Shot, SitePage } from "@/app/website/_components/page";
 import { PLATFORM } from "@/app/website/_components/siteMap";
@@ -30,6 +31,10 @@ export default function PlatformPage() {
           <Rows items={g.items.map((i) => ({ title: i.title, body: i.desc, href: i.status === "upcoming" ? undefined : i.href, tag: i.status === "beta" ? "Beta" : i.status === "upcoming" ? "Upcoming" : undefined }))} />
         </Part>
       ))}
+      <Onward title="Every part shares one count of what is left.">
+        <DemoButton>See it with us</DemoButton>
+        <LinkButton href="/website/solutions" variant="ghost">Find your kind of venue</LinkButton>
+      </Onward>
     </SitePage>
   );
 }

@@ -20462,3 +20462,13 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - `npm run check:market` reads every page of a running build and fails on Bangladesh words in the US or a link across countries.
 - Open for the owner: the 4.7% in-person rate on the US Advanced plan looks like a slip on counterfoil.app; "save up to 25%"
   there does not match its own yearly prices; the US customer row shows RYZE, Turfly and ArtPix, which are not American.
+
+## Website: every page its own design, and real content where pages were empty (2026-12-28)
+
+- Inner pages no longer repeat the home page's sections. Nine features and nine venues each have a working example; pricing is a
+  full sheet; contact has a bookable week; four different page endings. Spec: docs/website-v21.md.
+- New: seven blog posts, press releases, ten job pages, three day-in-the-life stories, a fuller company page.
+- Ten new product screens per country, so each venue page shows its own screens (cinema and spa had others').
+- Removed claims nobody could back: "three reasons operators move", points in memberships, a signed-waiver gate at the spa.
+- Open for the owner: posts, job text, hiring steps and stories are drafts to edit. Pricing lists kitchen display, API and
+  waivers, while Platform calls food and drink, the open API and waivers upcoming.

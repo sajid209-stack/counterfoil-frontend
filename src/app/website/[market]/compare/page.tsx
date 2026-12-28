@@ -2,10 +2,11 @@ import { DemoButton } from "@/app/website/_components/DemoButton";
 import { LinkButton } from "@/app/website/_components/ui";
 import { PageHero, SiteLink, SitePage } from "@/app/website/_components/page";
 import { Arrow, Container } from "@/app/website/_components/ui";
+import { WhatMoves } from "@/app/website/_components/Endings";
 import { COMPARE } from "@/app/website/_components/siteMap";
 import { pageMeta } from "@/app/website/_market/meta";
 
-export const generateMetadata = pageMeta("/compare", "Compare", "Counterfoil beside FareHarbor, RocketRez, TripWorks, Bookeo, Resova and Xola: three reasons operators move, and what moving looks like.");
+export const generateMetadata = pageMeta("/compare", "Compare", "Counterfoil beside FareHarbor, RocketRez, TripWorks, Bookeo, Resova and Xola: how they differ, and what moving looks like.");
 
 export default function CompareIndex() {
   return (
@@ -39,6 +40,7 @@ export default function CompareIndex() {
           </ul>
         </Container>
       </section>
+      <WhatMoves />
     </SitePage>
   );
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoButton } from "@/app/website/_components/DemoButton";
-import { LinkButton } from "@/app/website/_components/ui";
+import { Container, LinkButton } from "@/app/website/_components/ui";
 import { PageHero, Part, Rows, SitePage } from "@/app/website/_components/page";
-import { Walk } from "@/app/website/_components/Walk";
+import { WhatMoves } from "@/app/website/_components/Endings";
 import { COMPARE_ROWS, COMPETITORS, COUNTERFOIL_ROW, MOVING, REASONS, SOURCES_READ, THEIR_BD_PAYMENTS } from "@/app/website/_content/compare";
 import { metaFor } from "@/app/website/_market/meta";
 import type { Market } from "@/app/website/_market/market";
@@ -17,7 +17,7 @@ export const generateStaticParams = () => COMPETITORS.map((c) => ({ slug: c.slug
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { market, slug } = await params;
   const c = COMPETITORS.find((x) => x.slug === slug);
-  return c ? metaFor(market, `/compare/${slug}`, `Counterfoil vs ${c.name}`, `Three reasons operators move from ${c.name} to Counterfoil, and what moving over looks like.`) : {};
+  return c ? metaFor(market, `/compare/${slug}`, `Counterfoil vs ${c.name}`, `Three ways Counterfoil and ${c.name} differ, and what moving over looks like.`) : {};
 }
 
 export default async function ComparePage({ params }: Params) {
@@ -34,7 +34,7 @@ export default async function ComparePage({ params }: Params) {
         <PageHero
           crumb={{ label: "Compare", href: "/website/compare" }}
           title={`Counterfoil vs ${c.name}`}
-          lead={`Three reasons operators move from ${c.name} to Counterfoil, where ${c.name} is strong, and what moving over looks like.`}
+          lead={`Three ways they differ, where ${c.name} is strong, and what moving over looks like.`}
           actions={
             <>
               <DemoButton />
@@ -44,7 +44,21 @@ export default async function ComparePage({ params }: Params) {
         />
       }
     >
-      <Walk label="Three reasons" steps={REASONS[market].map((r) => ({ title: r.title, body: `${r.body(c)} ${r.ours}`.trim(), points: r.points, shot: r.shot }))} />
+      <section aria-label="How they differ" className="cf-in-part">
+        <Container>
+          <ol className="cf-differ">
+            {REASONS[market].map((r) => (
+              <li key={r.title} data-reveal>
+                <h2>{r.title}</h2>
+                <div>
+                  <p>{r.ours}</p>
+                  {r.body(c) && <p className="cf-differ-them">{r.body(c)}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
       <Part title="Side by side." over>
         <div data-reveal className="cf-in-table cf-in-versus" role="region" aria-label={`Counterfoil and ${c.name}, side by side`} tabIndex={0}>
           <table>
@@ -65,11 +79,6 @@ export default async function ComparePage({ params }: Params) {
                   <td data-who={c.name}>{r.key === "bdPayments" ? THEIR_BD_PAYMENTS : c[r.key]}</td>
                 </tr>
               ))}
-              <tr>
-                <th scope="row">Where {c.name} is strong</th>
-                <td />
-                <td data-who={c.name}>{c.strong.map((s) => `${s.title}: ${s.body}`).join(" ")}</td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -86,6 +95,16 @@ export default async function ComparePage({ params }: Params) {
           . Plans change, so check their current terms.
         </p>
       </Part>
+      <Part title={`Where ${c.name} is strong.`} lead="If this is most of what you need, it may be the better choice.">
+        <dl className="cf-details">
+          {c.strong.map((x) => (
+            <div key={x.title} data-reveal>
+              <dt>{x.title}</dt>
+              <dd>{x.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </Part>
       <Part title="What moving over looks like." over>
         <ol className="cf-in-steps">
           {local(market, MOVING).map((s) => (
@@ -96,6 +115,7 @@ export default async function ComparePage({ params }: Params) {
           ))}
         </ol>
       </Part>
+      <WhatMoves name={c.name} />
       <Part title="Other comparisons.">
         <Rows items={others.map((o) => ({ title: o.name, body: o.desc, href: `/website/compare/${o.slug}` }))} />
       </Part>

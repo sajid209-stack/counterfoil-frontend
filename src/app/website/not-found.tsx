@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <SitePage
       form="gate"
-      demo={false}
+     
       hero={
         <PageHero
           title="This page isn’t here."

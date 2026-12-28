@@ -21,7 +21,7 @@ const P = {
   members: { title: "Memberships", desc: "Plans with renewals, included visits and member prices.", href: "/website/platform/sell/memberships" },
   pay: { title: "Payments", desc: "Cash, cards, bKash and Bangla QR, part payments tracked.", href: "/website/platform/sell/payments" },
   booking: { title: "Booking and ticketing", desc: "Capacity, holds and tickets that follow your real rules.", href: "/website/platform/operate/booking-ticketing" },
-  access: { title: "Access control", desc: "The right gate opens for the right ticket.", href: "/website/platform/operate/access-control" },
+  access: { title: "Access control", desc: "Roles, limits and paired tablets for the counter.", href: "/website/platform/operate/access-control" },
   analytics: { title: "Analytics", desc: "Revenue, attendance and busy hours for every venue.", href: "/website/platform/grow/analytics" },
   promo: { title: "Discounts and codes", desc: "Promotions, coupons and a cashier discount cap.", href: "/website/platform/grow/promotions" },
 };
@@ -36,22 +36,9 @@ export const SOLUTIONS: Record<string, Solution> = {
       "A re-entry pass is a ticket that stays valid for the day, so the same code works at the gate again.",
     ],
     rows: [
-      {
-        title: "Your own storefront, on your venue's look.",
-        body: "Visitors choose a date and tickets on a page that carries your name and photographs and pays by bKash, card or Bangla QR. What they buy comes out of the same capacity the counter sells from.",
-        points: [{ title: "Instant confirmation, tickets by SMS" }, { title: "Opening hours stated on the page" }],
-        shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's public storefront for Lalbagh Fort in a light theme, with Book tickets, opening hours and a From ৳300 price." },
-      },
-      {
-        title: "A gate that tells staff yes or no in one glance.",
-        body: "Scan the QR on a phone. An accepted ticket reads Let in with the ticket type and date; a ticket that was already used is refused, and the screen says so.",
-        shot: { kind: "phone", name: "go-scan", alt: "Counterfoil Go scan result reading Let in, General Admission Adult, ticket for 9 Dec, with the ticket code." },
-      },
-      {
-        title: "Tours, guides and the day on one calendar.",
-        body: "The week shows every booking, including the Heritage Walking Tour with its guests, beside the rest of the site. Drag to add a booking; a provisional hold shows as a hatched block.",
-        shot: { kind: "browser", name: "os-calendar", alt: "Counterfoil OS week calendar with a Heritage Walking Tour booking on Tuesday and bookings on Sunday." },
-      },
+      { title: "Your own page, on your own look.", body: "Visitors pick a date and tickets on a page with your name and photographs. What they buy comes off the same count as the counter.", shot: { kind: "browser", name: "web-storefront-dark", alt: "The storefront of Lalbagh Fort in its dark style, with Book tickets and what there is to book" } },
+      { title: "Every age on one sheet.", body: "Adult, child, senior and family, with extras under them.", shot: { kind: "phone", name: "go-tiers", alt: "General Admission at the till, with Adult, Child, Senior and Family tickets and extras" } },
+      { title: "Yes or no, in one glance.", body: "A used ticket is refused, and the screen says so.", shot: { kind: "phone", name: "go-scan", alt: "A scanned ticket on a phone: a large Let in" } },
     ],
     points: [
       { title: "Family and group tiers", body: "A tier says how many people it admits, so the gate counts people, not tickets." },
@@ -71,21 +58,9 @@ export const SOLUTIONS: Record<string, Solution> = {
       "Repeat weekly: pick the day and time once and the till books the next dates, listing any that are already taken before you take payment.",
     ],
     rows: [
-      {
-        title: "The counter sees the day by lane, field and court.",
-        body: "Pick the date, switch between Lanes, Fields and Courts, and tap an open hour. The legend names every state: free, booked, marketplace, on hold, your selection, can't book.",
-        shot: { kind: "phone", name: "go-schedule", alt: "Counterfoil Go schedule for Thursday 10 December with Lanes, Fields and Courts tabs, a grid of four lanes by hour and a legend of booking states." },
-      },
-      {
-        title: "Book a slot without leaving the grid.",
-        body: "Touch a free slot and the sheet shows the time, the resource and what it costs, with other resources open at that time listed under it.",
-        shot: { kind: "phone", name: "go-schedule-select", alt: "Counterfoil Go New booking sheet for Thu 10 Dec 1:30 to 2:30 PM on Lane 3 at ৳1,000 with other open options." },
-      },
-      {
-        title: "The office sees every field at once.",
-        body: "The week view carries futsal, badminton and bowling together, so a manager can see where capacity is spoken for and where it is idle.",
-        shot: { kind: "browser", name: "os-calendar", alt: "Counterfoil OS week calendar with Badminton Court, Futsal and Bowling Lane bookings on Sunday." },
-      },
+      { title: "The week, field by field.", body: "Fields, courts and lanes on one calendar, so you can see which hours are taken and which are idle.", shot: { kind: "browser", name: "os-calendar", alt: "The week in the office calendar, with bookings and held places" } },
+      { title: "The day at the counter.", body: "Pick a date, then lanes, fields or courts, and tap an open hour.", shot: { kind: "phone", name: "go-schedule", alt: "The schedule on a phone: a grid of lanes by the hour with a key for each state" } },
+      { title: "Book it in place.", body: "The sheet shows the time, the place and the price.", shot: { kind: "phone", name: "go-schedule-select", alt: "An hour picked on Lane 3, with its price" } },
     ],
     points: [
       { title: "Shared fields", body: "Two sports on one field block each other automatically." },
@@ -105,21 +80,9 @@ export const SOLUTIONS: Record<string, Solution> = {
       "Membership plans set the price, the billing period, included visits and a member discount. Renewals and pauses are recorded.",
     ],
     rows: [
-      {
-        title: "Packs and courses next to a day pass.",
-        body: "The till shows a 10-class pack at ৳4,000, an all-day pass at ৳800 and a swim course starting 16 Dec as ordinary items. One tap adds one to the cart.",
-        shot: { kind: "phone", name: "go-sell", alt: "Counterfoil Go sell screen with a 10-Class Yoga Pack at ৳4,000, All-Day Re-entry Pass at ৳800, Badminton Court at ৳800 and Beginner Swim Course at ৳8,000." },
-      },
-      {
-        title: "Members, plans and who is about to lapse.",
-        body: "See active members, what the plans bring in each month, and who is ending soon. Visits left show on each member, such as 2 of 6.",
-        shot: { kind: "browser", name: "os-memberships", alt: "Counterfoil OS Memberships page: 14 members, ৳8,002 each month, 6 ending soon, plans Explorer, Friend of the Museum and Family Membership, and a member list with visits left." },
-      },
-      {
-        title: "Check people in by session.",
-        body: "Arrivals are grouped by time and class with a count of who is in. Check in one guest of a booking or all of them.",
-        shot: { kind: "phone", name: "go-checkin", alt: "Counterfoil Go Check in arrivals for 10 Dec 2026, grouped by session with Sculpture Garden 1 of 2 in and Bowling Lane Everyone's in." },
-      },
+      { title: "Members, and who is about to lapse.", body: "Who is active, what the plans bring in each month, and how many visits each person has left.", shot: { kind: "browser", name: "os-memberships", alt: "Memberships: three plans, and each member with visits left and end date" } },
+      { title: "A pack sells like a ticket.", body: "One tap puts a ten-class pack in the cart.", shot: { kind: "phone", name: "go-sell", alt: "The till with a 10-Class Yoga Pack, an All-Day Re-entry Pass and a Beginner Swim Course" } },
+      { title: "A course sells once.", body: "Eight classes, one start date, one price.", shot: { kind: "phone", name: "go-course", alt: "The Beginner Swim Course at the till: its dates, one enrolment and its price" } },
     ],
     points: [
       { title: "Class packs", body: "A pack is a ticket with credits that count down." },
@@ -139,21 +102,9 @@ export const SOLUTIONS: Record<string, Solution> = {
       "Arrivals are grouped by departure, with each booking's party size and a count of who has checked in.",
     ],
     rows: [
-      {
-        title: "Multi-day and day trips in one catalogue.",
-        body: "A three-day Sundarbans trip departing Khulna Launch Ghat sits in the same list as a walking tour, each with where it is sold: online, at the counter or by link.",
-        shot: { kind: "browser", name: "os-catalog", alt: "Counterfoil OS catalog listing bookings including Sundarbans: Three Days on the Water, Chattogram Turf Cup and Sylhet Tech Summit 2026, with where each is sold." },
-      },
-      {
-        title: "The manifest, per departure.",
-        body: "Open the arrivals list and see each booking with its party size. Check in one guest or the whole party as they step aboard.",
-        shot: { kind: "phone", name: "go-checkin", alt: "Counterfoil Go Check in arrivals for 10 Dec 2026, grouped by session, with party sizes and Check in buttons." },
-      },
-      {
-        title: "Guides and tours on the week.",
-        body: "Tour bookings appear with their guests on the same calendar as everything else, so a manager sees a tour next to the lane or field bookings on the day.",
-        shot: { kind: "browser", name: "os-calendar", alt: "Counterfoil OS week calendar with a Heritage Walking Tour booking for Ayesha Siddika and other bookings." },
-      },
+      { title: "How full is Saturday?", body: "Each departure shows how many places are taken, and what the tour has sold so far.", shot: { kind: "browser", name: "os-tour", alt: "The Heritage Walking Tour: its next departures, how full each one is, and sales by ticket" } },
+      { title: "A departure and its guide.", body: "Pick the time, then a guide who is free for it.", shot: { kind: "phone", name: "go-tour", alt: "The Heritage Walking Tour at the till: two departures with seats left, and the guide" } },
+      { title: "The list at the jetty.", body: "Who is due, how many are in the party, and who is already here.", shot: { kind: "phone", name: "go-checkin", alt: "Arrivals on a phone, by start time, with how many of each party are in" } },
     ],
     points: [
       { title: "Seat limits per departure", body: "One live count, online and at the counter." },
@@ -173,21 +124,9 @@ export const SOLUTIONS: Record<string, Solution> = {
       "A group ticket can admit four: one scan counts four people in, and a partly used ticket keeps the rest.",
     ],
     rows: [
-      {
-        title: "Events sit in the same catalogue as everything else.",
-        body: "A concert, a summit and a turf cup are each a booking with a venue, price and sales channels. A private one can be sold by link only.",
-        shot: { kind: "browser", name: "os-catalog", alt: "Counterfoil OS catalog with Nogor Baul: The Return at Army Stadium, DHAKA UNDERGROUND sold by link and Sylhet Tech Summit 2026." },
-      },
-      {
-        title: "A scan that reads in a second.",
-        body: "The result fills the screen: Let in, the ticket type, the date and the code. A refused ticket looks different in shape and text, not only colour.",
-        shot: { kind: "phone", name: "go-scan", alt: "Counterfoil Go scan result reading Let in for a General Admission Adult ticket for 9 Dec." },
-      },
-      {
-        title: "Sell online from the same capacity.",
-        body: "Your event page takes bKash, cards and Bangla QR, confirms instantly and texts the ticket.",
-        shot: { kind: "browser", name: "web-storefront-dark", alt: "A venue's public storefront with Book tickets, instant confirmation, tickets by SMS and pay with bKash, card or Bangla QR." },
-      },
+      { title: "Every ticket, accounted for.", body: "What was issued, what has been used and what was cancelled. Search by code or by order.", shot: { kind: "browser", name: "os-tickets", alt: "Every ticket issued, with its number, status and order" } },
+      { title: "Tiers with their own count.", body: "Early birds sell out, and the next tier carries on.", shot: { kind: "phone", name: "go-show", alt: "A concert at the till: Early bird sold out, General admission, Front standing and VIP box on sale" } },
+      { title: "Let in, or not.", body: "Two words, large enough to read at arm’s length.", shot: { kind: "phone", name: "go-scan", alt: "A scanned ticket on a phone: a large Let in" } },
     ],
     points: [
       { title: "Events plan", body: "6% of ticket revenue with nothing monthly, for organisers who prefer it." },
@@ -203,25 +142,12 @@ export const SOLUTIONS: Record<string, Solution> = {
     lead: "Shows with seat plans: pick seats on a map, with stalls and balcony priced apart, and sell them at the counter.",
     how: [
       "A seat plan is drawn in Counterfoil OS under Seat plans, linked to a show, and the counter picks seats from the map.",
+      "Each showing is its own session with its own seats, so the six o'clock can sell out while the nine o'clock is still open.",
       "A plan has categories such as Stalls and Balcony, each with its own price and colour.",
-      "Stalls and balcony are sections with their own prices, chosen in the sheet when you sell.",
     ],
     rows: [
-      {
-        title: "Shows and seat plans, in the catalogue.",
-        body: "Your shows sit in the catalogue like any other booking, and Seat plans is one tap away from the same screen to draw or edit the hall.",
-        shot: { kind: "browser", name: "os-catalog", alt: "Counterfoil OS catalog with a Seat plans button beside Add booking and a list of bookings with sales channels and status." },
-      },
-      {
-        title: "Sell at the counter, one tap at a time.",
-        body: "The till lists what is on, with price and availability on each tile. Add to the cart, take payment in cash, bKash or Bangla QR.",
-        shot: { kind: "phone", name: "go-sell", alt: "Counterfoil Go sell screen with bookings, prices and a cart bar reading Cart 0 and Take ৳0." },
-      },
-      {
-        title: "Let people in.",
-        body: "Scan the ticket at the door. The screen says Let in, with the ticket type and date.",
-        shot: { kind: "phone", name: "go-scan", alt: "Counterfoil Go scan result reading Let in, General Admission Adult, ticket for 9 Dec." },
-      },
+      { title: "Draw the hall once.", body: "Rows, a screen, doors and labels on a grid. Each seat type has its own colour and price.", shot: { kind: "browser", name: "os-hall", alt: "The seat plan of the Main Hall: 96 seats in eight rows, stalls in orange and balcony in blue" } },
+      { title: "Know which showing pays.", body: "Sales by booking, by hour and by way of paying, against the week before.", shot: { kind: "browser", name: "os-analytics", alt: "Analytics: six figures for the week and a revenue chart against the week before" } },
     ],
     points: [
       { title: "Seat picker", body: "Choose seats on a visual map at the till." },
@@ -237,25 +163,13 @@ export const SOLUTIONS: Record<string, Solution> = {
     lead: "Lanes sold by the minute, with evening rates that apply themselves, extensions at the counter and shoe hire in the same cart.",
     how: [
       "Lanes have a minimum length and a step, so a booking is any length you allow. The engine prices it, blending bands where a booking crosses one.",
-      "Evening rates are price bands: a 90-minute booking that starts at 17:00 is priced hour by hour across the change.",
+      "Evening rates are price bands: a 90-minute booking that starts at 5 PM is priced hour by hour across the change.",
       "Shoe hire is an add-on on the booking, shown as its own line on the receipt.",
     ],
     rows: [
-      {
-        title: "Pick a lane and a start time.",
-        body: "The sheet shows the lane, the start and end, the length and the price. Other lanes open at that time are listed under it.",
-        shot: { kind: "phone", name: "go-schedule-select", alt: "Counterfoil Go New booking sheet: Thu 10 Dec 1:30 to 2:30 PM, Lane 3, 1 hr, Bowling Lane ৳1,000, 4 places open." },
-      },
-      {
-        title: "The lanes, as the counter sees them.",
-        body: "Lanes 1 to 4 across the day with booked, free and held hours distinguished by a legend.",
-        shot: { kind: "phone", name: "go-schedule", alt: "Counterfoil Go schedule with Lane 1 to Lane 4 by hour on Thursday 10 December and a legend of booking states." },
-      },
-      {
-        title: "Every lane in the office.",
-        body: "The week shows bowling lanes next to futsal and courts, so the whole site is visible at once.",
-        shot: { kind: "browser", name: "os-calendar", alt: "Counterfoil OS week calendar with Bowling Lane, Futsal and Badminton Court bookings." },
-      },
+      { title: "All the lanes, all week.", body: "Bowling beside every other thing you run, with held hours hatched.", shot: { kind: "browser", name: "os-calendar", alt: "The week in the office calendar, with bookings and held places" } },
+      { title: "Any length you allow.", body: "Pick how long, which lane and when to start.", shot: { kind: "phone", name: "go-lane", alt: "A bowling lane at the till: length, lane and start times, with the price" } },
+      { title: "Four lanes, one screen.", body: "Free, booked, on hold, and what cannot be booked.", shot: { kind: "phone", name: "go-schedule", alt: "Four lanes by the hour on a phone" } },
     ],
     points: [
       { title: "Any length", body: "A minimum, a maximum and a step, set by you." },
@@ -275,26 +189,13 @@ export const SOLUTIONS: Record<string, Solution> = {
       "Add-ons such as premium oils are sold on the treatment as their own receipt line.",
     ],
     rows: [
-      {
-        title: "Sell the treatment and the add-on together.",
-        body: "The till shows each treatment with its price. Add one to the cart and the sheet asks for therapist, time and add-ons.",
-        shot: { kind: "phone", name: "go-sell", alt: "Counterfoil Go sell screen with bookings, prices and a cart bar." },
-      },
-      {
-        title: "The day, by room and by therapist.",
-        body: "Bookings sit on the calendar with the guest and party size, and a manager can switch between day, week and month.",
-        shot: { kind: "browser", name: "os-calendar", alt: "Counterfoil OS week calendar with Day, Week and Month views and a New booking button." },
-      },
-      {
-        title: "Arrivals, one name at a time.",
-        body: "Search by name, booking code or phone. Take any balance due before check-in.",
-        shot: { kind: "phone", name: "go-checkin", alt: "Counterfoil Go Check in screen with a search for name, booking code or phone and arrivals grouped by time." },
-      },
+      { title: "One record for each guest.", body: "What they have booked, what they like, and how to reach them.", shot: { kind: "browser", name: "os-customer", alt: "A customer record with contact buttons, upcoming bookings and notes" } },
+      { title: "Who, when and how long.", body: "Choose a therapist or whoever is free first, then a start time.", shot: { kind: "phone", name: "go-spa", alt: "Deep Tissue Massage at the till: the date, the therapist and start times" } },
     ],
     points: [
       { title: "Per-therapist premium", body: "An extra for a named therapist, shown on the line." },
       { title: "Deposits", body: "Part now, balance on arrival." },
-      { title: "Waiver gate", body: "Require the guest to have signed before the sale." },
+      { title: "Signed forms", body: "The till can ask staff whether the guest has signed before the sale goes through." },
       { title: "Customer records", body: "Phone, history and notes on one record." },
       { title: "Memberships", body: "Plans with member prices." },
       { title: "Reschedule", body: "Move a booking to another time that is free." },
@@ -304,26 +205,14 @@ export const SOLUTIONS: Record<string, Solution> = {
   workshops: {
     lead: "Courses sold as one enrolment, season passes with the right validity, and exhibitions that sell by date.",
     how: [
-      "A workshop is a course: it has a start date and sells as one enrolment rather than one ticket at a time.",
+      "A single workshop is a session with a set number of places, sold like any other ticket, online or at the counter.",
       "A season pass is a ticket whose validity runs to the end of the season. A week or a month can be offered at their own prices.",
-      "An exhibition runs on dates: the catalogue flags a booking that has no dates left after a given day.",
+      "A course has a start date and a set number of classes, sold once. The till shows the dates before anyone pays.",
     ],
     rows: [
-      {
-        title: "Exhibitions, courses and passes in one catalogue.",
-        body: "A gallery's show, a course and a pass sit in one list, with where each is sold and whether it is published.",
-        shot: { kind: "browser", name: "os-catalog", alt: "Counterfoil OS catalog with Beginner Swim Course, Threads of the Delta at Bengal Gallery of Fine Arts and other bookings." },
-      },
-      {
-        title: "A course at the counter.",
-        body: "A course shows its start date and price on the tile, so staff can say both before the customer commits.",
-        shot: { kind: "phone", name: "go-sell", alt: "Counterfoil Go sell screen with Beginner Swim Course starting 16 Dec at ৳8,000." },
-      },
-      {
-        title: "Members and regulars.",
-        body: "Plans, renewals and the count of visits left sit on one page, with those ending soon in their own tab.",
-        shot: { kind: "browser", name: "os-memberships", alt: "Counterfoil OS Memberships with plans and a list of members, visits left and when each membership ends." },
-      },
+      { title: "An exhibition, by ticket.", body: "Entry, entry with a curator’s walk, and members, each with its own count and sales.", shot: { kind: "browser", name: "os-exhibit", alt: "An exhibition: 881 of 3,740 tickets sold, and sales by ticket" } },
+      { title: "Free for members.", body: "The same show at three prices, one of them nothing.", shot: { kind: "phone", name: "go-exhibit", alt: "An exhibition at the till: Entry, Entry and curator’s walk, and Members" } },
+      { title: "A course, with its dates.", body: "Staff can say when it starts before anyone pays.", shot: { kind: "phone", name: "go-course", alt: "A course at the till: its dates, one enrolment and its price" } },
     ],
     points: [
       { title: "Enrolment", body: "A course is one sale with a start date." },

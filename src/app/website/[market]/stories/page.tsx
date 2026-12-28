@@ -1,40 +1,49 @@
+import { PageHero, Part, Rows, SiteLink, SitePage } from "@/app/website/_components/page";
+import { Onward } from "@/app/website/_components/Endings";
+import { useCases as casesOf } from "@/app/website/_components/siteMap";
 import { DemoButton } from "@/app/website/_components/DemoButton";
-import { PageHero, Part, SitePage } from "@/app/website/_components/page";
+import { Container, LinkButton, delay } from "@/app/website/_components/ui";
+import { RELEASES } from "@/app/website/_content/press";
+import { STORIES } from "@/app/website/_content/stories";
 import { pageMeta, type InMarket } from "@/app/website/_market/meta";
+import { local } from "@/app/website/_market/words";
 
-export const generateMetadata = pageMeta("/stories", "Customer stories", "Milestones from venues running on Counterfoil. Full customer stories are being written.");
-
-/* The milestones are the dated items on counterfoil.app/press. No customer stories are invented. */
-const MILESTONES = [
-  { date: "November 2024", title: "Launched at a 3D art gallery" },
-  { date: "April 2025", title: "50,000 tickets sold" },
-  { date: "June 2025", title: "Storyland picks Counterfoil for its activity center" },
-  { date: "June 2025", title: "bKash payments built in", bd: true },
-];
+export const generateMetadata = pageMeta("/stories", "Stories", "A holiday, a Saturday and an opening night, hour by hour, and news from venues running on Counterfoil.");
 
 export default async function StoriesPage({ params }: InMarket) {
   const { market } = await params;
+  const cases = casesOf(market), stories = local(market, STORIES);
+  const real = local(market, RELEASES.filter((r) => r.kind === "Customer"));
   return (
-    <SitePage
-      form="rows"
-      hero={
-        <PageHero
-          title="How venues run on Counterfoil."
-          lead="Field reports from teams running real operations are on their way. Until they are written, here is what we can point to."
-          actions={<DemoButton />}
-        />
-      }
-    >
-      <Part title="So far." over>
-        <ol className="cf-in-names cf-in-dates">
-          {MILESTONES.filter((m) => market === "bd" || !m.bd).map((m) => (
-            <li key={m.title} data-reveal>
-              <time>{m.date}</time>
-              <b>{m.title}</b>
-            </li>
-          ))}
-        </ol>
+    <SitePage form="clock" hero={<PageHero small title="One day at a time." lead="What a busy day looks like when the counter, the gate and the website share one count. Told by the hour, at example venues." />}>
+      <section aria-label="Stories" className="cf-in-part">
+        <Container>
+          <ul className="cf-stories">
+            {stories.map((s, i) => {
+              const u = cases.find((c) => c.id === s.solution)!;
+              return (
+                <li key={s.slug} data-reveal style={delay(i * 90)}>
+                  <SiteLink href={`/website/stories/${s.slug}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
+                    <img src={u.photo} alt="" decoding="async" />
+                    <small>{s.kind}. Example venue</small>
+                    <h2>{s.title}</h2>
+                    <p>{s.lead}</p>
+                  </SiteLink>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="cf-in-fine">Photos: {stories.map((s) => cases.find((c) => c.id === s.solution)!.credit).join("; ")}. The venues, people and figures in these stories are made up.</p>
+        </Container>
+      </section>
+      <Part title="Venues in the news." lead="Announcements about real customers.">
+        <Rows items={real.map((r) => ({ title: r.title, body: r.lead, href: `/website/press/${r.slug}` }))} />
       </Part>
+      <Onward title="Already on Counterfoil? We would like to tell yours.">
+        <LinkButton href="/website/contact">Write to us</LinkButton>
+        <DemoButton variant="ghost">Not yet? Book a demo</DemoButton>
+      </Onward>
     </SitePage>
   );
 }

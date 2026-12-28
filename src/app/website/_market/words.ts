@@ -72,7 +72,10 @@ const SENTENCES: Record<string, string> = {
 
 /** Names and phrases, longest first. */
 const NAMES: [string, string][] = [
+  // said twice, these stay as they are
+  ["flag football", "flag football"], ["Flag football", "Flag football"],
   // people
+  ["Karim", "Kevin"], ["Nadia", "Natalie"], ["Sadia", "Sarah"],
   ["Rahim Uddin", "Ryan Mitchell"], ["Nusrat Jahan", "Olivia Bennett"], ["Nabila Anjum", "Naomi Foster"], ["Imran Hossain", "Daniel Cohen"], ["Nadia Islam", "Natalie Brooks"], ["Jamal Hossain", "Jamal Harris"], ["Shila Akter", "Sheila Adams"],
   ["Ayesha Siddika", "Emily Parker"], ["Kamrul Hasan", "Carlos Rivera"], ["Rafiqul Islam", "Robert Ortiz"], ["Tanvir Rahman", "Trevor Banks"],
   ["Maliha Chowdhury", "Molly Chen"], ["Imtiaz Karim", "Isaac Klein"], ["Sadia Afrin", "Sarah Flynn"], ["Rafi Ahmed", "Rafael Alvarez"],
@@ -81,6 +84,7 @@ const NAMES: [string, string][] = [
   ["Ayesha S.", "Emily P."], ["Imtiaz K.", "Isaac K."], ["Nabila A.", "Naomi F."], ["Maliha C.", "Molly C."], ["Omar H.", "Owen H."],
   ["Rafiqul I.", "Robert O."], ["Babul K.", "Ben K."], ["Kazi N.", "Nick K."], ["Dhanmondi XI", "Chelsea XI"], ["Dhanmondi FC", "Astoria United"],
   // places and what they sell
+  ["Port City Turf Arena", "Palisades Sports Fields"], ["Nogor Baul: The Return", "Harbor Lights: The Return"], ["Threads of the Delta", "Threads of the Valley"], ["Old City by boat", "Harbor by boat"], ["pitches", "fields"],
   ["Lalbagh Heritage Attractions", "Hudson Heritage Attractions"], ["Lalbagh Fort", "Fort Hudson"],
   ["A three-day Sundarbans trip departing Khulna Launch Ghat", "A three-day harbor trip departing Long Wharf"],
   ["Turf, football and futsal", "Turf, soccer and flag football"], ["turf cup", "soccer cup"], ["Courts and turf", "Courts and fields"],
@@ -95,19 +99,19 @@ const NAMES: [string, string][] = [
   ["bKash, Bangla QR, cards and cash", "Cards, Cash App Pay and cash"],
   ["standard VAT", "standard sales tax"], ["VAT", "sales tax"],
   ["Tax invoice", "Receipt"], ["tax invoice", "receipt"], ["in taka", "in dollars"],
-  ["tickets by SMS and e-mail", "tickets by text and email"], ["Tickets by SMS and e-mail", "Tickets by text and email"], ["tickets by SMS", "tickets by text"], ["Tickets by SMS", "Tickets by text"], ["by SMS", "by text"], ["SMS and e-mail", "Text messages and email"], ["bib set", "pinnie set"], ["greys", "grays"],
+  ["tickets by SMS and email", "tickets by text and email"], ["Tickets by SMS and email", "Tickets by text and email"], ["tickets by SMS", "tickets by text"], ["Tickets by SMS", "Tickets by text"], ["by SMS", "by text"], ["SMS and email", "Text messages and email"], ["bib set", "pinnie set"], ["greys", "grays"],
   // American for the same thing
   ["Tills", "Registers"], ["tills", "registers"], ["Till", "Register"], ["till", "register"], ["queue", "line"], ["Queue", "Line"],
-  ["E-mails", "Emails"], ["e-mails", "emails"], ["E-mail", "Email"], ["e-mail", "email"], ["a basket", "a cart"], ["basket", "cart"],
+  ["a basket", "a cart"], ["basket", "cart"],
   ["Colours", "Colors"], ["colours", "colors"], ["Colour", "Color"], ["colour", "color"], ["Recolour", "Recolor"], ["coloured", "colored"],
   ["catalogues", "catalogs"], ["catalogue", "catalog"], ["Catalogue", "Catalog"], ["Enrolment", "Enrollment"], ["enrolment", "enrollment"],
-  ["organisers", "organizers"], ["Help centre", "Help center"], ["centres", "centers"], ["centre", "center"], ["Centre", "Center"],
+  ["organisers", "organizers"], ["organiser", "organizer"], ["per cent", "percent"], ["Play zones", "Family fun centers"], ["play zones", "family fun centers"], ["Help centre", "Help center"], ["centres", "centers"], ["centre", "center"], ["Centre", "Center"],
   ["Cancelled", "Canceled"], ["cancelled", "canceled"], ["grey", "gray"], ["Grey", "Gray"], ["programme", "program"], ["17:00", "5:00 PM"],
 ];
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const TABLE = new Map(NAMES);
 const PARTS = new RegExp(`(?<![A-Za-z])(?:${[...TABLE.keys()].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![A-Za-z])`, "g");
-const PRICE = /৳([\d,]+(?:\.\d+)?)|([\d,]+) taka/g;
+const PRICE = /৳(\d[\d,]*(?<!,)(?:\.\d+)?)|(\d[\d,]*) taka/g;
 const DATE = /\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g;
 
 function american(text: string) {
@@ -126,6 +130,9 @@ function american(text: string) {
   );
 }
 
+/** Fields that name something for the program, not for the reader. */
+const KEYS = new Set(["icon", "id", "slug", "cover", "art", "solution", "source", "apply"]);
+
 export const say = (market: Market, text: string) => (market === "us" ? american(text) : text);
 
 /** Content of any shape with its strings said in this country's words. Icons and elements pass through untouched, and a
@@ -136,5 +143,5 @@ export function local<T>(market: Market, value: T): T {
   if (typeof value === "function") return ((...a: unknown[]) => local(market, (value as (...x: unknown[]) => unknown)(...a))) as T;
   if (Array.isArray(value)) return value.map((v) => local(market, v)) as T;
   if (!value || typeof value !== "object" || "$$typeof" in value) return value;
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === "icon" || k === "id" || k === "slug" ? v : local(market, v)])) as T;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, KEYS.has(k) ? v : local(market, v)])) as T;
 }

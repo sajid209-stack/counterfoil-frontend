@@ -1,4 +1,5 @@
 import { DemoButton } from "@/app/website/_components/DemoButton";
+import { BookTime } from "@/app/website/_sections/BookTime";
 import { PageHero, Part, Rows, SiteLink, SitePage } from "@/app/website/_components/page";
 import { BangladeshText, IpText } from "@/app/website/_components/notices";
 import { CF } from "@/app/website/_components/siteMap";
@@ -19,11 +20,12 @@ export default async function ContactPage({ params }: InMarket) {
   const bd = (await params).market === "bd";
   return (
     <SitePage form="queue" hero={<PageHero title="Talk to a real person." lead="Pick the route that fits. Each one goes to the team that handles it." actions={<DemoButton>Book a 30-minute demo</DemoButton>} />}>
+      <BookTime />
       <Part title="Who to write to.">
         <Rows
           items={[
             { title: "Help and support", body: "Stuck on something? Chat or email us, 24/7.", end: go("Get support") },
-            { title: "Sales", body: "Walking through Counterfoil on your real venue takes 30 minutes.", end: <DemoButton variant="ghost">Book a demo</DemoButton> },
+            { title: "Sales", body: "See Counterfoil set up like your venue, in 30 minutes.", end: <DemoButton variant="ghost">Book a demo</DemoButton> },
             { title: "Partnerships and press", body: "Integrations, partnerships and media. We'll route you to the right person.", end: go("Write to us") },
             { title: "Legal and security", body: "Legal questions, compliance documents, or a security disclosure.", end: go("Write to legal") },
           ]}

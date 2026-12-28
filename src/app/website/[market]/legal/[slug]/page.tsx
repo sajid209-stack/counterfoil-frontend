@@ -68,7 +68,7 @@ export default async function LegalPage({ params }: Params) {
   const policy = POLICIES[slug];
   if (!policy) notFound();
   return (
-    <SitePage form="rows" demo={false} hero={<PageHero small title={policy.title} note={policy.updated && `Last updated ${policy.updated}`} />}>
+    <SitePage form="rows" hero={<PageHero small title={policy.title} note={policy.updated && `Last updated ${policy.updated}`} />}>
       <Container>
         <div className="cf-in-policy">
           <Toc items={policy.sections.map((s) => ({ id: s.id, title: s.title }))} />

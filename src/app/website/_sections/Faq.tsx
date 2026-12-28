@@ -27,16 +27,16 @@ const HOME: { q: string; a: string }[] = [
   { q: "How do I start?", a: "Start with Lite, which is free: one seat and one location. Add the rest when you are ready." },
 ];
 
-/** Questions. The home page asks its own; an inner page brings `items`, already in this country's words. */
-export function Faq({ items = HOME, title = "Questions, answered." }: { items?: { q: string; a: string }[]; title?: string } = {}) {
-  const QA = useLocal(items);
+/** The home page's questions. Inner pages show theirs open, in Answers.tsx. */
+export function Faq() {
+  const QA = useLocal(HOME);
   const [open, setOpen] = useState<number | null>(0);
   return (
     <Section id="faq">
       <div className="cf-faq-grid grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
         <div>
           <h2 data-reveal style={delay(70)} className="cf-h2">
-            {title}
+            Questions, answered.
           </h2>
         </div>
         <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">

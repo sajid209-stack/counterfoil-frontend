@@ -148,7 +148,7 @@ export type Reason = {
 const BD: Reason[] = [
   {
     title: "Made for how Bangladesh pays.",
-    body: (c) => `${c.name}'s own website does not list bKash, Nagad or Bangla QR.`,
+    body: (c) => `${c.name}’s own website does not list bKash, Nagad or Bangla QR.`,
     ours: "Counterfoil takes bKash, Bangla QR, cards and cash in taka, on your own storefront and at the counter, with a VAT receipt for every sale.",
     points: [
       { title: "Priced in taka", body: "Reasonable plans, sized to your venue." },
@@ -162,7 +162,7 @@ const BD: Reason[] = [
     ours: "Counterfoil sells timed entry, sessions, fields and courts, lanes by the minute, therapists, tours with guides and seat maps from one catalog, with one live count of what is left.",
     points: [
       { title: "Catalog, orders and customers", body: "In one app, with one login." },
-      { title: "Memberships and points", body: "Plans, renewals and member prices at the till." },
+      { title: "Memberships", body: "Plans, renewals and member prices at the till." },
     ],
     shot: { kind: "browser", name: "os-catalog", alt: "Counterfoil OS with Dashboard, Calendar, Orders, Customers, Memberships, Sequences, Catalog, Analytics and Finances in the sidebar, and the catalog list." },
   },
@@ -194,7 +194,7 @@ export const REASONS: Record<Market, Reason[]> = { bd: BD, us: [MONEY, ...local(
 
 export const MOVING = [
   { title: "Talk to us", body: "A 30-minute walkthrough on your real venue, so we can see how you sell today." },
-  { title: "We set up your catalogue and schedule", body: "Your tickets, tiers, sessions, resources and prices, built with you." },
+  { title: "We set up your catalog and schedule", body: "Your tickets, tiers, sessions, resources and prices, built with you." },
   { title: "Train the counter", body: "Staff learn the till and the scanner on the devices they already carry." },
   { title: "Go live", body: "Open the storefront and start selling from one live capacity." },
 ];
