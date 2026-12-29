@@ -13,6 +13,7 @@ import "../_styles/v2.css";
 import "../_styles/v2-pages.css";
 import "../_styles/v2-more.css";
 import "../_styles/v2-try.css";
+import "../_styles/phone.css";
 
 /* What every inner page is built from: the home page's crowd, menu, grid and footer, a title beside one shape of the crowd,
    and a few ways to lay out what follows. Words that come in as text are said in the visitor's country. Spec: docs/website-v20.md. */

@@ -158,7 +158,7 @@ const inner = (shape: Shape): Stop[] => [
       const form = FORM[shape], h = Math.min(b.h, H);
       if (W >= 1024) return { shade: beside(c, 0.85, 1.3), form, x: W / 2 + column(W) * 0.25, y: b.y + h * (shape === "theatre" ? 0.72 : h < 520 ? 0.44 : 0.55), light: 1, ...OPEN[shape](W, Math.max(h, 560)) };
       const o = OPEN[shape](W * 1.7, 560), under = c.y + c.h, room = b.y + b.h - under;
-      return { shade: below(c, 90), form, x: W * 0.5, y: under + Math.min(room / 2, 190) + 10, light: 0.9, ...o, r: shape === "theatre" ? W * 0.5 : Math.min(o.r, 250) };
+      return { shade: [0, under + 6, 0, under + 96], form, x: W * 0.5, y: under + Math.min(room / 2, 190) + 10, light: 0.9, ...o, r: shape === "theatre" ? W * 0.5 : Math.min(o.r, 250) };
     },
   },
   { ...BRAND[1], sel: "#body" },

@@ -1,0 +1,160 @@
+/* The whole website on a phone, in one place. Loaded last, and every rule starts at `:root .cf-v2`, so it wins over the section
+   styles without touching them: above 767px nothing here applies. Spec: docs/website-v23.md
+
+   The rules: 20px margins. 48px between a section and its edge. Buttons are 48px and fill the row. A few choices are one tray,
+   many choices are one row you swipe. Cards beside each other are swiped, and the next one always shows. A desktop screen is
+   cropped to the part being talked about, never shrunk whole. A press answers at once. */
+
+/* a finger: no grey flash, no double-tap wait, and an answer on touch */
+.cf-v2 :is(a, button, summary, label, input) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cf-v2 input[type="range"] { touch-action: pan-y; }
+
+@media (max-width: 767px) {
+  :root .cf-v2 { --s-sec: 48px; --s-head: 28px; }
+
+  /* ── arriving: shorter, together ── */
+  :root .cf-v2.cf-ready [data-reveal] { transform: translate3d(0, 14px, 0); transition: opacity var(--t-4) var(--cf-ease), transform var(--t-5) var(--cf-ease); transition-delay: 0ms; }
+  :root .cf-v2.cf-ready [data-reveal][data-shown] { transform: none; }
+
+  /* ── buttons ── */
+  :root .cf-v2 main .cf-btn { height: 48px; border-radius: 12px; font-size: 16px; }
+  :root .cf-v2 main .cf-btn-sm { height: 44px; font-size: 15px; }
+  :root .cf-v2 :is(.cf-v2-hero-cta, .cf-end-head > div, .cf-end-on .cf-box > div) { display: flex; flex-wrap: wrap; gap: 10px; }
+  :root .cf-v2 :is(.cf-v2-hero-cta, .cf-end-head > div, .cf-end-on .cf-box > div, .cf-end-ask) > .cf-btn { flex: 1 1 auto; padding-inline: 14px; }
+  :root .cf-v2 .cf-v2-hero-cta { margin-top: 28px; }
+  :root .cf-v2 .cf-end-ask { gap: 10px; }
+  :root .cf-v2 .cf-end-ask > span { width: 100%; margin: 0 0 6px; }
+  :root .cf-v2 .cf-end-moves p .cf-btn { width: 100%; }
+  :root .cf-v2 .cf-v2-hero-note { max-width: none; margin-top: 16px; }
+
+  /* ── choices: up to four in one tray, more in one row to swipe ── */
+  :root .cf-v2 .cf-v2-kinds { flex-wrap: nowrap; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 14px; background: rgb(255 255 255 / 0.06); scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .cf-v2 .cf-v2-kinds button { flex: 1 0 auto; min-height: 44px; padding: 0 10px; border-radius: 10px; white-space: nowrap; box-shadow: none; }
+  :root .cf-v2 .cf-v2-kinds button:not([aria-pressed="true"]) { background: none; }
+  :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) { gap: 8px; margin-inline: calc(var(--bleed, 20px) * -1); padding: 0 var(--bleed, 20px); border-radius: 0; background: none; }
+  :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) button { flex: none; padding: 0 16px; border-radius: 12px; }
+  :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) button:not([aria-pressed="true"]) { background: rgb(24 23 22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+  :root .cf-v2 .cf-try { --bleed: var(--pad); }
+  :root .cf-v2 .cf-in-pay { --bleed: 20px; padding: 24px 20px; }
+  :root .cf-v2 :is(.cf-in-pay > *, .cf-in-pay-set > *, .cf-try-side > *, .cf-try fieldset) { min-width: 0; }
+  :root .cf-v2 .cf-v2-kinds:has(> :nth-child(4)):not(:has(> :nth-child(5))) button { padding: 0 6px; font-size: 14px; }
+
+  /* ── cards side by side: swiped, one at a time ── */
+  :root .cf-v2 .cf-swipe { display: flex; gap: 12px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .cf-v2 .cf-swipe > li { flex: 0 0 min(84%, 330px); scroll-snap-align: start; }
+  :root .cf-v2 .cf-end-venues .cf-swipe a { height: 340px; }
+
+  /* ── title ── */
+  :root .cf-v2 .cf-in-hero-in { padding-top: 120px; }
+  :root .cf-v2 .cf-in-hero[data-media] .cf-in-hero-in { gap: 40px; padding-bottom: 32px; }
+  :root .cf-v2 .cf-in-hero:not([data-media], [data-small]) .cf-in-hero-in { padding-bottom: 412px; }
+  :root .cf-v2 .cf-in-copy .cf-lead { margin-top: 20px; }
+
+  /* ── screens: the part being talked about, large enough to read ── */
+  :root .cf-v2 .cf-frame > div:last-child { aspect-ratio: 1 / 1; overflow: hidden; }
+  :root .cf-v2 .cf-frame > div:last-child > :is(img, video) { width: 230%; height: auto; max-width: none; margin-left: -38%; }
+  :root .cf-v2 .cf-frame > div:last-child > img[src*="storefront"] { margin-left: -11%; }
+  :root .cf-v2 .cf-frame > div:last-child > img[src*="os-hall"] { margin-left: -76%; }
+  :root .cf-v2 .cf-in-walk-shots { gap: 64px; }
+  :root .cf-v2 .cf-in-walk-near { margin-bottom: 24px; }
+  :root .cf-v2 .cf-frames { gap: 48px; }
+  :root .cf-v2 :is(.cf-in-walk, .cf-frames, .cf-dayline) .cf-in-phone { width: 270px; margin-inline: auto; }
+
+  /* ── lists ── */
+  :root .cf-v2 .cf-in-facts { gap: 28px; }
+  :root .cf-v2 .cf-in-venues a { height: 240px; }
+  :root .cf-v2 .cf-in-venues div { inset: auto 20px 18px; }
+  :root .cf-v2 .cf-in-toc { margin-bottom: 24px; }
+  :root .cf-v2 .cf-dayline li { padding-bottom: 56px; }
+  :root .cf-v2 .cf-end-moves .cf-box > div { padding: 32px 20px 20px; border-radius: 26px; }
+  :root .cf-v2 .cf-end-moves ul { display: grid; margin: 24px 0; }
+  :root .cf-v2 .cf-end-moves li button { width: 100%; }
+
+  /* a step's number stands beside its words */
+  :root .cf-v2 .cf-in-steps { gap: 24px; }
+  :root .cf-v2 .cf-in-steps li { display: grid; grid-template-columns: 40px 1fr; }
+  :root .cf-v2 .cf-in-steps li::before { grid-row: span 2; margin: 0; font-size: 30px; line-height: 0.85; }
+  :root .cf-v2 .cf-in-steps :is(h3, p) { max-width: none; }
+
+  /* a long list of things to read: picture beside title, like any news app */
+  :root .cf-v2 .cf-cards[data-list] { gap: 0; margin-top: 24px; }
+  :root .cf-v2 .cf-cards[data-list] > li + li { border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 .cf-cards[data-list] .cf-card { flex-direction: row; align-items: center; gap: 16px; padding: 16px 0; border-radius: 0; background: none; box-shadow: none; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card-pic { flex: 0 0 104px; aspect-ratio: 1; border-radius: 14px; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card-pic img[data-screen] { inset: 14px 0 auto 14px; width: 300%; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card-in { padding: 0; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card :is(em, i) { display: none; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card small { justify-content: flex-start; gap: 10px; font-size: 14px; white-space: nowrap; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card b { margin: 6px 0 0; font-size: 18px; line-height: 1.25; letter-spacing: -0.025em; }
+
+  /* questions: one line each until opened */
+  :root .cf-v2 .cf-answers dl { display: block; border-bottom: 1px solid var(--cf-line); }
+  :root .cf-v2 .cf-answers dl > div { border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 .cf-answers dt { max-width: none; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
+  :root .cf-v2 .cf-answers dt button { display: flex; width: 100%; min-height: 60px; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 0; text-align: left; }
+  :root .cf-v2 .cf-answers dt i { position: relative; flex: none; width: 16px; height: 16px; transition: transform var(--t-4) var(--cf-ease), color var(--t-3) ease; }
+  :root .cf-v2 .cf-answers dt i::before { content: ""; position: absolute; inset: 0; background: linear-gradient(currentColor, currentColor) center / 16px 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 16px no-repeat; }
+  :root .cf-v2 .cf-answers dd { display: grid; grid-template-rows: 0fr; margin: 0; visibility: hidden; opacity: 0; transition: grid-template-rows var(--t-4) var(--cf-ease), opacity var(--t-3) ease, visibility 0s var(--t-4); }
+  :root .cf-v2 .cf-answers dd > span { min-height: 0; overflow: hidden; }
+  :root .cf-v2 .cf-answers dd > span::after { content: ""; display: block; height: 24px; }
+  :root .cf-v2 .cf-answers [data-open] dd { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+  :root .cf-v2 .cf-answers [data-open] dt i { transform: rotate(135deg); color: var(--cf-accent-text); }
+
+  /* ── the price sheet: one plan, its price and button on one line ── */
+  :root .cf-v2 .cf-sheet { padding: 8px 0 48px; }
+  :root .cf-v2 .cf-sheet-top { display: grid; gap: 10px; margin-bottom: 8px; }
+  :root .cf-v2 .cf-sheet :is(table, thead, thead tr, tbody, .cf-sheet-group, .cf-sheet-group th) { display: block; }
+  :root .cf-v2 .cf-sheet tbody tr:not(.cf-sheet-group) { display: grid; grid-template-columns: 58% 1fr; }
+  :root .cf-v2 .cf-sheet tbody th[scope="row"] { width: auto; }
+  :root .cf-v2 .cf-sheet thead th[data-col] { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; padding: 20px 0 24px; background: none; }
+  :root .cf-v2 .cf-sheet thead b { font-size: 44px; }
+  :root .cf-v2 .cf-sheet thead small { margin-bottom: 0; }
+  :root .cf-v2 .cf-sheet thead .cf-btn { grid-column: 2; grid-row: 1 / span 3; height: 48px; padding-inline: 20px; }
+  :root .cf-v2 .cf-sheet .cf-sheet-group th { padding: 36px 0 12px; }
+
+  /* ── things to try ── */
+  :root .cf-v2 .cf-try { --pad: 20px; border-radius: 24px; }
+  :root .cf-v2 .cf-try-do > .cf-btn { flex: 1 1 auto; }
+  :root .cf-v2 .cf-try-side > .cf-btn { justify-self: stretch; }
+  :root .cf-v2 :is(.cf-try-grid, .cf-book-week) { margin-right: calc(var(--bleed, 20px) * -1); padding-right: var(--bleed, 20px); scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .cf-v2 .cf-try-grid { grid-template-columns: 88px repeat(var(--n), 72px); }
+  :root .cf-v2 .cf-try-stage:has(.cf-try-hall) { padding-inline: 12px; }
+  :root .cf-v2 .cf-try-hall > div { width: 100%; grid-template-columns: 12px repeat(12, minmax(0, 1fr)); gap: 4px; }
+  :root .cf-v2 .cf-book-week { scroll-snap-type: x proximity; }
+  :root .cf-v2 .cf-book-week > * { scroll-snap-align: start; }
+  :root .cf-v2 .cf-bk-pick button { min-height: 44px; }
+
+  /* ── the narrowest phones: nothing is wider than its column ── */
+  :root .cf-v2 .cf-v2-rails-line { grid-template-columns: minmax(0, 1fr); }
+  :root .cf-v2 :is(.cf-v2-rails-line > li, .cf-v2-rails-line > li > *, .cf-release > *) { min-width: 0; }
+  :root .cf-v2 .cf-release { grid-template-columns: minmax(0, 1fr); }
+  :root .cf-v2 .cf-release aside p { flex-wrap: wrap; }
+  :root .cf-v2 .cf-in-pay :is(dd, b, li > span:last-child) { flex: none; white-space: nowrap; }
+  @media (max-width: 359px) { :root .cf-v2 .cf-bk-pick button { padding-inline: 9px; font-size: 14px; } }
+
+  /* ── home ── */
+  :root .cf-v2 .cf-v2-meter-seg { display: grid; width: 100%; }
+  :root .cf-v2 .cf-v2-meter-seg button { min-width: 0; padding: 0; }
+  :root .cf-v2 .cf-v2-hero-in { padding-top: 136px; }
+  :root .cf-v2 .cf-v2-name .cf-btn { height: 48px; }
+
+  /* ── foot ── */
+  :root .cf-v2 .cf-v2-foot-links { gap: 36px 20px; padding-top: 64px; }
+  :root .cf-v2 .cf-v2-foot-end { padding-top: 40px; }
+}
+
+/* touch only: what you press gives a little, and lets go smoothly */
+@media (hover: none) {
+  :root .cf-v2 :is(.cf-card, .cf-in-venues a, .cf-swipe a, .cf-files a, .cf-end-next a:has(b), .cf-v2-kinds button) { transition: transform var(--t-3) var(--cf-ease), opacity var(--t-3) ease, background-color var(--t-3) ease; }
+  :root .cf-v2 :is(.cf-card, .cf-in-venues a, .cf-swipe a:not(.cf-btn), .cf-files a, .cf-end-next a:has(b)):active { transform: scale(0.98); transition-duration: var(--t-1); }
+  :root .cf-v2 :is(.cf-in-row, .cf-in-names a, .cf-roles a, .cf-ft-link):active { opacity: 0.55; }
+  :root .cf-v2 .cf-btn:hover { transform: none; }
+  :root .cf-v2 .cf-btn:active { transform: scale(0.97); }
+  :root .cf-v2 .cf-btn:hover::after { transform: translateX(-120%); transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .cf-v2.cf-ready [data-reveal] { transform: none; transition: none; }
+  @media (max-width: 767px) { :root .cf-v2 .cf-v2-drum ul { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 8px; } :root .cf-v2 .cf-v2-drum li > span, :root .cf-v2 .cf-v2-drum li > a > span { font-size: 17px; gap: 8px; } }
+  :root .cf-v2 .cf-answers :is(dd, i) { transition: none; }
+  :root .cf-v2 :is(.cf-card, .cf-btn, .cf-swipe a, .cf-files a, .cf-in-venues a, .cf-end-next a):active { transform: none; }
+}

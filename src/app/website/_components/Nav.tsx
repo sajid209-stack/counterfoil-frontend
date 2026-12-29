@@ -623,6 +623,9 @@ export function Nav() {
             </LinkButton>
           </div>
 
+          <LinkButton href="/sign-up" size="sm" className="cf-nv-start lg:hidden!">
+            Start free
+          </LinkButton>
           <button
             ref={burgerRef}
             type="button"
@@ -630,7 +633,7 @@ export function Nav() {
             aria-controls="cf-nv-sheet"
             aria-label={sheet ? "Close menu" : "Open menu"}
             onClick={() => (sheet ? closeSheet() : setSheet(true))}
-            className="ml-auto grid h-11 w-11 place-items-center rounded-lg text-[var(--cf-fg)] lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-lg text-[var(--cf-fg)] lg:hidden"
           >
             {sheet ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
           </button>

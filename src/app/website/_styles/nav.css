@@ -441,3 +441,7 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
   border-radius: 14px;
   background: rgb(249 74 0 / 0.1);
 }
+
+/* the one thing to do, always beside the menu on a small screen */
+.cf-nv-bar > .cf-nv-start { height: 40px; margin: 0 -14px 0 auto; padding-inline: 16px; border-radius: 11px; box-shadow: none; transition: opacity var(--t-3) ease; }
+.cf-nv-bar[data-sheet="true"] > .cf-nv-start { opacity: 0; visibility: hidden; }

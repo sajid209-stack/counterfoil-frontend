@@ -199,7 +199,7 @@ export function Meter({ bare = false }: { bare?: boolean } = {}) {
         {announce}
       </p>
 
-      <ul data-reveal style={delay(120)} className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <ul data-reveal style={delay(120)} className="cf-swipe mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((p, i) => {
           const isFit = fit === i;
           return (

@@ -16,6 +16,7 @@ import { Close } from "@/app/website/_home/Close";
 import { Foot } from "@/app/website/_home/Foot";
 import { pageMeta } from "@/app/website/_market/meta";
 import "@/app/website/_styles/v2.css";
+import "@/app/website/_styles/phone.css";
 
 export const generateMetadata = pageMeta("", "One system for venues that sell time", "Tickets, sessions, courts and tours, sold at the counter and online, checked at the gate and counted once.");
 

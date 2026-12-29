@@ -32,7 +32,7 @@ export default async function PressPage({ params }: InMarket) {
           <div data-reveal className="cf-card-lead" data-flip>
             <Card big href={`/website/press/${first.slug}`} pic={<Pic name={first.art} market={market} />} kind={first.kind} meta={<time dateTime={first.iso}>{first.date}</time>} title={first.title} lead={first.lead} more="Read the announcement" />
           </div>
-          <ul className="cf-cards" data-n={rest.length}>
+          <ul className="cf-cards" data-list data-n={rest.length}>
             {rest.map((r) => (
               <li key={r.slug}>
                 <Card href={`/website/press/${r.slug}`} pic={<Pic name={r.art} market={market} />} kind={r.kind} meta={<time dateTime={r.iso}>{r.date}</time>} title={r.title} lead={r.lead} more="Read" />

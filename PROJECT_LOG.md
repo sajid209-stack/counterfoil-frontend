@@ -20488,3 +20488,5 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Rails section: the marketplace card and the travelling label are dark, and 6 PM carries one ember outline through every step.
 
 - Customer names are one line now: `_home/Trust.tsx` turns them round a wide drum, one at the front at a time, on the frame clock. Customers and examples share the line, so every example says "Example venue" under its name. Evenly spaced on screen (gaps checked from 360 to 2200), draggable, pausable, and Tab brings each customer to the front. The two rows and the gate are gone.
+
+- The phone site has its own rules in `_styles/phone.css` (docs/website-v23.md), loaded last and off above 767px: 48px buttons that fill the row, options in one tray or one swiped row, plans and other venues swiped, lists of articles as picture beside title, folding answers, and desktop screens cropped so they can be read. "Start free" stays beside the menu. Reveals begin earlier and travel less.

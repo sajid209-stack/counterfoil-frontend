@@ -74,7 +74,7 @@ export default async function PostPage({ params }: Params) {
       <section aria-label="Read next" className="cf-in-part">
         <Container>
           <h2 data-reveal className="cf-h2">Read next.</h2>
-          <ul className="cf-cards">
+          <ul className="cf-cards" data-list>
             {more.map((m) => (
               <li key={m.slug}>
                 <Card href={`/website/blog/${m.slug}`} pic={<Pic name={m.cover} market={market} />} kind={m.topic} meta={`${m.minutes} min read`} title={m.title} lead={m.lead} more="Read" />

@@ -19,6 +19,7 @@ import { SECTIONS, type SectionId } from "@/app/website/_brand/_parts/sections";
 import { Stage } from "@/app/website/_brand/_parts/Stage";
 import "@/app/website/_styles/v2.css";
 import "@/app/website/_styles/v2-brand.css";
+import "@/app/website/_styles/phone.css";
 
 export const generateMetadata = pageMeta("/brand", "Brand guidelines", "Download the Counterfoil and Counterfoil Go logos, marks, app icons and colours, and see how to use them.");
 

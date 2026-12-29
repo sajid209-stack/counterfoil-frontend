@@ -19,7 +19,7 @@ export function PostList({ posts }: { posts: Listed[] }) {
           </button>
         ))}
       </div>
-      <ul className="cf-cards" aria-live="polite">
+      <ul className="cf-cards" data-list aria-live="polite">
         {posts.filter((p) => topic === all || p.topic === topic).map((p) => (
           <li key={p.slug}>{p.card}</li>
         ))}

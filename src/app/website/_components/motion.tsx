@@ -27,6 +27,17 @@ export function useReducedMotion(): boolean {
   );
 }
 
+const PHONE = "(max-width: 767px)";
+function subscribePhone(cb: () => void) {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+/** True on a phone's width, where phone.css applies. False on the server, so let CSS do the looks and use this for behaviour. */
+export function usePhone(): boolean {
+  return useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
+}
+
 /**
  * Mounted once at the top of the page. Marks the root ready and reveals every
  * `[data-reveal]` element the first time it scrolls into view. A section opts in
@@ -47,7 +58,8 @@ export function RevealRoot({ rootId }: { rootId: string }) {
           }
         }
       },
-      { rootMargin: "0px 0px -4% 0px", threshold: 0 },
+      // A flick on a phone outruns a reveal, so there it starts before the screen gets to it and nothing arrives blank.
+      { rootMargin: window.matchMedia(PHONE).matches ? "0px 0px 12% 0px" : "0px 0px -4% 0px", threshold: 0 },
     );
     const watch = () => root.querySelectorAll("[data-reveal]:not([data-shown])").forEach((el) => io.observe(el));
     watch();

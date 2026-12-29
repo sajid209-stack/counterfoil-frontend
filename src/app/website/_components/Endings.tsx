@@ -54,7 +54,7 @@ export function OtherVenues({ id }: { id: string }) {
             <LinkButton href="/website/solutions" variant="ghost">All nine venues</LinkButton>
           </div>
         </div>
-        <ul data-reveal>
+        <ul data-reveal className="cf-swipe">
           {others.map((u, i) => (
             <li key={u.id} data-on={on === i || undefined} onPointerEnter={() => setOn(i)}>
               <MarketLink href={solutionHref(u.id)} onFocus={() => setOn(i)}>
