@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ART } from "../_brand/_lib/art.mjs";
+import { DRAW, drop, next, READ, view as screen, watchScroll } from "../_components/frame";
 import { clamp, damp, reduced } from "./useScrollRaf";
 
 /**
@@ -429,6 +430,17 @@ void main(){
   o=vec4(tint.rgb*a,1.);
 }`;
 
+/* How finely the crowd is drawn, best first. It starts where the device should cope and steps down for good the moment it
+   does not, so the page keeps its pace and the light gives way: `sharp` is the share of the screen's own pixels, `crowd` the
+   share of the people, `every` draws one frame in so many. */
+const QUALITY = [
+  { sharp: 1, crowd: 1, every: 1 },
+  { sharp: 0.75, crowd: 1, every: 1 },
+  { sharp: 0.66, crowd: 0.7, every: 1 },
+  { sharp: 0.5, crowd: 0.5, every: 1 },
+  { sharp: 0.5, crowd: 0.4, every: 2 },
+] as const;
+
 export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -474,10 +486,15 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0.039, 0.039, 0.035, 1);
 
-    let W = 0, H = 0, count = total;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const size = () => {
-      W = canvas.clientWidth; H = canvas.clientHeight;
+    const device = navigator as Navigator & { deviceMemory?: number };
+    let level = (device.deviceMemory ?? 8) <= 4 || (device.hardwareConcurrency || 8) <= 4 ? 1 : 0;
+    let W = 0, H = 0, dpr = 1, count = total;
+    /** A phone's address bar sliding away is a resize too. Setting a canvas's size wipes it, so only when it has changed. */
+    const size = (force = false) => {
+      const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.max(Math.min(devicePixelRatio || 1, 2) * QUALITY[level].sharp, 0.75);
+      if (!force && w === W && h === H && ratio === dpr) return;
+      W = w; H = h; dpr = ratio;
+      count = Math.round(total * QUALITY[level].crowd);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, dpr);
@@ -495,35 +512,53 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
     };
     const S = new Float32Array(8), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
     const mouse = { x: 0, y: 0, tx: 0, ty: 0, hand: 0, on: 0 };   // on: there is a mouse, and it has moved
-    let frame = 0, last = performance.now(), clock = 20, born = still ? 1 : 0, slow = 0, mid = -1, people = 8, beat = 9;
+    let clock = 20, born = still ? 1 : 0, mid = -1, people = 8, beat = 9, k = 0, u = 0;
+    let seen = 0, late = -60, tick = 0, at0 = 0;   // `late` starts below zero: the page is still loading in its first second
 
-    const draw = (now: number) => {
-      const gap = now - last, dt = Math.min(0.05, gap / 1000);
-      last = now; clock += dt; beat += dt * 0.6; born = Math.min(1, born + dt / 2.6);
-      slow = gap > 24 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 50 && count > total * 0.4) { count = Math.round(count * 0.8); slow = 0; }
+    /** Too many frames out of the last forty came late: draw less. */
+    const pace = (now: number) => {
+      const gap = now - at0;
+      at0 = now;
+      if (gap > 1000) return;   // the tab was away
+      if (late < 0) { late++; return; }
+      seen++;
+      if (gap > 22) late++;
+      if (seen < 40) return;
+      if (late > 12 && level < QUALITY.length - 1) { level++; size(true); late = -20; } else late = 0;
+      seen = 0;
+    };
 
-      const vh = innerHeight, y0 = scrollY, want = y0 + vh / 2;
-      mid = mid < 0 || still || Math.abs(want - mid) > vh * 4 ? want : damp(mid, want, 4.2, dt);
+    /** READ: where everything is. */
+    const look = (now: number, dt: number) => {
+      if (!still) pace(now);
+      clock += dt; beat += dt * 0.6; born = Math.min(1, born + dt / 2.6);
+      const vh = screen.H, y0 = screen.y, want = y0 + vh / 2;
+      mid = mid < 0 || still || Math.abs(want - mid) > vh * 4 ? want : damp(mid, want, 5, dt);
       const p = Number(peopleEl?.dataset.people ?? 8);
       people = still ? p : damp(people, p, 6, dt);
       mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt); mouse.hand = damp(mouse.hand, mouse.on, 3, dt);
 
-      els.forEach((el, k) => measure(el, boxes[k]));
-      const view = { W, H: vh, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
-      let k = 0, u = 0;
+      els.forEach((el, i) => measure(el, boxes[i]));
+      k = 0; u = 0;
       for (let j = 0; j < stops.length; j++) {
         const [from, to] = stops[j].hold(boxes[j].y + y0, boxes[j].h, vh);
         if (mid < from) break;
         k = j; u = 0;
         if (mid > to && j < stops.length - 1) {
-          const next = stops[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
-          u = clamp((mid - to) / Math.max(1, next - to));
+          const after = stops[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
+          u = clamp((mid - to) / Math.max(1, after - to));
         }
       }
+      measure(copyEls[k], copies[k]);
+      if (k < stops.length - 1) measure(copyEls[k + 1], copies[k + 1]);
+      if (++tick % QUALITY[level].every === 0 || still) next(DRAW, draw);
+      if (!still) next(READ, look);
+    };
+
+    const draw = () => {
+      const view = { W, H: screen.H, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
       const dim = 1 - (stops[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
       [k, Math.min(k + 1, stops.length - 1)].forEach((s, i) => {
-        measure(copyEls[s], copies[s]);
         const o = stops[s].at(boxes[s], view, copies[s]);
         forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light * dim], i * 4); S.set(o.shade, i * 4);
       });
@@ -535,32 +570,24 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
       gl.drawArrays(gl.POINTS, 0, count);
     };
 
-    const loop = (now: number) => { draw(now); frame = requestAnimationFrame(loop); };
-    const go = () => {
-      cancelAnimationFrame(frame);
-      last = performance.now();
-      if (still) draw(last);
-      else if (!document.hidden) frame = requestAnimationFrame(loop);
-    };
+    const go = () => next(READ, look);
     const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.on = 1; mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
-    const onSize = () => { size(); seatName(); if (still) go(); };
+    const onSize = () => { size(); seatName(); go(); };
     const onGuest = () => { beat = 0; };
     size(); seatName();
     // Once more in the real typeface, if it was still on its way.
     document.fonts?.ready.then(() => { namedAt = 0; seatName(); if (still) go(); });
     addEventListener("resize", onSize);
     addEventListener("cf-guest", onGuest);
-    document.addEventListener("visibilitychange", go);
-    if (still) addEventListener("scroll", go, { passive: true });
-    else addEventListener("pointermove", onMove, { passive: true });
+    const off = watchScroll(look);
+    if (!still) addEventListener("pointermove", onMove, { passive: true });
     canvas.dataset.on = "";
-    go();
     return () => {
-      cancelAnimationFrame(frame);
+      off();
+      drop(READ, look);
+      drop(DRAW, draw);
       removeEventListener("resize", onSize);
       removeEventListener("cf-guest", onGuest);
-      document.removeEventListener("visibilitychange", go);
-      removeEventListener("scroll", go);
       removeEventListener("pointermove", onMove);
     };
   }, [page]);

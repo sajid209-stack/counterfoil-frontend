@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { LOGO_MARK } from "@/components/brand/logoArt";
+import { view } from "../_components/frame";
 import { clamp, reduced, smooth, useGlide } from "./useScrollRaf";
 
 const LINE = "A counterfoil is the half of the ticket you keep. Every sale leaves one.";
@@ -19,13 +20,13 @@ export function Stub() {
   useGlide(() => {
     const r = wrap.current?.getBoundingClientRect();
     if (!r) return 0;
-    const vh = innerHeight;
+    const vh = view.h;
     // Starts while the stage is still arriving, so the mark is already moving when it is first seen.
     return reduced() ? 1 : clamp((vh * 0.4 - r.top) / (r.height - vh + vh * 0.4));
   }, (p) => {
     if (!path.current) return;
-    const vw = document.documentElement.clientWidth;
-    const vh = innerHeight;
+    const vw = view.w;
+    const vh = view.h;
     const s0 = 1.5;
     const s1 = Math.max(vw / 44, vh / 50);
     const s = s0 * Math.pow(s1 / s0, smooth(0, 0.46, p));
@@ -37,7 +38,7 @@ export function Stub() {
       w.style.opacity = k.toFixed(3);
       w.style.transform = `translate3d(0, ${((1 - k) * 0.35).toFixed(3)}em, 0)`;
     });
-  }, 7);
+  });
 
   return (
     <section ref={wrap} id="plate" aria-label={LINE} className="cf-v2-stub">

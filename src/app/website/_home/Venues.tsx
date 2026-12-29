@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocal, useMarket } from "../_market/client";
 import { useInView } from "../_components/motion";
 import { Container, delay } from "../_components/ui";
+import { drop, next, view, WRITE } from "../_components/frame";
 import { damp, reduced } from "./useScrollRaf";
 
 /* What each one sells is a real product from the demo till, with its price there. Photos: public/demo/pages/CREDITS.md. */
@@ -51,12 +52,11 @@ export function Venues() {
   const seen = useInView(strip, { once: false, margin: "0px", threshold: 0.4 });
 
   useLayoutEffect(() => {
-    let frame = 0, last = 0, target = 1;
+    let target = 1, W = 0;
     const place = () => {
       const el = strip.current;
       if (!el) return;
-      const wide = innerWidth >= 1024;
-      const W = el.clientWidth;
+      const wide = view.w >= 1024;
       const full = Math.min(720, W * (W < 1080 ? 0.42 : 0.48));
       const slim = (W - full - GAP * (COUNT - 1)) / (COUNT - 1);
       el.style.setProperty("--full", `${full}px`);
@@ -76,9 +76,7 @@ export function Venues() {
         x += w + GAP;
       });
     };
-    const run = (now: number) => {
-      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
-      last = now;
+    const run = (_: number, dt: number) => {
       let off = 0;
       share.current = share.current.map((v, i) => {
         const to = i === target ? 1 : 0;
@@ -89,19 +87,19 @@ export function Venues() {
       // They always add up to one open panel, so the strip never changes width.
       if (off < 0.0008) share.current = share.current.map((_, i) => (i === target ? 1 : 0));
       place();
-      frame = off < 0.0008 ? 0 : requestAnimationFrame(run);
-      if (!frame) last = 0;
+      if (off >= 0.0008) next(WRITE, run);
     };
     kick.current = () => {
       target = Number(strip.current?.dataset.open ?? 1);
-      if (!frame) frame = requestAnimationFrame(run);
+      next(WRITE, run);
     };
-    place();
-    const ro = new ResizeObserver(place);
+    const fit = () => { W = strip.current?.clientWidth ?? 0; place(); };
+    fit();
+    const ro = new ResizeObserver(fit);
     if (strip.current) ro.observe(strip.current);
     return () => {
       ro.disconnect();
-      if (frame) cancelAnimationFrame(frame);
+      drop(WRITE, run);
     };
   }, []);
 

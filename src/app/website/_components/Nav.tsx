@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { view, watchScroll } from "./frame";
 import { ArrowRight, ChevronDown, Menu, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
@@ -342,28 +343,14 @@ export function Nav() {
   const closeTimer = useRef(0);
 
   /* scroll: discrete flips only, never per frame */
-  useEffect(() => {
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const dy = y - lastY.current;
-      setScrolled(y > 24);
-      if (Math.abs(dy) > 6) {
-        setHidden(dy > 0 && y > 480);
-        lastY.current = y;
-      }
-    };
-    const on = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", on);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
+  useEffect(() => watchScroll(() => {
+    const y = view.y, dy = y - lastY.current;
+    setScrolled(y > 24);
+    if (Math.abs(dy) > 6) {
+      setHidden(dy > 0 && y > 480);
+      lastY.current = y;
+    }
+  }), []);
 
   /* ── the shared panel ──────────────────────────────────────────────────── */
   /** Write the panel's width, height, x and nub x for menu `i` as CSS variables. */

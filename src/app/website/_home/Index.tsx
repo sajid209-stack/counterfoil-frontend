@@ -80,7 +80,7 @@ export function Index() {
       }
     });
     if (fill.current) fill.current.style.transform = `scaleY(${clamp((f + 1) / ROWS.length)})`;
-  }, 7);
+  });
 
   const go = (i: number) => {
     const el = wrap.current;

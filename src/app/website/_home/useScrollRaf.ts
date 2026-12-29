@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { drop, next, READ, view, watchScroll, WRITE } from "../_components/frame";
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -11,67 +12,34 @@ export const smooth = (a: number, b: number, v: number) => {
 };
 export const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Runs `cb` once per frame while the page scrolls or resizes (and once on mount). */
-export function useScrollRaf(cb: () => void) {
-  const latest = useRef(cb);
-  useEffect(() => {
-    latest.current = cb;
-  });
-  useEffect(() => {
-    let frame = 0;
-    const run = () => {
-      frame = 0;
-      latest.current();
-    };
-    const on = () => {
-      if (!frame) frame = requestAnimationFrame(run);
-    };
-    run();
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-}
-
 /** Moves `v` towards `to` at the same speed on any screen: `rate` is how eagerly, per second. */
 export const damp = (v: number, to: number, rate: number, dt: number) => to + (v - to) * Math.exp(-rate * dt);
 
-/** Like useScrollRaf, but `write` gets a value that glides to where `read` says it should be, so a scene tied to the
- *  scroll never jumps with the wheel. Runs only while it is still settling. */
-export function useGlide(read: () => number, write: (v: number) => void, rate = 8) {
+/** Ties a scene to the scroll. `read` measures where it should be, `write` gets a value that glides there, so nothing jumps
+ *  with a finger or a notch of the wheel. Nothing is written while nothing changes, so sections out of sight cost nothing. */
+export function useGlide(read: () => number, write: (v: number) => void, rate = 12) {
   const latest = useRef({ read, write });
   useEffect(() => {
     latest.current = { read, write };
   });
   useEffect(() => {
     const jump = reduced();
-    let frame = 0, last = 0;
-    let v = latest.current.read();
-    latest.current.write(v);
-    const run = (now: number) => {
-      const to = latest.current.read();
-      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
-      last = now;
-      v = jump ? to : damp(v, to, rate, dt);
-      const done = Math.abs(to - v) < 0.0002;
-      if (done) v = to;
+    let to = 0, v = NaN, w = 0, h = 0;
+    const look = () => {
+      to = latest.current.read();
+      if (to !== v || view.w !== w || view.h !== h) next(WRITE, move);
+    };
+    const move = (_: number, dt: number) => {
+      v = jump || Number.isNaN(v) ? to : damp(v, to, rate, dt);
+      if (Math.abs(to - v) < 0.0002) v = to;
+      w = view.w; h = view.h;
       latest.current.write(v);
-      frame = done ? 0 : requestAnimationFrame(run);
-      if (done) last = 0;
+      if (v !== to) next(READ, look);
     };
-    const wake = () => {
-      if (!frame) frame = requestAnimationFrame(run);
-    };
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
+    const off = watchScroll(look);
     return () => {
-      removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
-      if (frame) cancelAnimationFrame(frame);
+      off();
+      drop(WRITE, move);
     };
   }, [rate]);
 }
@@ -80,6 +48,6 @@ export function useGlide(read: () => number, write: (v: number) => void, rate = 
 export function stickyProgress(el: HTMLElement | null) {
   if (!el) return 0;
   const r = el.getBoundingClientRect();
-  const span = r.height - innerHeight;
+  const span = r.height - view.h;
   return span > 0 ? clamp(-r.top / span) : 0;
 }

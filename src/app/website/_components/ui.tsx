@@ -35,7 +35,7 @@ export function Section({
     <section
       id={id}
       aria-label={label}
-      className={cn("relative scroll-mt-20 py-24 md:py-36", tone === "raise" && "bg-[var(--cf-raise)]", className)}
+      className={cn("relative cf-sec scroll-mt-20", tone === "raise" && "bg-[var(--cf-raise)]", className)}
     >
       {bare ? children : <Container>{children}</Container>}
     </section>

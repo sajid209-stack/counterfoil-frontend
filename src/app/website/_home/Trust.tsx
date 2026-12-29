@@ -4,6 +4,7 @@ import { Pause, Play, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMarket } from "../_market/client";
 import { Container, delay } from "../_components/ui";
+import { drop, next, view, WRITE } from "../_components/frame";
 import { damp, reduced } from "./useScrollRaf";
 
 /* Real companies only: a name here tells visitors that company uses Counterfoil. `logo` is its own artwork in white, from
@@ -36,7 +37,7 @@ const GATE = 0.4;
 /** Pixels a second, at rest. */
 const SPEEDS = [38, 25];
 
-type Row = { el: HTMLElement; track: HTMLElement; x: number; w: number; mids: number[]; push: number };
+type Row = { el: HTMLElement; track: HTMLElement; x: number; w: number; mids: number[]; push: number; wide: number };
 const wrap = (v: number, w: number) => (w ? ((v % w) + w) % w : 0);
 
 /** Who uses it. Names queue on the right, pass the gate and light up, the way guests are let in. Scrolling hurries the
@@ -54,11 +55,12 @@ export function Trust() {
   useEffect(() => {
     const root = box.current;
     if (!root || reduced()) return;
-    const rows: Row[] = [...root.querySelectorAll<HTMLElement>(".cf-v2-rail")].map((el) => ({ el, track: el.firstElementChild as HTMLElement, x: 0, w: 0, mids: [], push: 0 }));
+    const rows: Row[] = [...root.querySelectorAll<HTMLElement>(".cf-v2-rail")].map((el) => ({ el, track: el.firstElementChild as HTMLElement, x: 0, w: 0, mids: [], push: 0, wide: 0 }));
     const measure = () => {
       for (const r of rows) {
         const group = r.track.firstElementChild as HTMLElement;
         r.w = group.offsetWidth;
+        r.wide = r.el.clientWidth;
         r.mids = [...group.children].map((li) => (li as HTMLElement).offsetLeft + (li as HTMLElement).offsetWidth / 2);
       }
     };
@@ -66,13 +68,11 @@ export function Trust() {
     const size = new ResizeObserver(measure);
     rows.forEach((r) => size.observe(r.track.firstElementChild as HTMLElement));
 
-    let frame = 0, last = 0, pace = 1, hit = 0, y = scrollY;
+    let pace = 1, hit = 0, y = scrollY, lit = "", on = false;
     let held: { row: Row; id: number; from: number; at: number; moved: boolean } | null = null;
-    const run = (now: number) => {
-      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
-      last = now;
-      const hurry = Math.min(5, Math.abs(scrollY - y) / dt / 420);
-      y = scrollY;
+    const run = (_: number, dt: number) => {
+      const hurry = Math.min(5, Math.abs(view.y - y) / dt / 420);
+      y = view.y;
       const still = stop.current || !!root.querySelector(".cf-v2-rail:hover, .cf-v2-rail :focus-visible");
       pace = damp(pace, still ? 0 : 1 + hurry, still ? 9 : 3.5, dt);
       hit = damp(hit, 0, 3.2, dt);
@@ -80,7 +80,7 @@ export function Trust() {
         if (held?.row === r && held.moved) return;
         r.push = damp(r.push, 0, 3, dt);
         const step = (SPEEDS[i] * pace + r.push) * dt;
-        const line = r.el.clientWidth * GATE;
+        const line = r.wide * GATE;
         for (const m of r.mids) {
           const d = wrap(m - r.x - line, r.w);
           if (step > 0 && d < step) hit = 1;
@@ -88,8 +88,8 @@ export function Trust() {
         r.x = wrap(r.x + step, r.w);
         r.track.style.transform = `translate3d(${-r.x.toFixed(2)}px, 0, 0)`;
       });
-      gate.current?.style.setProperty("--hit", hit.toFixed(3));
-      frame = requestAnimationFrame(run);
+      if (lit !== (lit = hit.toFixed(2))) gate.current?.style.setProperty("--hit", lit);
+      if (on) next(WRITE, run);
     };
 
     const rowOf = (t: EventTarget | null) => rows.find((r) => r.el.contains(t as Node));
@@ -135,14 +135,14 @@ export function Trust() {
     root.addEventListener("focusin", focus);
 
     const seen = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
-      last = 0;
+      on = e.isIntersecting;
       y = scrollY;
-      if (e.isIntersecting) frame = requestAnimationFrame(run);
+      if (on) next(WRITE, run);
     });
     seen.observe(root);
     return () => {
-      cancelAnimationFrame(frame);
+      on = false;
+      drop(WRITE, run);
       seen.disconnect();
       size.disconnect();
       root.removeEventListener("pointerdown", down);

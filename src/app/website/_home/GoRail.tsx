@@ -7,6 +7,7 @@ import { Clip, Phone, Still } from "../_components/media";
 import { scrollToTarget } from "../_components/motion";
 import { GetGo } from "./GetGo";
 import { Head } from "./Head";
+import { view as screen } from "../_components/frame";
 import { clamp, lerp, reduced, smooth, stickyProgress, useGlide } from "./useScrollRaf";
 
 /* One real sale on the demo till, start to finish. `at` is where each part begins, as a share of the pinned scroll. */
@@ -49,10 +50,10 @@ export function GoRail() {
   const chosen = useRef(0);
 
   /* The tablet lies back as it comes into view and stands up as the section settles. */
-  useGlide(() => (reduced() || !wrap.current ? 1 : clamp(1 - wrap.current.getBoundingClientRect().top / innerHeight)), (v) => {
+  useGlide(() => (reduced() || !wrap.current ? 1 : clamp(1 - wrap.current.getBoundingClientRect().top / screen.h)), (v) => {
     const t = smooth(0.15, 1, v);
     wrap.current?.style.setProperty("--lie", (1 - t).toFixed(4));
-  }, 7);
+  });
 
   useGlide(() => (reduced() ? chosen.current : stickyProgress(wrap.current)), (p) => {
     let zoom = SCREENS[0].zoom, x = SCREENS[0].x, y = SCREENS[0].y;
@@ -92,7 +93,7 @@ export function GoRail() {
       el.firstElementChild?.firstElementChild?.setAttribute("aria-current", i === active ? "step" : "false");
     });
     if (fill.current) fill.current.style.transform = `scaleY(${p})`;
-  }, 7);
+  });
 
   const go = (i: number) => {
     const end = STEPS[i + 1]?.at ?? 1;

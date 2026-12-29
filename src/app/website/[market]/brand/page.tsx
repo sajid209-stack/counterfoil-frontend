@@ -78,7 +78,7 @@ export default function BrandPage() {
   return (
     <div id="cf-root" className="cf-root cf-v2">
       <RevealRoot rootId="cf-root" />
-      <SmoothScroll rootId="cf-root" glide />
+      <SmoothScroll rootId="cf-root" />
       <Crowd page="brand" />
       <Nav />
       <main>

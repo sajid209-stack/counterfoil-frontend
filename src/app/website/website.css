@@ -6,6 +6,12 @@
    Tailwind reads `w-<name>` as a width utility whenever a `--spacing-<name>`
    token exists, and this app has several. */
 
+/* Time, in six steps: a press, a hover, a switch, something opening, something arriving, a scene. Nothing on the website moves
+   for any other length, so everything feels like one hand moved it. Distances sit on a 4px scale; sections all get --s-sec. */
+/* The page behind the page. The app's is cream, and it flashed at the edges when a fast scroll or a bounce went past them. */
+:root:has(#cf-root), :root:has(#cf-root) body { background: #0a0a09; }
+:root:has(#cf-root) { scrollbar-color: #3a3732 #0a0a09; }
+:root { --t-1: 120ms; --t-2: 200ms; --t-3: 320ms; --t-4: 520ms; --t-5: 800ms; --t-6: 1200ms; }
 .cf-root {
   --cf-bg: #0a0a09;
   --cf-raise: #111110;
@@ -103,17 +109,17 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition:
-    transform 250ms var(--cf-ease),
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 250ms var(--cf-ease);
+    transform var(--t-2) var(--cf-ease),
+    background-color var(--t-2) ease,
+    border-color var(--t-2) ease,
+    box-shadow var(--t-2) var(--cf-ease);
 }
 .cf-btn:hover {
   transform: translateY(-1px);
 }
 .cf-btn:active {
   transform: translateY(0) scale(0.98);
-  transition-duration: 80ms;
+  transition-duration: var(--t-1);
 }
 .cf-btn:focus-visible,
 .cf-link:focus-visible {
@@ -166,7 +172,7 @@ button.cf-btn {
   }
 }
 .cf-arrow {
-  transition: transform 250ms var(--cf-ease);
+  transition: transform var(--t-2) var(--cf-ease);
 }
 .cf-btn:hover .cf-arrow,
 .cf-link:hover .cf-arrow {
@@ -208,7 +214,7 @@ button.cf-btn {
   pointer-events: none;
   z-index: -1;
   opacity: 0;
-  transition: opacity 400ms ease;
+  transition: opacity var(--t-3) ease;
   background: radial-gradient(520px circle at var(--cf-mx, 50%) var(--cf-my, 50%), rgb(255 255 255 / 0.06), transparent 45%);
 }
 .cf-spot::after {
@@ -219,7 +225,7 @@ button.cf-btn {
   pointer-events: none;
   padding: 1px;
   opacity: 0;
-  transition: opacity 400ms ease;
+  transition: opacity var(--t-3) ease;
   background: radial-gradient(360px circle at var(--cf-mx, 50%) var(--cf-my, 50%), rgb(255 138 76 / 0.55), transparent 40%);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -257,17 +263,17 @@ button.cf-btn {
   opacity: 0;
   transform: translate3d(0, 28px, 0);
   transition:
-    opacity 800ms var(--cf-ease),
-    transform 1000ms var(--cf-ease);
+    opacity var(--t-5) var(--cf-ease),
+    transform var(--t-5) var(--cf-ease);
   transition-delay: var(--cf-delay, 0ms);
 }
 /* Blur is repainted every frame, so only small text gets it; cards and media move on the compositor alone. */
 .cf-ready :is(h1, h2, h3, p, .cf-eyebrow)[data-reveal] {
   filter: blur(6px);
   transition:
-    opacity 800ms var(--cf-ease),
-    transform 1000ms var(--cf-ease),
-    filter 800ms var(--cf-ease);
+    opacity var(--t-5) var(--cf-ease),
+    transform var(--t-5) var(--cf-ease),
+    filter var(--t-5) var(--cf-ease);
   transition-delay: var(--cf-delay, 0ms);
 }
 .cf-ready [data-reveal][data-shown] {
@@ -370,7 +376,7 @@ html.cf-lenis body {
 .cf-magnetic {
   display: inline-flex;
   transform: translate3d(var(--cf-mgx, 0px), var(--cf-mgy, 0px), 0);
-  transition: transform 500ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
 }
 
 /* Pointer tilt, with a soft glare that follows the pointer. */
@@ -381,7 +387,7 @@ html.cf-lenis body {
   position: relative;
   transform: rotateX(var(--cf-rx, 0deg)) rotateY(var(--cf-ry, 0deg));
   transform-style: preserve-3d;
-  transition: transform 700ms var(--cf-ease);
+  transition: transform var(--t-5) var(--cf-ease);
   will-change: transform;
 }
 .cf-ptilt-inner::after {
@@ -391,7 +397,7 @@ html.cf-lenis body {
   border-radius: 14px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 500ms ease;
+  transition: opacity var(--t-4) ease;
   background: radial-gradient(600px circle at var(--cf-gx, 50%) var(--cf-gy, 50%), rgb(255 255 255 / 0.07), transparent 50%);
 }
 .cf-ptilt:hover .cf-ptilt-inner::after {
@@ -452,13 +458,13 @@ html.cf-lenis body {
 }
 .cf-btn:hover::after {
   transform: translateX(120%);
-  transition: transform 800ms var(--cf-ease);
+  transition: transform var(--t-5) var(--cf-ease);
 }
 
 /* Scrub text: each word's opacity follows --cf-p across the paragraph. */
 .cf-scrub-w {
   opacity: clamp(0.16, calc((var(--cf-p, 0) * (var(--n) + 6) - var(--i)) / 6), 1);
-  transition: opacity 120ms linear, color 400ms ease;
+  transition: opacity var(--t-1) linear, color var(--t-3) ease;
 }
 .cf-scrub-accent {
   color: var(--cf-accent-text);
@@ -550,7 +556,7 @@ html.cf-lenis body {
 /* Velocity skew: marquees lean with the scroll. --cf-v is page-wide. */
 .cf-skew {
   transform: skewX(calc(var(--cf-v, 0) * -8deg));
-  transition: transform 200ms linear;
+  transition: transform var(--t-2) linear;
 }
 
 /* Nav progress hairline. */
@@ -575,7 +581,7 @@ html.cf-lenis body {
 }
 .cf-ready [data-reveal].cf-cliplines .cf-clipline > span {
   transform: translate3d(0, 110%, 0);
-  transition: transform 1100ms var(--cf-ease);
+  transition: transform var(--t-6) var(--cf-ease);
   transition-delay: calc(var(--cf-delay, 0ms) + var(--cf-line, 0) * 90ms);
 }
 .cf-ready [data-reveal][data-shown].cf-cliplines .cf-clipline > span {
@@ -587,7 +593,7 @@ html.cf-lenis body {
 .cf-ready .cf-draw-host .cf-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 900ms var(--cf-ease);
+  transition: stroke-dashoffset var(--t-5) var(--cf-ease);
   transition-delay: var(--cf-delay, 0ms);
 }
 .cf-ready [data-reveal][data-shown] .cf-draw,
@@ -637,7 +643,7 @@ html.cf-lenis body {
 /* Nav: a bar that gathers into a floating pill. */
 .cf-nav {
   display: flow-root;
-  transition: transform 600ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
   pointer-events: none;
 }
 .cf-nav > * {
@@ -657,13 +663,13 @@ html.cf-lenis body {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0);
   overflow: hidden;
   transition:
-    max-width 700ms var(--cf-ease),
-    height 700ms var(--cf-ease),
-    margin-top 700ms var(--cf-ease),
-    padding 700ms var(--cf-ease),
-    border-radius 700ms var(--cf-ease),
-    background-color 500ms ease,
-    box-shadow 500ms ease;
+    max-width var(--t-5) var(--cf-ease),
+    height var(--t-5) var(--cf-ease),
+    margin-top var(--t-5) var(--cf-ease),
+    padding var(--t-5) var(--cf-ease),
+    border-radius var(--t-5) var(--cf-ease),
+    background-color var(--t-4) ease,
+    box-shadow var(--t-4) ease;
 }
 @media (min-width: 768px) {
   .cf-nav-bar {
@@ -673,8 +679,8 @@ html.cf-lenis body {
 .cf-nav-pill {
   max-width: min(880px, calc(100% - 24px));
   height: 54px;
-  margin-top: 10px;
-  padding: 0 10px 0 22px;
+  margin-top: 8px;
+  padding: 0 12px 0 24px;
   border-radius: 999px;
   background: rgb(18 18 17 / 0.72);
   box-shadow:
@@ -683,7 +689,7 @@ html.cf-lenis body {
 }
 @media (min-width: 768px) {
   .cf-nav-pill {
-    padding: 0 10px 0 24px;
+    padding: 0 12px 0 24px;
   }
 }
 .cf-nav-open {
@@ -696,7 +702,7 @@ html.cf-lenis body {
   bottom: 0;
   height: 1px;
   opacity: 0;
-  transition: opacity 500ms ease;
+  transition: opacity var(--t-4) ease;
   background: rgb(255 255 255 / 0.06);
 }
 .cf-nav-progress .cf-progress {
@@ -718,7 +724,7 @@ html.cf-lenis body {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: 100% 50%;
-  transition: transform 450ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
 }
 .cf-nav-link:hover::after {
   transform: scaleX(1);
@@ -801,7 +807,7 @@ html.cf-lenis body {
   letter-spacing: -0.025em;
   font-weight: 500;
   color: var(--cf-body);
-  transition: color 300ms ease;
+  transition: color var(--t-3) ease;
 }
 .cf-venue:hover {
   color: var(--cf-fg);
@@ -924,8 +930,8 @@ html.cf-lenis body {
   box-shadow: inset 0 0 0 1px var(--cf-line);
   overflow: hidden;
   transition:
-    transform 600ms var(--cf-ease),
-    box-shadow 400ms ease;
+    transform var(--t-4) var(--cf-ease),
+    box-shadow var(--t-3) ease;
 }
 .cf-bento:hover .cf-bento-inner {
   transform: translate3d(0, -4px, 0);
@@ -935,7 +941,7 @@ html.cf-lenis body {
 }
 .cf-bento-media {
   position: relative;
-  margin-top: 22px;
+  margin-top: 24px;
   height: 220px;
   overflow: hidden;
   border-radius: 12px 12px 0 0;
@@ -957,7 +963,7 @@ html.cf-lenis body {
   }
 }
 .cf-bento-drift {
-  transition: transform 1200ms var(--cf-ease);
+  transition: transform var(--t-6) var(--cf-ease);
 }
 .cf-bento:hover .cf-bento-drift {
   transform: scale(1.05) translate3d(-1.5%, -2%, 0);
@@ -995,7 +1001,7 @@ html.cf-lenis body {
   border-radius: 999px;
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 0 0 1px var(--cf-line-strong);
-  transition: transform 550ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
 }
 .cf-plan-featured {
   background: linear-gradient(180deg, rgb(249 74 0 / 0.07), transparent 40%);

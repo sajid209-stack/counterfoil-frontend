@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { view, watchScroll } from "@/app/website/_components/frame";
 
 /** Contents for a policy: a sticky column on desktop, a collapsed list on phones. The section being read is marked. */
 export function Toc({ items }: { items: { id: string; title: string }[] }) {
@@ -20,28 +21,15 @@ export function Toc({ items }: { items: { id: string; title: string }[] }) {
 
   useEffect(() => {
     // The section being read is the last one whose heading has passed the top third of the screen.
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.35;
+    return watchScroll(() => {
+      const line = view.h * 0.35;
       let at = items[0]?.id ?? "";
       for (const { id } of items) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= line) at = id;
       }
       setActive(at);
-    };
-    const ask = () => {
-      frame ||= requestAnimationFrame(read);
-    };
-    ask();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-    };
+    });
   }, [items]);
 
   return (

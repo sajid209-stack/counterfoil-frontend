@@ -4,14 +4,23 @@ import { useRef } from "react";
 import { Container, LinkButton, delay } from "../_components/ui";
 import { useSay } from "../_market/client";
 import { Magnetic } from "../_components/motion";
+import { next, view, WRITE } from "../_components/frame";
 import { Scene } from "./Scene";
-import { reduced, useGlide } from "./useScrollRaf";
+import { damp, reduced, useGlide } from "./useScrollRaf";
 
 /** The office and the gate, on the stage of the arena. Each guest let in on the phone sends a ripple up the seats. */
 export function Hero() {
   const say = useSay();
   const scene = useRef<HTMLDivElement>(null);
-  useGlide(() => (reduced() ? 0 : Math.min(1, scrollY / (innerHeight * 0.9))), (p) => scene.current?.style.setProperty("--p", p.toFixed(4)));
+  /* The screens lean with the mouse, easing after it at the same speed on any display. */
+  const at = useRef([0, 0]), now = useRef([0, 0]);
+  const lean = useRef((_: number, dt: number) => {
+    now.current = now.current.map((v, i) => damp(v, at.current[i], 6, dt));
+    scene.current?.style.setProperty("--mx", now.current[0].toFixed(4));
+    scene.current?.style.setProperty("--my", now.current[1].toFixed(4));
+    if (now.current.some((v, i) => Math.abs(v - at.current[i]) > 0.0005)) next(WRITE, lean.current);
+  });
+  useGlide(() => (reduced() ? 0 : Math.min(1, view.y / (view.h * 0.9))), (p) => scene.current?.style.setProperty("--p", p.toFixed(4)));
   return (
     <section
       id="top"
@@ -19,8 +28,8 @@ export function Hero() {
       className="cf-v2-hero"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || reduced()) return;
-        scene.current?.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
-        scene.current?.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3));
+        at.current = [e.clientX / view.w - 0.5, e.clientY / view.h - 0.5];
+        next(WRITE, lean.current);
       }}
     >
       <Container className="cf-v2-hero-in">

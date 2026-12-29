@@ -8,7 +8,7 @@
   min-height: 44px;
   font-size: 14.5px;
   color: var(--cf-body);
-  transition: color 200ms ease;
+  transition: color var(--t-2) ease;
 }
 @media (min-width: 768px) {
   .cf-ft-link {
@@ -25,7 +25,7 @@ a.cf-ft-link:hover {
   display: inline-flex;
   align-items: center;
   height: 18px;
-  padding: 0 7px;
+  padding: 0 8px;
   border-radius: 999px;
   font-size: 11px;
   line-height: 1;
@@ -55,8 +55,8 @@ a.cf-ft-link:hover {
   border-radius: 999px;
   color: var(--cf-body);
   transition:
-    color 200ms ease,
-    background-color 250ms ease;
+    color var(--t-2) ease,
+    background-color var(--t-2) ease;
 }
 .cf-ft-social:hover {
   color: var(--cf-fg);
@@ -69,8 +69,8 @@ a.cf-ft-link:hover {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 450ms var(--cf-ease),
-    opacity 300ms var(--cf-ease);
+    grid-template-rows var(--t-4) var(--cf-ease),
+    opacity var(--t-3) var(--cf-ease);
 }
 .cf-ft-notes > div {
   overflow: hidden;

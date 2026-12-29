@@ -34,12 +34,12 @@
   z-index: 5;
   pointer-events: none;
   transition:
-    left 900ms var(--cf-ease),
-    top 900ms var(--cf-ease);
+    left var(--t-5) var(--cf-ease),
+    top var(--t-5) var(--cf-ease);
   filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5));
 }
 .cf-pointer svg {
-  transition: transform 160ms ease;
+  transition: transform var(--t-2) ease;
 }
 .cf-pointer-press svg {
   transform: scale(0.82);

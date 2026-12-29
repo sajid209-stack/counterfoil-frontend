@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { view, watchScroll } from "@/app/website/_components/frame";
 import { Shot } from "@/app/website/_components/page";
 import type { Hour } from "@/app/website/_content/stories";
 
@@ -8,23 +9,10 @@ import type { Hour } from "@/app/website/_content/stories";
 export function DayLine({ hours }: { hours: Hour[] }) {
   const list = useRef<HTMLOListElement>(null);
   const [on, setOn] = useState(0);
-  useEffect(() => {
-    let frame = 0;
-    const look = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.5, items = [...(list.current?.children ?? [])];
-      setOn(Math.max(0, items.findLastIndex((el) => el.getBoundingClientRect().top <= line)));
-    };
-    const ask = () => { frame ||= requestAnimationFrame(look); };
-    ask();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-    };
-  }, []);
+  useEffect(() => watchScroll(() => {
+    const line = view.h * 0.5, items = [...(list.current?.children ?? [])];
+    setOn(Math.max(0, items.findLastIndex((el) => el.getBoundingClientRect().top <= line)));
+  }), []);
   const [time, half] = hours[on].h.split(/ (?=AM|PM)/);
   return (
     <div className="cf-dayline">

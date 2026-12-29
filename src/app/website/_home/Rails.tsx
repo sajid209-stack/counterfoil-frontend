@@ -8,6 +8,7 @@ import { Container, LinkButton, delay } from "../_components/ui";
 import { Still } from "../_components/media";
 import { scrollToTarget } from "../_components/motion";
 import { Head } from "./Head";
+import { view } from "../_components/frame";
 import { clamp, reduced, smooth, stickyProgress, useGlide } from "./useScrollRaf";
 
 /* One booking followed all the way: football at 6 PM, ৳1,500, 10% commission. */
@@ -34,11 +35,11 @@ export function Rails() {
   const list = useRef<HTMLOListElement>(null);
 
   useGlide(() => {
-    if (innerWidth >= 1024) return reduced() ? 0 : stickyProgress(wrap.current);
+    if (view.w >= 1024) return reduced() ? 0 : stickyProgress(wrap.current);
     const r = list.current?.getBoundingClientRect();
-    return r ? clamp((innerHeight * 0.6 - r.top) / r.height) : 0;
+    return r ? clamp((view.h * 0.6 - r.top) / r.height) : 0;
   }, (p) => {
-    if (innerWidth < 1024 || reduced()) {
+    if (view.w < 1024 || reduced()) {
       list.current?.style.setProperty("--done", p.toFixed(4));
       stops.current.forEach((el) => el?.removeAttribute("style"));
       return;
@@ -46,8 +47,8 @@ export function Rails() {
     const at = clamp(p * (LAST + 0.5) - 0.2, 0, LAST);
     const f = at - (Math.sin(at * Math.PI * 2) / (Math.PI * 2)) * 0.88;
     if (wrap.current) wrap.current.dataset.travel = f.toFixed(4);
-    const gap = Math.min(innerWidth * 0.62, 940);
-    const size = clamp((innerHeight * 0.7 - 236) / 352, 0.6, 1.32);
+    const gap = Math.min(view.w * 0.62, 940);
+    const size = clamp((view.h * 0.7 - 236) / 352, 0.6, 1.32);
     stops.current.forEach((el, i) => {
       if (!el) return;
       const d = i - f, near = clamp(1 - Math.abs(d));
@@ -62,7 +63,7 @@ export function Rails() {
     const on = Math.round(f);
     cars.current.forEach((el, i) => el?.toggleAttribute("data-on", i === on));
     navs.current.forEach((el, i) => (i === on ? el?.setAttribute("aria-current", "step") : el?.removeAttribute("aria-current")));
-  }, 7);
+  });
 
   const go = (i: number) => {
     const r = wrap.current?.getBoundingClientRect();
@@ -244,8 +245,8 @@ function Partners() {
   const box = useRef<HTMLDivElement>(null);
   useGlide(() => {
     const r = box.current?.getBoundingClientRect();
-    return !r || reduced() ? 1 : clamp((innerHeight - r.top) / (innerHeight * 0.8));
-  }, (p) => box.current?.style.setProperty("--p", p.toFixed(4)), 7);
+    return !r || reduced() ? 1 : clamp((view.h - r.top) / (view.h * 0.8));
+  }, (p) => box.current?.style.setProperty("--p", p.toFixed(4)));
   return (
     <section id="rails-partners" aria-labelledby="v2-partners" className="cf-v2-partners">
       <Container className="cf-v2-partners-in">

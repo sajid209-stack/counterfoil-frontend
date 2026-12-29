@@ -11,7 +11,7 @@
   position: relative;
   z-index: 2;
   pointer-events: none;
-  transition: transform 600ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
 }
 .cf-nv[data-hidden="true"] .cf-nv-inner {
   transform: translate3d(0, -130%, 0);
@@ -29,13 +29,13 @@
   background: rgb(10 10 9 / 0);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0);
   transition:
-    max-width 700ms var(--cf-ease),
-    height 700ms var(--cf-ease),
-    margin-top 700ms var(--cf-ease),
-    padding 700ms var(--cf-ease),
-    border-radius 700ms var(--cf-ease),
-    background-color 500ms ease,
-    box-shadow 500ms ease;
+    max-width var(--t-5) var(--cf-ease),
+    height var(--t-5) var(--cf-ease),
+    margin-top var(--t-5) var(--cf-ease),
+    padding var(--t-5) var(--cf-ease),
+    border-radius var(--t-5) var(--cf-ease),
+    background-color var(--t-4) ease,
+    box-shadow var(--t-4) ease;
 }
 @media (min-width: 768px) {
   .cf-nv-bar {
@@ -64,7 +64,7 @@
   height: 1px;
   opacity: 0;
   background: rgb(255 255 255 / 0.06);
-  transition: opacity 500ms ease;
+  transition: opacity var(--t-4) ease;
 }
 .cf-nv-bar[data-pill="true"] .cf-nv-prog {
   opacity: 1;
@@ -74,7 +74,7 @@
   height: 100%;
   width: 100%;
   transform-origin: 0 50%;
-  transform: scaleX(var(--cf-page, 0));
+  transform: scaleX(0); /* drawn by SmoothScroll */
   background: linear-gradient(90deg, transparent, var(--cf-accent-text) 30%, var(--cf-accent));
 }
 
@@ -91,8 +91,8 @@
   letter-spacing: -0.005em;
   color: var(--cf-body);
   transition:
-    color 200ms ease,
-    background-color 250ms ease;
+    color var(--t-2) ease,
+    background-color var(--t-2) ease;
 }
 .cf-nv-item:hover,
 .cf-nv-item[aria-expanded="true"] {
@@ -103,7 +103,7 @@
 }
 .cf-nv-chev {
   opacity: 0.6;
-  transition: transform 350ms var(--cf-ease);
+  transition: transform var(--t-3) var(--cf-ease);
 }
 .cf-nv-item[aria-expanded="true"] .cf-nv-chev {
   transform: rotate(180deg);
@@ -118,7 +118,7 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: 100% 50%;
-  transition: transform 450ms var(--cf-ease);
+  transition: transform var(--t-4) var(--cf-ease);
 }
 .cf-nv-plain:hover::after {
   transform: scaleX(1);
@@ -132,7 +132,7 @@
   padding: 0 10px;
   font-size: 15px;
   color: var(--cf-body);
-  transition: color 200ms ease;
+  transition: color var(--t-2) ease;
 }
 .cf-nv-signin:hover {
   color: var(--cf-fg);
@@ -170,11 +170,11 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    width 520ms var(--cf-ease),
-    height 520ms var(--cf-ease),
-    transform 520ms var(--cf-ease),
-    opacity 220ms ease,
-    visibility 0s linear 220ms;
+    width var(--t-4) var(--cf-ease),
+    height var(--t-4) var(--cf-ease),
+    transform var(--t-4) var(--cf-ease),
+    opacity var(--t-2) ease,
+    visibility 0s linear var(--t-2);
 }
 /* a bridge so the pointer can cross the gap between a trigger and the panel */
 .cf-nv-shell::before {
@@ -191,10 +191,10 @@
   pointer-events: auto;
   transform: translate3d(var(--nv-x, 0px), 0, 0);
   transition:
-    width 520ms var(--cf-ease),
-    height 520ms var(--cf-ease),
-    transform 520ms var(--cf-ease),
-    opacity 220ms ease,
+    width var(--t-4) var(--cf-ease),
+    height var(--t-4) var(--cf-ease),
+    transform var(--t-4) var(--cf-ease),
+    opacity var(--t-2) ease,
     visibility 0s;
 }
 .cf-nv-nub {
@@ -211,17 +211,17 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    transform 520ms var(--cf-ease),
-    opacity 220ms ease,
-    visibility 0s linear 220ms;
+    transform var(--t-4) var(--cf-ease),
+    opacity var(--t-2) ease,
+    visibility 0s linear var(--t-2);
 }
 .cf-nv-pop[data-open="true"] .cf-nv-nub {
   opacity: 1;
   visibility: visible;
   transform: translate3d(var(--nv-nub, 0px), 0, 0) rotate(45deg);
   transition:
-    transform 520ms var(--cf-ease),
-    opacity 220ms ease,
+    transform var(--t-4) var(--cf-ease),
+    opacity var(--t-2) ease,
     visibility 0s;
 }
 /* first open from closed: place the panel instantly, only the fade runs */
@@ -241,17 +241,17 @@
   padding: 20px;
   box-sizing: border-box;
   transition:
-    opacity 340ms var(--cf-ease),
-    transform 560ms var(--cf-ease),
-    visibility 0s linear 340ms;
+    opacity var(--t-3) var(--cf-ease),
+    transform var(--t-4) var(--cf-ease),
+    visibility 0s linear var(--t-3);
 }
 .cf-nv-c[data-state="active"] {
   opacity: 1;
   visibility: visible;
   transform: none;
   transition:
-    opacity 340ms var(--cf-ease) 60ms,
-    transform 560ms var(--cf-ease),
+    opacity var(--t-3) var(--cf-ease) 60ms,
+    transform var(--t-4) var(--cf-ease),
     visibility 0s;
 }
 .cf-nv-c[data-state="before"] {
@@ -274,7 +274,7 @@
   border-radius: 10px;
   background: var(--cf-raise-2);
   box-shadow: inset 0 0 0 1px var(--cf-line);
-  transition: box-shadow 250ms ease;
+  transition: box-shadow var(--t-2) ease;
 }
 .cf-nv-feature:hover {
   box-shadow: inset 0 0 0 1px var(--cf-line-strong);
@@ -286,7 +286,7 @@
   min-height: 140px;
 }
 .cf-nv-feature-img > * {
-  transition: transform 900ms var(--cf-ease);
+  transition: transform var(--t-5) var(--cf-ease);
 }
 .cf-nv-feature:hover .cf-nv-feature-img > * {
   transform: scale(1.04);
@@ -301,7 +301,7 @@
   display: block;
   border-radius: 10px;
   padding: 9px 10px;
-  transition: background-color 200ms ease;
+  transition: background-color var(--t-2) ease;
 }
 a.cf-nv-row:hover,
 a.cf-nv-row:focus-visible {
@@ -314,7 +314,7 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 .cf-nv-ico {
   flex: none;
   color: var(--cf-body);
-  transition: color 200ms ease;
+  transition: color var(--t-2) ease;
 }
 .cf-nv-pill {
   display: inline-flex;
@@ -381,7 +381,7 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 .cf-nv-accbody {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 450ms var(--cf-ease);
+  transition: grid-template-rows var(--t-4) var(--cf-ease);
 }
 .cf-nv-acc[data-open="true"] .cf-nv-accbody {
   grid-template-rows: 1fr;
@@ -427,7 +427,7 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 
 /* version switch */
 .cf-nv-country { display: inline-flex; flex-shrink: 0; margin-right: 6px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--cf-line-strong); }
-.cf-nv-country a { display: grid; min-width: 36px; height: 28px; padding: 0 9px; place-items: center; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--cf-body); transition: color 250ms ease, background-color 250ms ease; }
+.cf-nv-country a { display: grid; min-width: 36px; height: 28px; padding: 0 9px; place-items: center; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--cf-body); transition: color var(--t-2) ease, background-color var(--t-2) ease; }
 .cf-nv-country a:hover { color: var(--cf-fg); }
 .cf-nv-country a[aria-current] { color: var(--cf-fg); background: rgb(255 255 255 / 0.13); }
 .cf-nv-country[data-long] { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 0; }

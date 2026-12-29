@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Fragment, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { drop, moved, next, READ, SCROLL, view, watchScroll, WRITE } from "./frame";
 
 /* The website's motion kit. Three rules hold everywhere:
    1. Nothing is hidden unless JS is running — `.cf-ready` gates every hidden
@@ -46,16 +47,17 @@ export function RevealRoot({ rootId }: { rootId: string }) {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0 },
     );
     const watch = () => root.querySelectorAll("[data-reveal]:not([data-shown])").forEach((el) => io.observe(el));
     watch();
     // Sections that render more content later (tabs, toggles) still reveal.
-    const mo = new MutationObserver(watch);
+    const mo = new MutationObserver(() => next(READ, watch));
     mo.observe(root, { childList: true, subtree: true });
     return () => {
       io.disconnect();
       mo.disconnect();
+      drop(READ, watch);
     };
   }, [rootId]);
   return null;
@@ -82,56 +84,11 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, { once = 
   return seen;
 }
 
-/**
- * How far the visitor has scrolled through `ref`, 0 → 1: 0 when its top meets
- * the bottom of the viewport (or the top, with `from: "top"` — what a sticky
- * story wants), 1 when its bottom meets the top. Written to `--cf-p` on the
- * element every frame; `onChange` gets the value too, for the rare part that
- * needs to switch something discrete (call setState only when it changes).
- */
-export function useScrollProgress<T extends HTMLElement>(
-  ref: RefObject<T | null>,
-  { from = "bottom" as "bottom" | "top", onChange }: { from?: "bottom" | "top"; onChange?: (p: number) => void } = {},
-) {
-  const cb = useRef(onChange);
-  useEffect(() => {
-    cb.current = onChange;
-  });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const start = from === "top" ? 0 : vh;
-      const span = from === "top" ? r.height - vh : r.height + vh;
-      const p = Math.min(1, Math.max(0, (start - r.top) / Math.max(1, span)));
-      el.style.setProperty("--cf-p", p.toFixed(4));
-      cb.current?.(p);
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    return () => {
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [ref, from]);
-}
-
-/* ── v8 additions ─────────────────────────────────────────────────────────── */
-
 /* ── v9 additions: the smooth, scroll-driven kit ──────────────────────────────
    Same three rules as above. Everything here writes CSS variables; the look of
    each effect lives in website.css under the matching class. */
 
-type LenisLike = { scrollTo: (target: number | string | HTMLElement, opts?: { offset?: number; immediate?: boolean; duration?: number }) => void; raf: (t: number) => void; destroy: () => void; on: (e: "scroll", cb: (l: { velocity: number; progress: number }) => void) => void };
+type LenisLike = { scrollTo: (target: number | string | HTMLElement, opts?: { offset?: number; immediate?: boolean; duration?: number }) => void; raf: (t: number) => void; destroy: () => void; on: (e: "scroll", cb: () => void) => void };
 let lenisRef: LenisLike | null = null;
 
 /** Scroll to a y position or element, through the smooth scroller when present. */
@@ -147,66 +104,48 @@ export function scrollToTarget(target: number | string | HTMLElement, offset = 0
 }
 
 /**
- * Inertial page scrolling (Lenis) plus two page-wide variables on `#rootId`:
- *   --cf-v   scroll velocity, smoothed, roughly -1 … 1 (marquee skew, speed)
- *   --cf-page page progress 0 … 1 (the nav's progress hairline)
- * Off under reduced motion; touch keeps native scrolling (Lenis default).
- * In-page `#anchor` links glide too.
+ * Smooth page scrolling. The wheel and the keyboard ease towards their target; fingers keep the phone's own scrolling, which
+ * nothing drawn by a page can match. Off under reduced motion. In-page `#anchor` links glide too.
+ * Also draws the menu's progress line (`.cf-nv-prog > span`), and only that: a page-wide variable would restyle every
+ * element on the page in every frame.
  */
-/** `glide`: the wheel eases continuously towards its target instead of playing a fixed 1.15s curve per notch. */
-export function SmoothScroll({ rootId, glide = false }: { rootId: string; glide?: boolean }) {
+export function SmoothScroll({ rootId }: { rootId: string }) {
   useEffect(() => {
     const root = document.getElementById(rootId);
     if (!root) return;
-    const reduce = window.matchMedia(REDUCE).matches;
-    let raf = 0;
-    let v = 0;
-    let target = 0;
-    let lenis: LenisLike | null = null;
-    let cancelled = false;
+    const line = root.querySelector<HTMLElement>(".cf-nv-prog > span");
+    let far = 1, lenis: LenisLike | null = null, gone = false;
+    const draw = () => { if (line) line.style.transform = `scaleX(${Math.min(1, view.y / far).toFixed(4)})`; };
+    const off = watchScroll(() => next(WRITE, draw));
+    // The page's height changes rarely, so it is measured when it does and not while scrolling.
+    const tall = new ResizeObserver(([e]) => { far = Math.max(1, e.contentRect.height - innerHeight); next(WRITE, draw); });
+    tall.observe(document.body);
 
-    const writePage = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      root.style.setProperty("--cf-page", (max > 0 ? window.scrollY / max : 0).toFixed(4));
+    const step = (now: number) => {
+      lenis?.raf(now);
+      next(SCROLL, step);
     };
-    let lastY = window.scrollY;
-    let lastT = performance.now();
-    const loop = (t: number) => {
-      lenis?.raf(t);
-      if (!lenis) {
-        const dt = Math.max(1, t - lastT);
-        target = Math.max(-1, Math.min(1, ((window.scrollY - lastY) / dt) * 0.35));
-        lastY = window.scrollY;
-        lastT = t;
-      }
-      v += (target - v) * 0.12;
-      if (Math.abs(v) < 0.0005) v = 0;
-      root.style.setProperty("--cf-v", v.toFixed(4));
-      writePage();
-      if (lenis) target *= 0.9;
-      raf = requestAnimationFrame(loop);
-    };
-
-    if (!reduce) {
+    if (!window.matchMedia(REDUCE).matches) {
       import("lenis").then(({ default: Lenis }) => {
-        if (cancelled) return;
-        lenis = new Lenis({ ...(glide ? { lerp: 0.085 } : { duration: 1.15, easing: (x: number) => Math.min(1, 1.001 - Math.pow(2, -10 * x)) }), anchors: { offset: -72 }, autoRaf: false }) as unknown as LenisLike;
-        lenis.on("scroll", (l) => {
-          target = Math.max(-1, Math.min(1, l.velocity / 40));
-        });
+        if (gone) return;
+        lenis = new Lenis({ lerp: 0.11, smoothKeyboard: true, allowNestedScroll: true, stopInertiaOnNavigate: true, anchors: { offset: -72 }, autoRaf: false }) as unknown as LenisLike;
+        lenis.on("scroll", moved);
         lenisRef = lenis;
         document.documentElement.classList.add("cf-lenis");
+        next(SCROLL, step);
       });
     }
-    raf = requestAnimationFrame(loop);
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
+      gone = true;
+      off();
+      tall.disconnect();
+      drop(SCROLL, step);
+      drop(WRITE, draw);
       lenis?.destroy();
       lenisRef = null;
       document.documentElement.classList.remove("cf-lenis");
     };
-  }, [rootId, glide]);
+  }, [rootId]);
   return null;
 }
 
@@ -248,27 +187,17 @@ export function ScrubText({ text, className, as: Tag = "p" }: { text: string; cl
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
+    let p = -1;
+    const write = () => el.style.setProperty("--cf-p", p.toFixed(4));
+    const off = watchScroll(() => {
       const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
       // 0 when the top reaches 85% of the screen, 1 when the bottom reaches 40%.
-      const start = vh * 0.85;
-      const end = vh * 0.4;
-      const p = (start - r.top) / Math.max(1, start - end + r.height);
-      el.style.setProperty("--cf-p", Math.min(1, Math.max(0, p)).toFixed(4));
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+      const to = Math.min(1, Math.max(0, (view.h * 0.85 - r.top) / Math.max(1, view.h * 0.45 + r.height)));
+      if (to !== p) { p = to; next(WRITE, write); }
+    });
     return () => {
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-      if (frame) cancelAnimationFrame(frame);
+      off();
+      drop(WRITE, write);
     };
   }, []);
   const plain = text.replace(/\*/g, "");

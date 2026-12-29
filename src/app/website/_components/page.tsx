@@ -22,7 +22,7 @@ export function SitePage({ form = "rush", hero, children }: { form?: Shape; hero
   return (
     <div id="cf-root" className="cf-root cf-v2 cf-in">
       <RevealRoot rootId="cf-root" />
-      <SmoothScroll rootId="cf-root" glide />
+      <SmoothScroll rootId="cf-root" />
       <Crowd page={form} />
       <Nav />
       <main>

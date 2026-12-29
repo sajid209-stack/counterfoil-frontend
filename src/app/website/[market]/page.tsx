@@ -25,7 +25,7 @@ export default function Home() {
   return (
     <div id="cf-root" className="cf-root cf-v2">
       <RevealRoot rootId="cf-root" />
-      <SmoothScroll rootId="cf-root" glide />
+      <SmoothScroll rootId="cf-root" />
       <Crowd />
       <Nav />
       <main>

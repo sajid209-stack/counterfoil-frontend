@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useSay } from "../_market/client";
+import { view, watchScroll } from "./frame";
 import { scrollToTarget } from "./motion";
 import { Shot, type ShotSpec } from "./page";
 import { Container } from "./ui";
@@ -35,29 +36,16 @@ export function Walk({ steps, label }: { steps: Step[]; label: string }) {
   const shots = useRef<(HTMLElement | null)[]>([]);
   const [on, setOn] = useState(0);
 
-  useEffect(() => {
-    let frame = 0;
-    const look = () => {
-      frame = 0;
-      const mid = window.innerHeight * 0.52;
-      let best = 0, near = Infinity;
-      shots.current.forEach((el, i) => {
-        if (!el) return;
-        const r = el.getBoundingClientRect(), d = Math.max(r.top - mid, mid - r.bottom, 0);
-        if (d < near) { near = d; best = i; }
-      });
-      setOn(best);
-    };
-    const ask = () => { frame ||= requestAnimationFrame(look); };
-    ask();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-    };
-  }, []);
+  useEffect(() => watchScroll(() => {
+    const mid = view.h * 0.52;
+    let best = 0, near = Infinity;
+    shots.current.forEach((el, i) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect(), d = Math.max(r.top - mid, mid - r.bottom, 0);
+      if (d < near) { near = d; best = i; }
+    });
+    setOn(best);
+  }), []);
 
   const go = (i: number) => {
     const el = shots.current[i];
