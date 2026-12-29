@@ -311,11 +311,7 @@
 /* ── the stub: the mark becomes the page ── */
 .cf-v2-stub { position: relative; height: 210vh; }
 .cf-v2-stub-stage {
-  --t: 56px;
   position: sticky; top: 0; display: grid; height: 100vh; place-items: center; overflow: hidden;
-  /* torn along the bottom, like the mark's own edge */
-  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) / 2 + 1px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 50% 100% / var(--t) calc(var(--t) / 2) repeat-x;
-  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) / 2 + 1px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 50% 100% / var(--t) calc(var(--t) / 2) repeat-x;
 }
 .cf-v2-stub-stage svg { position: absolute; inset: 0; }
 .cf-v2-stub-stage p { position: relative; max-width: 1000px; padding: 0 24px; text-align: center; font-size: clamp(2.25rem, 6vw, 5rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; color: #fff; }

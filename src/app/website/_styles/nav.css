@@ -16,6 +16,10 @@
 .cf-nv[data-hidden="true"] .cf-nv-inner {
   transform: translate3d(0, -130%, 0);
 }
+/* away, it takes its shadow along: it fell on the top of the ember page */
+@media (prefers-reduced-motion: no-preference) {
+  .cf-nv[data-hidden="true"] .cf-nv-bar { box-shadow: none; }
+}
 
 /* ── the bar ─────────────────────────────────────────────────────────────── */
 .cf-nv-bar {

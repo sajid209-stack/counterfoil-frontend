@@ -20503,3 +20503,5 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Phone fixes found in the same review: shorter ember page, full-width contact routes, larger tap area on photo credits, all four plan choices visible on 342px, less empty space in the payment example.
 
 - Outline buttons on the moving background are smoked glass: tint in `v2.css`, blur in `_home/Frost.tsx`. The blur is a pane under `main`, because `main` is kept at 0.999 opacity (the smearing fix) and a browser blurs nothing beyond such a layer. Do not move it onto the button.
+
+- The torn edge of the ember page is an SVG clip path (`_home/Stub.tsx`), not a conic-gradient mask, so its diagonals are smoothed at every screen scale and the teeth are whole at both sides. The hidden top bar no longer leaves its shadow on that page.
