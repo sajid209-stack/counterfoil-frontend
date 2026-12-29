@@ -34,6 +34,7 @@
   :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) { gap: 8px; margin-inline: calc(var(--bleed, 20px) * -1); padding: 0 var(--bleed, 20px); border-radius: 0; background: none; }
   :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) button { flex: none; padding: 0 16px; border-radius: 12px; }
   :root .cf-v2 .cf-v2-kinds:has(> :nth-child(5)) button:not([aria-pressed="true"]) { background: rgb(24 23 22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+  :root .cf-v2 div:has(> .cf-sheet-pick) { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
   :root .cf-v2 .cf-try { --bleed: var(--pad); }
   :root .cf-v2 .cf-in-pay { --bleed: 20px; padding: 24px 20px; }
   :root .cf-v2 :is(.cf-in-pay > *, .cf-in-pay-set > *, .cf-try-side > *, .cf-try fieldset) { min-width: 0; }
@@ -130,7 +131,10 @@
   :root .cf-v2 .cf-release { grid-template-columns: minmax(0, 1fr); }
   :root .cf-v2 .cf-release aside p { flex-wrap: wrap; }
   :root .cf-v2 .cf-in-pay :is(dd, b, li > span:last-child) { flex: none; white-space: nowrap; }
-  @media (max-width: 359px) { :root .cf-v2 .cf-bk-pick button { padding-inline: 9px; font-size: 14px; } }
+  :root .cf-v2 .cf-demo { grid-template-columns: minmax(0, 1fr); }
+  :root .cf-v2 .cf-demo > * { min-width: 0; }
+  :root .cf-v2 .cf-demo .cf-btn { max-width: 100%; padding-inline: 12px; }
+  @media (max-width: 359px) { :root .cf-v2 .cf-demo .cf-btn svg { display: none; } :root .cf-v2 .cf-bk-pick button { padding-inline: 9px; font-size: 14px; } }
 
   /* ── home ── */
   :root .cf-v2 .cf-v2-meter-seg { display: grid; width: 100%; }
