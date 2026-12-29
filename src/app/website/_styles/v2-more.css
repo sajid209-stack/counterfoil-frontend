@@ -241,6 +241,7 @@
 .cf-roles b { display: block; font-size: clamp(1.25rem, 1.8vw, 1.65rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; transition: transform var(--t-5) var(--cf-ease); }
 .cf-roles em { display: block; margin-top: 8px; font-size: 16px; font-style: normal; line-height: 1.5; color: var(--cf-body); }
 .cf-roles small { grid-column: 1; font-size: 15px; line-height: 1.5; color: var(--cf-body); }
+.cf-roles small span { display: block; }
 .cf-roles .cf-arrow { grid-column: 2; grid-row: 1; width: 20px; height: 20px; color: var(--cf-faint); transition: transform var(--t-5) var(--cf-ease), color var(--t-3) ease; }
 @media (hover: hover) { .cf-roles a:hover b { transform: translateX(10px); } .cf-roles a:hover .cf-arrow { transform: translateX(6px); color: var(--cf-accent-text); } }
 @media (min-width: 1024px) {

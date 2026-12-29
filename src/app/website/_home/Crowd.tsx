@@ -551,7 +551,8 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
       }
       measure(copyEls[k], copies[k]);
       if (k < stops.length - 1) measure(copyEls[k + 1], copies[k + 1]);
-      if (++tick % QUALITY[level].every === 0 || still) next(DRAW, draw);
+      // Behind the open menu nobody sees it, and the menu gets the whole frame.
+      if ((++tick % QUALITY[level].every === 0 || still) && !("menu" in document.documentElement.dataset)) next(DRAW, draw);
       if (!still) next(READ, look);
     };
 

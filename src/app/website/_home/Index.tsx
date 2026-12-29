@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { scrollToTarget } from "../_components/motion";
 import { useLocal } from "../_market/client";
 import { Section } from "../_components/ui";
+import { Dots } from "../_components/Dots";
 import { Phone, Still } from "../_components/media";
 import { Head } from "./Head";
 import { clamp, reduced, smooth, stickyProgress, useGlide } from "./useScrollRaf";
@@ -132,7 +133,7 @@ export function Index() {
       </div>
 
       {/* small screens and reduced motion: cards that settle over one another */}
-      <ul className="cf-v2-stack">
+      <ul className="cf-v2-stack cf-swipe">
         {ROWS.map((r, i) => (
           <li key={r.title} style={{ ["--i" as string]: i }}>
             <h3>{r.title}</h3>
@@ -143,6 +144,7 @@ export function Index() {
           </li>
         ))}
       </ul>
+      <Dots n={ROWS.length} />
     </Section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dots } from "../_components/Dots";
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -228,6 +229,7 @@ export function Meter({ bare = false }: { bare?: boolean } = {}) {
           );
         })}
       </ul>
+      <Dots n={plans.length} />
 
       <div data-reveal className="cf-v2-meter-glass mt-4 flex flex-col gap-5 p-6 md:p-8 lg:flex-row lg:items-center lg:gap-12">
         <div className="shrink-0">

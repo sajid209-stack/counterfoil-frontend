@@ -33,9 +33,8 @@ export function RoleList({ roles }: { roles: Line[] }) {
                       <em>{r.line}</em>
                     </span>
                     <small>
-                      {r.place}
-                      <br />
-                      {r.kind}
+                      <span>{r.place}</span>
+                      <span>{r.kind}</span>
                     </small>
                     <Arrow />
                   </MarketLink>

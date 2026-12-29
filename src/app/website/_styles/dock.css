@@ -1,0 +1,131 @@
+/* The dock and its menu, below 1024px. After Counterfoil OS's phone menu. Spec: docs/website-v24.md */
+.cf-root.cf-dock-host { display: contents; }
+@media (min-width: 1024px) { .cf-dock-root { display: none; } }
+
+.cf-dock-root { --sheet: cubic-bezier(0.32, 0.72, 0, 1); --foot: calc(12px + env(safe-area-inset-bottom, 0px)); --ground: #151412; font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; color: var(--cf-fg); }
+.cf-dock-root :is(a, button) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cf-dock-root :is(a, button):focus-visible { outline: 2px solid var(--cf-accent-text); outline-offset: -2px; }
+
+/* ── the capsule ── */
+.cf-dock { position: fixed; z-index: 62; left: 50%; bottom: var(--foot); display: flex; width: min(100% - 32px, 400px); height: 62px; align-items: stretch; padding: 5px; border-radius: 31px; background: #181715; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -12px rgb(0 0 0 / 0.75); transform: translate3d(-50%, 0, 0); transition: width var(--t-4) var(--sheet), height var(--t-4) var(--sheet), transform var(--t-4) var(--sheet), background-color var(--t-3) ease, box-shadow var(--t-3) ease; }
+.cf-dock-tabs { position: relative; display: grid; flex: 4 1 0; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: clip; transition: flex-grow var(--t-4) var(--sheet), opacity var(--t-2) ease; }
+.cf-dock-tabs > a, .cf-dock-more { position: relative; display: grid; grid-template-rows: 30px 1fr; justify-items: center; align-items: center; color: var(--cf-body); transition: color var(--t-3) ease; }
+.cf-dock-tabs > a > span, .cf-dock-more > span { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0; transition: opacity var(--t-3) ease, transform var(--t-4) var(--sheet); }
+.cf-dock svg { transition: transform var(--t-4) var(--sheet), opacity var(--t-3) ease; }
+.cf-dock-tabs > a:active svg { transform: scale(0.88); transition-duration: var(--t-1); }
+.cf-dock [data-on] { color: #fff; }
+/* the ember mark: where you are */
+.cf-dock-on { position: absolute; inset: 0 auto 0 0; width: 25%; transform: translate3d(calc(var(--i) * 100%), 0, 0); transition: transform var(--t-5) var(--sheet), opacity var(--t-3) ease; }
+.cf-dock-on[data-off] { opacity: 0; }
+.cf-dock-on > i, .cf-dock-more::before { content: ""; position: absolute; top: 0; left: 50%; width: 50px; height: 30px; margin-left: -25px; border-radius: 23px; background: var(--cf-accent); transition: width var(--t-4) var(--sheet), height var(--t-4) var(--sheet), margin var(--t-4) var(--sheet), opacity var(--t-3) ease, transform var(--t-4) var(--sheet); }
+.cf-dock-on > i { animation: cf-dock-hop var(--t-5) var(--sheet); }
+@keyframes cf-dock-hop { 30% { transform: scale(1.22, 0.84); } }
+
+.cf-dock-more { flex: 1 1 0; min-width: 0; cursor: pointer; }
+.cf-dock-more::before { z-index: -1; opacity: 0; transform: scale(0.6); }
+.cf-dock-more[data-on]::before { opacity: 1; transform: none; }
+.cf-dock-more { isolation: isolate; }
+.cf-dock-more svg { grid-area: 1 / 1; }
+.cf-dock-more svg:nth-of-type(2) { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+
+.cf-dock-go { display: grid; flex: 0 0 auto; width: 0; place-items: center; overflow: hidden; border-radius: 26px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #11100f; background: #f3f1ec; opacity: 0; transition: width var(--t-4) var(--sheet), margin var(--t-4) var(--sheet), opacity var(--t-3) ease, transform var(--t-2) ease; }
+.cf-dock-go:active { transform: scale(0.96); }
+
+/* further down: names away, "Start free" in. The narrowest phones have no room for both and keep the names. */
+@media (min-width: 350px) {
+  [data-deep] .cf-dock { height: 56px; }
+  [data-deep] .cf-dock-go { width: 98px; margin-inline: 6px 2px; opacity: 1; }
+  [data-deep] .cf-dock-more { flex: 0 0 46px; }
+  [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) > span { opacity: 0; transform: translateY(8px); }
+  [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) svg { transform: translateY(8px); }
+  [data-deep] .cf-dock-more svg:nth-of-type(2) { transform: translateY(8px) rotate(-90deg) scale(0.6); }
+  [data-deep] .cf-dock-on > i, [data-deep] .cf-dock-more::before { width: 46px; height: 46px; margin-left: -23px; }
+}
+
+/* open: the capsule parts into the sheet's foot */
+.cf-dock-root[data-open] .cf-dock { width: 246px; height: 52px; padding: 0; background: rgb(24 23 21 / 0); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0), 0 0 0 0 rgb(0 0 0 / 0); }
+.cf-dock-root[data-open] .cf-dock-tabs { flex-grow: 0; opacity: 0; }
+.cf-dock-root[data-open] .cf-dock-go { width: 184px; height: 52px; margin: 0 10px 0 0; opacity: 1; font-size: 16px; }
+.cf-dock-root[data-open] .cf-dock-more { flex: 0 0 52px; height: 52px; grid-template-rows: 52px; border-radius: 50%; color: var(--cf-fg); }
+.cf-dock-root[data-open] .cf-dock-more::before { inset: 0; width: 52px; height: 52px; margin: 0; border-radius: 50%; background: #23211e; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); opacity: 1; transform: none; }
+.cf-dock-root[data-open] .cf-dock-more > span { position: absolute; opacity: 0; }
+.cf-dock-root[data-open] .cf-dock-more svg:nth-of-type(1) { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.cf-dock-root[data-open] .cf-dock-more svg:nth-of-type(2) { opacity: 1; transform: none; }
+
+/* typing needs the room more than the way round does */
+:root:has(#cf-root :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea):focus) .cf-dock-root:not([data-open]) .cf-dock { transform: translate3d(-50%, 160%, 0); }
+
+/* ── the sheet ── */
+.cf-mn-scrim { position: fixed; z-index: 60; inset: 0; background: rgb(0 0 0 / 0.62); opacity: 0; visibility: hidden; touch-action: none; transition: opacity 300ms ease, visibility 0s 300ms; }
+[data-open] > .cf-mn-scrim { opacity: calc(1 - var(--gone, 0)); visibility: visible; transition: opacity var(--t-4) ease; }
+.cf-mn { position: fixed; z-index: 61; inset: calc(10px + env(safe-area-inset-top, 0px)) 0 0; display: flex; flex-direction: column; max-width: 560px; margin-inline: auto; overflow: hidden; border-radius: 26px 26px 0 0; background: var(--ground); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 -20px 60px rgb(0 0 0 / 0.5); outline: none; visibility: hidden; transform: translate3d(0, 102%, 0); transition: transform 300ms cubic-bezier(0.4, 0, 0.7, 0.2), visibility 0s 300ms; }
+[data-open] > .cf-mn { visibility: visible; transform: none; transition: transform 460ms var(--sheet); }
+[data-drag] > :is(.cf-mn, .cf-mn-scrim) { transition: none; }
+/* the list goes out under the two buttons instead of stopping at an edge */
+.cf-mn::after { content: ""; position: absolute; inset: auto 0 0; height: calc(116px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--ground) 58%, rgb(21 20 18 / 0)); pointer-events: none; }
+
+.cf-mn-head { display: flex; flex: none; align-items: center; gap: 12px; padding: 30px 20px 14px; touch-action: none; }
+.cf-mn-head { position: relative; z-index: 1; }
+.cf-mn-head::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14px; background: linear-gradient(var(--ground), rgb(21 20 18 / 0)); pointer-events: none; }
+.cf-mn-head > i { position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgb(255 255 255 / 0.24); }
+.cf-mn-head > span { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 12px; background: #f3f1ec; }
+.cf-mn-head img { width: 23px; height: 23px; object-fit: contain; }
+.cf-mn-head b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.cf-mn-head small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--cf-body); }
+
+.cf-mn-list { flex: 1; min-height: 0; padding: 0 12px calc(108px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding: 8px 0 120px; }
+.cf-mn-set + .cf-mn-set { margin-top: 12px; }
+.cf-mn-line { display: flex; }
+.cf-mn-row { display: flex; width: 100%; min-width: 0; min-height: 50px; flex: 1; align-items: center; gap: 14px; padding: 0 12px; border-radius: 13px; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; text-align: left; color: #d3cfc6; cursor: pointer; transition: background-color var(--t-2) ease, color var(--t-2) ease; }
+.cf-mn-row > svg:first-child { flex: none; color: var(--cf-body); transition: color var(--t-2) ease; }
+.cf-mn-row > span { flex: 1; }
+.cf-mn-row > em { font-size: 15px; font-style: normal; font-weight: 400; color: var(--cf-body); }
+.cf-mn-row:active, .cf-mn-line > button:active { background: rgb(255 255 255 / 0.06); }
+.cf-mn-row[aria-current="page"] { font-weight: 600; color: #fff; background: rgb(255 255 255 / 0.11); }
+:is(.cf-mn-row[aria-current="page"], .cf-mn-row[data-within], [data-open] > .cf-mn-line > .cf-mn-row, [data-open] > .cf-mn-row) { color: #fff; }
+:is(.cf-mn-row[aria-current="page"], .cf-mn-row[data-within]) > svg:first-child { color: var(--cf-accent-text); }
+button.cf-mn-row { padding-right: 16px; }
+.cf-mn-line > button { display: grid; width: 50px; flex: none; place-items: center; border-radius: 13px; cursor: pointer; }
+.cf-mn-chev { flex: none; color: var(--cf-body); transition: transform var(--t-4) var(--sheet); }
+[data-open] > :is(.cf-mn-line, .cf-mn-row) .cf-mn-chev { transform: rotate(180deg); }
+
+/* what is inside opens in place, under its own row */
+.cf-mn-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--t-4) var(--sheet), opacity var(--t-3) ease, visibility 0s var(--t-4); }
+[data-open] > .cf-mn-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+.cf-mn-fold > div { min-height: 0; overflow: hidden; }
+.cf-mn-fold > div > ul { transform: translate3d(0, -10px, 0); transition: transform var(--t-5) var(--sheet); }
+[data-open] > .cf-mn-fold > div > ul { transform: none; }
+
+.cf-mn-names { padding: 2px 0 8px 47px; }
+.cf-mn-names a { display: flex; min-height: 44px; align-items: center; font-size: 16px; color: var(--cf-body); }
+.cf-mn-names a:active { color: #fff; }
+.cf-mn-names a[aria-current="page"] { font-weight: 600; color: #fff; }
+
+.cf-mn-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 4px 14px; }
+.cf-mn-tiles a { display: flex; height: 100%; min-height: 84px; flex-direction: column; justify-content: space-between; gap: 10px; padding: 13px 14px; border-radius: 16px; font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: -0.012em; background: rgb(255 255 255 / 0.055); transition: background-color var(--t-2) ease, transform var(--t-3) var(--sheet); }
+.cf-mn-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cf-mn-tiles svg { color: var(--cf-accent-text); }
+.cf-mn-venues { display: flex; gap: 8px; margin-inline: -12px; padding: 6px 16px 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+.cf-mn-venues li { flex: 0 0 138px; scroll-snap-align: start; }
+.cf-mn-venues a { position: relative; display: flex; height: 168px; align-items: flex-end; overflow: hidden; padding: 13px; border-radius: 18px; font-size: 15px; font-weight: 600; line-height: 1.18; letter-spacing: -0.018em; background: #211f1c; transition: transform var(--t-3) var(--sheet); }
+.cf-mn-venues img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cf-mn-venues a::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.82)); }
+.cf-mn-venues span { position: relative; z-index: 1; color: #fff; }
+:is(.cf-mn-tiles, .cf-mn-venues) a:active { transform: scale(0.97); }
+.cf-mn-tiles a:active { background: rgb(255 255 255 / 0.1); }
+
+.cf-mn-pick { margin: 4px 0 6px; overflow: hidden; border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.cf-mn-pick li + li { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.cf-mn-pick a { display: flex; min-height: 56px; align-items: center; gap: 12px; padding: 0 14px 0 12px; font-size: 16px; color: #d3cfc6; }
+.cf-mn-pick a > span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--cf-body); background: rgb(255 255 255 / 0.08); }
+.cf-mn-pick a > svg { margin-left: auto; color: var(--cf-accent-text); }
+.cf-mn-pick a[aria-current] { font-weight: 600; color: #fff; }
+.cf-mn-pick a[aria-current] > span { color: #11100f; background: #f3f1ec; }
+
+/* the rows come up one after another behind the sheet's edge */
+[data-open] > .cf-mn .cf-mn-set > li { animation: cf-mn-in 560ms var(--sheet) calc(70ms + var(--n) * 26ms) backwards; }
+@keyframes cf-mn-in { from { opacity: 0; transform: translate3d(0, 26px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-dock-root *, .cf-dock-root *::before, .cf-dock-root *::after { transition: none !important; animation: none !important; }
+}

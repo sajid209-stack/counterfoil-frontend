@@ -39,7 +39,7 @@ export function Faq() {
             Questions, answered.
           </h2>
         </div>
-        <div data-reveal style={delay(80)} className="border-b border-[var(--cf-line)]">
+        <div data-reveal style={delay(80)} className="cf-faq-list border-b border-[var(--cf-line)]">
           {QA.map(({ q, a }, i) => {
             const isOpen = open === i;
             return (

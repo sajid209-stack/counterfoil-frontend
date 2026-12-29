@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PLATFORM, solutionHref, useCases as casesOf } from "./siteMap";
 import { DemoButton } from "./DemoButton";
+import { Dots } from "./Dots";
 import { Shot, type ShotSpec } from "./page";
 import { Arrow, Container, LinkButton, delay } from "./ui";
 import { MarketLink, useLocal, useMarket, useSay } from "../_market/client";
@@ -68,6 +69,7 @@ export function OtherVenues({ id }: { id: string }) {
             </li>
           ))}
         </ul>
+        <Dots n={others.length} />
         <p className="cf-in-fine">Photos: {others.map((u) => u.credit).join("; ")}.</p>
       </Container>
     </section>

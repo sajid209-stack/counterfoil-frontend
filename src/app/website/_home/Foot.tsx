@@ -1,25 +1,38 @@
 "use client";
 
+import { useId, useState } from "react";
+import { usePhone } from "../_components/motion";
 import { Container, delay } from "../_components/ui";
 import { useLocal, useMarket } from "../_market/client";
 import { to } from "../_market/market";
 import { FooterLink, LegalNotices, SOCIAL_ICON } from "../_components/Footer";
 import { FOOTER, LEGAL, SOCIAL, payWith } from "../_components/siteMap";
 
-/** The links, without lines or boxes, and under them the crowd takes its seats and spells the name (Crowd.tsx, `#name`).
+/** On a phone the columns fold to a line each: phone.css does the folding. The links, without lines or boxes, and under them the crowd takes its seats and spells the name (Crowd.tsx, `#name`).
  *  The plain text name only shows where the crowd cannot run. */
 export function Foot() {
   const market = useMarket();
   const columns = useLocal(FOOTER);
   const pay = payWith(market);
+  const phone = usePhone(), id = useId();
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <footer className="cf-v2-foot">
       <Container>
         <div className="cf-v2-foot-links">
           {columns.map((col, i) => (
-            <nav key={col.title} aria-label={col.title} data-reveal style={delay(i * 70)}>
-              <p>{col.title}</p>
-              <ul>
+            <nav key={col.title} aria-label={col.title} data-reveal style={delay(i * 70)} data-open={open === i || undefined}>
+              <p>
+                {phone ? (
+                  <button type="button" aria-expanded={open === i} aria-controls={`${id}-${i}`} onClick={() => setOpen(open === i ? null : i)}>
+                    {col.title}
+                    <i aria-hidden />
+                  </button>
+                ) : (
+                  col.title
+                )}
+              </p>
+              <ul id={`${id}-${i}`}>
                 {col.links.map((l) => (
                   <li key={l.title}>
                     {l.href ? (

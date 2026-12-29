@@ -20490,3 +20490,8 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Customer names are one line now: `_home/Trust.tsx` turns them round a wide drum, one at the front at a time, on the frame clock. Customers and examples share the line, so every example says "Example venue" under its name. Evenly spaced on screen (gaps checked from 360 to 2200), draggable, pausable, and Tab brings each customer to the front. The two rows and the gate are gone.
 
 - The phone site has its own rules in `_styles/phone.css` (docs/website-v23.md), loaded last and off above 767px: 48px buttons that fill the row, options in one tray or one swiped row, plans and other venues swiped, lists of articles as picture beside title, folding answers, and desktop screens cropped so they can be read. "Start free" stays beside the menu. Reveals begin earlier and travel less.
+
+## Website: the way round moves to the foot of the phone (2026-12-29)
+
+- Below 1024px the menu is a dock at the bottom (`_components/Dock.tsx`, `_styles/dock.css`) and a sheet after Counterfoil OS's phone menu. The top bar there is only the logo and Sign in. The old burger, its sheet and the Start free button beside it are gone from `Nav.tsx`.
+- Every phone page is built from three shapes: a group (card of rows), a row (cards you swipe, with dots) and a step (words, then the screen). Long pages get a bar of their own headings (`Here.tsx`). The footer folds. Desktop is unchanged. Spec: `docs/website-v24.md`.

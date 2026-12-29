@@ -3,14 +3,21 @@
 
    The rules: 20px margins. 48px between a section and its edge. Buttons are 48px and fill the row. A few choices are one tray,
    many choices are one row you swipe. Cards beside each other are swiped, and the next one always shows. A desktop screen is
-   cropped to the part being talked about, never shrunk whole. A press answers at once. */
+   cropped to the part being talked about, never shrunk whole. A press answers at once.
+
+   v24: three shapes hold everything. A GROUP is a card of rows (links, facts, questions). A ROW is a line of cards you swipe,
+   with dots under it. A STEP is a card with its words on top and the screen coming up from its foot. Spec: docs/website-v24.md */
 
 /* a finger: no grey flash, no double-tap wait, and an answer on touch */
 .cf-v2 :is(a, button, summary, label, input) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .cf-v2 input[type="range"] { touch-action: pan-y; }
 
+.cf-dots, .cf-here { display: none; }
+.cf-v2-os-more { display: contents; }
+
 @media (max-width: 767px) {
-  :root .cf-v2 { --s-sec: 48px; --s-head: 28px; }
+  :root .cf-v2 .cf-here { display: block; }
+  :root .cf-v2 { --s-sec: 36px; --s-head: 24px; --ph-card: #141311; --ph-edge: inset 0 0 0 1px rgb(255 255 255 / 0.075); }
 
   /* ── arriving: shorter, together ── */
   :root .cf-v2.cf-ready [data-reveal] { transform: translate3d(0, 14px, 0); transition: opacity var(--t-4) var(--cf-ease), transform var(--t-5) var(--cf-ease); transition-delay: 0ms; }
@@ -46,9 +53,9 @@
   :root .cf-v2 .cf-end-venues .cf-swipe a { height: 340px; }
 
   /* ── title ── */
-  :root .cf-v2 .cf-in-hero-in { padding-top: 120px; }
+  :root .cf-v2 .cf-in-hero-in { padding-top: 112px; }
   :root .cf-v2 .cf-in-hero[data-media] .cf-in-hero-in { gap: 40px; padding-bottom: 32px; }
-  :root .cf-v2 .cf-in-hero:not([data-media], [data-small]) .cf-in-hero-in { padding-bottom: 412px; }
+  :root .cf-v2 .cf-in-hero:not([data-media], [data-small]) .cf-in-hero-in { padding-bottom: 330px; }
   :root .cf-v2 .cf-in-copy .cf-lead { margin-top: 20px; }
 
   /* ── screens: the part being talked about, large enough to read ── */
@@ -56,15 +63,18 @@
   :root .cf-v2 .cf-frame > div:last-child > :is(img, video) { width: 230%; height: auto; max-width: none; margin-left: -38%; }
   :root .cf-v2 .cf-frame > div:last-child > img[src*="storefront"] { margin-left: -11%; }
   :root .cf-v2 .cf-frame > div:last-child > img[src*="os-hall"] { margin-left: -76%; }
-  :root .cf-v2 .cf-in-walk-shots { gap: 64px; }
   :root .cf-v2 .cf-in-walk-near { margin-bottom: 24px; }
-  :root .cf-v2 .cf-frames { gap: 48px; }
-  :root .cf-v2 :is(.cf-in-walk, .cf-frames, .cf-dayline) .cf-in-phone { width: 270px; margin-inline: auto; }
+  :root .cf-v2 .cf-dayline .cf-in-phone { width: 270px; margin-inline: auto; }
 
   /* ── lists ── */
-  :root .cf-v2 .cf-in-facts { gap: 28px; }
-  :root .cf-v2 .cf-in-venues a { height: 240px; }
-  :root .cf-v2 .cf-in-venues div { inset: auto 20px 18px; }
+  :root .cf-v2 .cf-in-venues { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  :root .cf-v2 .cf-in-venues > li:first-child { grid-column: 1 / -1; }
+  :root .cf-v2 .cf-in-venues a { height: 216px; border-radius: 22px; }
+  :root .cf-v2 .cf-in-venues div { inset: auto 16px 15px; }
+  :root .cf-v2 .cf-in-venues h2 { font-size: 18px; line-height: 1.15; letter-spacing: -0.025em; }
+  :root .cf-v2 .cf-in-venues > li:first-child h2 { font-size: 23px; }
+  :root .cf-v2 .cf-in-venues > li:not(:first-child) p { display: none; }
+  :root .cf-v2 .cf-in-venues small { inset: 0 0 auto; padding: 12px 14px 22px 16px; font-size: 10.5px; line-height: 1.3; background: linear-gradient(rgb(0 0 0 / 0.55), transparent); }
   :root .cf-v2 .cf-in-toc { margin-bottom: 24px; }
   :root .cf-v2 .cf-dayline li { padding-bottom: 56px; }
   :root .cf-v2 .cf-end-moves .cf-box > div { padding: 32px 20px 20px; border-radius: 26px; }
@@ -72,25 +82,100 @@
   :root .cf-v2 .cf-end-moves li button { width: 100%; }
 
   /* a step's number stands beside its words */
-  :root .cf-v2 .cf-in-steps { gap: 24px; }
-  :root .cf-v2 .cf-in-steps li { display: grid; grid-template-columns: 40px 1fr; }
-  :root .cf-v2 .cf-in-steps li::before { grid-row: span 2; margin: 0; font-size: 30px; line-height: 0.85; }
+  :root .cf-v2 .cf-in-steps li { display: grid; }
+  :root .cf-v2 .cf-in-steps li::before { grid-row: span 2; margin: 0; }
   :root .cf-v2 .cf-in-steps :is(h3, p) { max-width: none; }
 
+  /* ── GROUP: a card of rows, one look for every list ── */
+  :root .cf-v2 :is(.cf-in-rows, .cf-in-names, .cf-in-facts, .cf-sells, .cf-details, .cf-factsheet, .cf-vows, .cf-years, .cf-week, .cf-hiring, .cf-in-steps, .cf-roles ul, .cf-answers dl, .cf-in-versus tbody, .cf-cards[data-list], .cf-differ) { display: block; padding: 0 18px; border: 0; border-radius: 22px; background: var(--ph-card); box-shadow: var(--ph-edge); }
+  :root .cf-v2 :is(.cf-in-facts, .cf-sells, .cf-details, .cf-factsheet, .cf-vows, .cf-years, .cf-week, .cf-hiring, .cf-in-steps, .cf-answers dl, .cf-in-versus tbody, .cf-differ) > * { padding: 18px 0; border: 0; border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 :is(.cf-in-facts, .cf-sells, .cf-details, .cf-factsheet, .cf-vows, .cf-years, .cf-week, .cf-hiring, .cf-in-steps, .cf-answers dl, .cf-in-versus tbody, .cf-differ) > :first-child { border-top: 0; }
+  :root .cf-v2 :is(.cf-in-row, .cf-in-names a, .cf-roles a) { gap: 4px 16px; padding: 17px 0; border: 0; }
+  :root .cf-v2 :is(.cf-in-rows, .cf-in-names, .cf-roles ul) > li + li { border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 :is(.cf-in-row-title, .cf-in-names b, .cf-roles b, .cf-in-facts h3, .cf-sells h3, .cf-details dt, .cf-hiring h3, .cf-in-steps h3, .cf-in-versus tbody th) { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.022em; }
+  :root .cf-v2 :is(.cf-in-row-body, .cf-in-names span, .cf-roles em, .cf-in-facts p, .cf-sells p, .cf-details dd, .cf-hiring p, .cf-in-steps p, .cf-vows p, .cf-years p, .cf-week p, .cf-in-versus td) { max-width: none; font-size: 15px; line-height: 1.5; }
+  :root .cf-v2 :is(.cf-in-facts p, .cf-sells p, .cf-hiring p, .cf-in-steps p, .cf-vows p, .cf-roles em) { margin-top: 5px; }
+  :root .cf-v2 .cf-in-row-title small { margin-left: 8px; font-size: 13px; }
+  :root .cf-v2 .cf-roles { margin-top: 28px; }
+  :root .cf-v2 .cf-roles small { margin-top: 2px; font-size: 14px; color: var(--cf-faint); }
+  :root .cf-v2 .cf-roles small span { display: inline; }
+  :root .cf-v2 .cf-roles small span + span::before { content: "\00b7"; margin: 0 6px; }
+  :root .cf-v2 :is(.cf-in-rows, .cf-in-names) > li:first-child > :is(a, .cf-in-row) { padding-top: 17px; }
+  :root .cf-v2 .cf-faq-list { padding: 0 18px; border: 0; border-radius: 22px; background: var(--ph-card); box-shadow: var(--ph-edge); }
+  :root .cf-v2 .cf-faq-list > :first-child { border-top: 0; }
+  :root .cf-v2 .cf-vows b { font-size: 24px; line-height: 1.15; letter-spacing: -0.035em; }
+  :root .cf-v2 .cf-week { margin-top: 24px; }
+  :root .cf-v2 .cf-week li { display: grid; grid-template-columns: 96px 1fr; gap: 2px 12px; }
+  :root .cf-v2 .cf-week small { padding-top: 5px; font-size: 14px; line-height: 1.35; }
+  :root .cf-v2 .cf-week b { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.035em; }
+  :root .cf-v2 .cf-week p { grid-column: 2; }
+  :root .cf-v2 .cf-years { margin-top: 24px; }
+  :root .cf-v2 .cf-years small { padding: 0 0 2px; font-size: 18px; line-height: 1.3; letter-spacing: -0.022em; }
+  :root .cf-v2 .cf-factsheet dt { font-size: 14px; }
+  :root .cf-v2 .cf-factsheet dd { font-size: 17px; }
+  :root .cf-v2 .cf-hiring li { grid-template-columns: 36px 1fr; }
+  :root .cf-v2 .cf-hiring li::before { font-size: 18px; line-height: 1.25; }
+  :root .cf-v2 .cf-in-steps li { grid-template-columns: 36px 1fr; }
+  :root .cf-v2 .cf-in-steps li::before { font-size: 18px; line-height: 1.25; }
+  :root .cf-v2 .cf-differ > li { gap: 10px; padding: 22px 0; }
+  :root .cf-v2 .cf-differ h2 { font-size: 23px; line-height: 1.12; letter-spacing: -0.032em; }
+  :root .cf-v2 .cf-differ p { font-size: 16px; }
+  :root .cf-v2 .cf-differ .cf-differ-them { font-size: 15px; }
+  :root .cf-v2 .cf-in-table.cf-in-versus { overflow: visible; }
+  :root .cf-v2 .cf-in-versus tbody th { margin-bottom: 6px; padding: 0; }
+  :root .cf-v2 .cf-in-versus td { padding: 3px 0; }
+
+  /* ── ROW: dots under what you swipe ── */
+  :root .cf-v2 .cf-dots { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+  :root .cf-v2 .cf-dots i { width: 6px; height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.2); transition: width var(--t-4) var(--cf-ease), background-color var(--t-3) ease; }
+  :root .cf-v2 .cf-dots i[data-on] { width: 20px; background: var(--cf-accent); }
+
+  /* ── STEP: words on top, the screen coming up from the foot ── */
+  :root .cf-v2 .cf-in-walk-shots { gap: 12px; }
+  :root .cf-v2 :is(.cf-in-walk-shots > figure, .cf-frames > li) { overflow: hidden; padding: 24px 20px 0; border-radius: 26px; background: var(--ph-card); box-shadow: var(--ph-edge); }
+  :root .cf-v2 .cf-in-walk-near h2 { font-size: 24px; }
+  :root .cf-v2 .cf-in-walk-near p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+  :root .cf-v2 .cf-in-walk-near ul { gap: 10px; margin-top: 16px; }
+  :root .cf-v2 .cf-in-walk-near li { position: relative; padding-left: 26px; }
+  :root .cf-v2 .cf-in-walk-near li::before { content: ""; position: absolute; top: 5px; left: 2px; width: 12px; height: 7px; border: solid var(--cf-accent-text); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  :root .cf-v2 .cf-in-walk-near li b { font-size: 15.5px; }
+  :root .cf-v2 :is(.cf-in-walk-shots, .cf-frames) .cf-frame { margin-right: -20px; border-radius: 16px 0 0 0; }
+  :root .cf-v2 :is(.cf-in-walk-shots, .cf-frames) .cf-frame > div:first-child { border-radius: 16px 0 0 0; }
+  :root .cf-v2 .cf-in-walk-shots .cf-frame > div:last-child { aspect-ratio: 1 / 0.86; }
+  :root .cf-v2 :is(.cf-in-walk-shots, .cf-frames) .cf-in-phone { width: 262px; height: 400px; margin: 0 auto; overflow: hidden; border-radius: 2.6rem 2.6rem 0 0; }
+  :root .cf-v2 .cf-in-walk-shots .cf-in-paper { max-height: 400px; overflow: hidden; }
+  :root .cf-v2 .cf-frames { gap: 12px; }
+  :root .cf-v2 .cf-frames > li { display: flex; flex-direction: column; }
+  :root .cf-v2 .cf-frames > li > :first-child { order: 3; margin-top: auto; }
+  :root .cf-v2 .cf-frames h3 { margin: 0; font-size: 20px; }
+  :root .cf-v2 .cf-frames p { min-height: 0; margin: 6px 0 22px; font-size: 15px; }
+  :root .cf-v2 .cf-frames .cf-frame > div:last-child { aspect-ratio: auto; height: 340px; }
+  :root .cf-v2 .cf-frames .cf-frame > div:last-child > :is(img, video) { width: 290%; }
+  :root .cf-v2 .cf-frames .cf-in-phone { height: 372px; }
+
+  /* ── the page's own headings, under the clock ── */
+  :root .cf-v2 .cf-here { position: fixed; z-index: 40; inset: 0 0 auto; padding-top: env(safe-area-inset-top, 0px); background: var(--cf-bg); box-shadow: inset 0 -1px 0 var(--cf-line); transform: translate3d(0, -104%, 0); transition: transform var(--t-4) var(--cf-ease); }
+  :root .cf-v2 .cf-here[data-on] { transform: none; }
+  :root .cf-v2 .cf-here ul { position: relative; display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .cf-v2 .cf-here li { flex: none; }
+  :root .cf-v2 .cf-here button { position: relative; height: 50px; padding: 0 10px; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; color: var(--cf-body); transition: color var(--t-3) ease; }
+  :root .cf-v2 .cf-here button::after { content: ""; position: absolute; inset: auto 10px 0; height: 2px; border-radius: 2px; background: var(--cf-accent); transform: scaleX(0); transition: transform var(--t-4) var(--cf-ease); }
+  :root .cf-v2 .cf-here [aria-current] { color: var(--cf-fg); }
+  :root .cf-v2 .cf-here [aria-current]::after { transform: none; }
+
   /* a long list of things to read: picture beside title, like any news app */
-  :root .cf-v2 .cf-cards[data-list] { gap: 0; margin-top: 24px; }
+  :root .cf-v2 .cf-cards[data-list] { margin-top: 16px; }
   :root .cf-v2 .cf-cards[data-list] > li + li { border-top: 1px solid var(--cf-line); }
   :root .cf-v2 .cf-cards[data-list] .cf-card { flex-direction: row; align-items: center; gap: 16px; padding: 16px 0; border-radius: 0; background: none; box-shadow: none; }
   :root .cf-v2 .cf-cards[data-list] .cf-card-pic { flex: 0 0 104px; aspect-ratio: 1; border-radius: 14px; }
   :root .cf-v2 .cf-cards[data-list] .cf-card-pic img[data-screen] { inset: 14px 0 auto 14px; width: 300%; }
   :root .cf-v2 .cf-cards[data-list] .cf-card-in { padding: 0; }
   :root .cf-v2 .cf-cards[data-list] .cf-card :is(em, i) { display: none; }
-  :root .cf-v2 .cf-cards[data-list] .cf-card small { justify-content: flex-start; gap: 10px; font-size: 14px; white-space: nowrap; }
+  :root .cf-v2 .cf-cards[data-list] .cf-card small { justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; font-size: 14px; }
   :root .cf-v2 .cf-cards[data-list] .cf-card b { margin: 6px 0 0; font-size: 18px; line-height: 1.25; letter-spacing: -0.025em; }
 
   /* questions: one line each until opened */
-  :root .cf-v2 .cf-answers dl { display: block; border-bottom: 1px solid var(--cf-line); }
-  :root .cf-v2 .cf-answers dl > div { border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 .cf-answers dl > div { padding: 0; }
   :root .cf-v2 .cf-answers dt { max-width: none; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
   :root .cf-v2 .cf-answers dt button { display: flex; width: 100%; min-height: 60px; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 0; text-align: left; }
   :root .cf-v2 .cf-answers dt i { position: relative; flex: none; width: 16px; height: 16px; transition: transform var(--t-4) var(--cf-ease), color var(--t-3) ease; }
@@ -139,12 +224,39 @@
   /* ── home ── */
   :root .cf-v2 .cf-v2-meter-seg { display: grid; width: 100%; }
   :root .cf-v2 .cf-v2-meter-seg button { min-width: 0; padding: 0; }
-  :root .cf-v2 .cf-v2-hero-in { padding-top: 136px; }
+  :root .cf-v2 .cf-v2-hero-in { padding-top: 124px; }
   :root .cf-v2 .cf-v2-name .cf-btn { height: 48px; }
 
-  /* ── foot ── */
-  :root .cf-v2 .cf-v2-foot-links { gap: 36px 20px; padding-top: 64px; }
-  :root .cf-v2 .cf-v2-foot-end { padding-top: 40px; }
+  /* the office: the day whole, the rest beside each other */
+  :root .cf-v2 .cf-v2-os-more { display: flex; gap: 12px; margin-inline: -20px; padding-inline: 20px; grid-column: 1 / -1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .cf-v2 .cf-v2-os-more > * { flex: 0 0 min(88%, 340px); scroll-snap-align: start; }
+  :root .cf-v2 .cf-v2-os > .cf-dots { grid-column: 1 / -1; margin-top: 6px; }
+  /* Rails and the small things: one card at a time */
+  :root .cf-v2 .cf-v2-rails-line { margin: 28px 0 0; padding-inline: 20px; gap: 12px; }
+  :root .cf-v2 .cf-v2-rails-line::before, :root .cf-v2 .cf-v2-rails-line::after { display: none; }
+  :root .cf-v2 .cf-v2-rails-line > li { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0; padding: 0; }
+  :root .cf-v2 .cf-v2-rails-line > li::before { display: none; }
+  :root .cf-v2 .cf-v2-rails-text { margin: 0 0 18px; }
+  :root .cf-v2 .cf-v2-rails-text h3 { font-size: 20px; }
+  :root .cf-v2 .cf-v2-rails-text p { margin-top: 6px; font-size: 15px; line-height: 1.5; }
+  :root .cf-v2 .cf-v2-stack { margin-top: 28px; }
+  :root .cf-v2 .cf-v2-stack li { position: relative; top: auto; display: flex; flex-direction: column; padding: 22px 20px 0; box-shadow: var(--ph-edge); }
+  :root .cf-v2 .cf-v2-stack h3 { font-size: 21px; }
+  :root .cf-v2 .cf-v2-stack p { margin: 6px 0 20px; font-size: 15px; }
+  :root .cf-v2 .cf-v2-stack li > div { margin-top: auto; }
+
+  /* ── foot: a line for each column until opened, and room for the dock ── */
+  :root .cf-v2 .cf-v2-foot { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  :root .cf-v2 .cf-v2-foot-links { display: block; padding: 0 18px; margin-top: 40px; border-radius: 22px; background: var(--ph-card); box-shadow: var(--ph-edge); }
+  :root .cf-v2 .cf-v2-foot-links nav + nav { border-top: 1px solid var(--cf-line); }
+  :root .cf-v2 .cf-v2-foot-links nav > p { font-size: 17px; font-weight: 500; line-height: 1.3; letter-spacing: -0.015em; color: var(--cf-fg); }
+  :root .cf-v2 .cf-v2-foot-links nav > p > button { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; }
+  :root .cf-v2 .cf-v2-foot-links nav > p i { width: 9px; height: 9px; margin: -5px 3px 0 0; border: solid var(--cf-body); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform var(--t-4) var(--cf-ease); }
+  :root .cf-v2 .cf-v2-foot-links [data-open] > p i { transform: translateY(5px) rotate(225deg); }
+  :root .cf-v2 .cf-v2-foot-links ul { height: 0; margin: 0; overflow: hidden; visibility: hidden; opacity: 0; interpolate-size: allow-keywords; transition: height var(--t-4) var(--cf-ease), opacity var(--t-3) ease, visibility 0s var(--t-4); }
+  :root .cf-v2 .cf-v2-foot-links [data-open] > ul { height: auto; visibility: visible; opacity: 1; transition-delay: 0s; }
+  :root .cf-v2 .cf-v2-foot-links ul > :last-child { padding-bottom: 12px; }
+  :root .cf-v2 .cf-v2-foot-end { padding-top: 32px; }
 }
 
 /* touch only: what you press gives a little, and lets go smoothly */
@@ -161,4 +273,12 @@
   @media (max-width: 767px) { :root .cf-v2 .cf-v2-drum ul { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 8px; } :root .cf-v2 .cf-v2-drum li > span, :root .cf-v2 .cf-v2-drum li > a > span { font-size: 17px; gap: 8px; } }
   :root .cf-v2 .cf-answers :is(dd, i) { transition: none; }
   :root .cf-v2 :is(.cf-card, .cf-btn, .cf-swipe a, .cf-files a, .cf-in-venues a, .cf-end-next a):active { transform: none; }
+}
+
+/* the smallest phones: the hero's two buttons clear the dock */
+@media (max-width: 349px) {
+  :root .cf-v2 .cf-v2-hero-in { padding-top: 88px; }
+  :root .cf-v2 .cf-v2-hero-in :is(h1, .cf-display) { font-size: 34px; }
+  :root .cf-v2 .cf-v2-hero-cta > * { flex: 1 1 auto; }
+  :root .cf-v2 .cf-v2-hero-cta .cf-btn { width: 100%; }
 }

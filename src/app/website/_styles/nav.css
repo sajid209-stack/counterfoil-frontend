@@ -1,5 +1,5 @@
 /* v15 nav: a bar that gathers into a floating pill, one shared mega-menu panel
-   that morphs between triggers, and a full-height phone sheet.
+   that morphs between triggers.
    Spec: docs/website-v15.md "Nav (A)". Blur on the surfaces is Tailwind
    (backdrop-*) in Nav.tsx: backdrop-filter written here is dropped by the build. */
 
@@ -52,9 +52,6 @@
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     0 18px 50px -20px rgb(0 0 0 / 0.9);
-}
-.cf-nv-bar[data-sheet="true"] {
-  background: #0a0a09;
 }
 .cf-nv-prog {
   position: absolute;
@@ -337,70 +334,12 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
   opacity: 0.62;
 }
 
-/* ── phone sheet ─────────────────────────────────────────────────────────── */
-.cf-nv-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  padding-top: 72px;
-  background: #0a0a09;
-  pointer-events: auto;
-}
-.cf-nv-sheet[hidden] {
-  display: none;
-}
-.cf-nv-sheet-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 20px 24px;
-}
-.cf-nv-sheet-foot {
-  flex: none;
-  padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--cf-line);
-  background: #0a0a09;
-}
-.cf-nv-sheet:not([hidden]) .cf-nv-s-item {
-  animation: cf-nv-in 700ms var(--cf-ease) both;
-  animation-delay: calc(var(--i, 0) * 55ms + 40ms);
-}
-.cf-nv-acc[data-open="true"] .cf-nv-s-link {
-  animation: cf-nv-in 600ms var(--cf-ease) both;
-  animation-delay: calc(var(--j, 0) * 38ms + 90ms);
-}
-@keyframes cf-nv-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
-  }
-}
-.cf-nv-accbody {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--t-4) var(--cf-ease);
-}
-.cf-nv-acc[data-open="true"] .cf-nv-accbody {
-  grid-template-rows: 1fr;
-}
-.cf-nv-accbody > div {
-  min-height: 0;
-  overflow: hidden;
-}
-.cf-nv-acc[data-open="true"] .cf-nv-chev {
-  transform: rotate(180deg);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cf-nv-inner,
   .cf-nv-bar,
   .cf-nv-shell,
   .cf-nv-nub,
   .cf-nv-c,
-  .cf-nv-accbody,
   .cf-nv-feature-img > * {
     transition: none !important;
   }
@@ -419,10 +358,6 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
   .cf-nv-c[data-state="after"] {
     transform: none;
   }
-  .cf-nv-sheet:not([hidden]) .cf-nv-s-item,
-  .cf-nv-acc[data-open="true"] .cf-nv-s-link {
-    animation: none;
-  }
 }
 
 /* version switch */
@@ -430,8 +365,6 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 .cf-nv-country a { display: grid; min-width: 36px; height: 28px; padding: 0 9px; place-items: center; border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--cf-body); transition: color var(--t-2) ease, background-color var(--t-2) ease; }
 .cf-nv-country a:hover { color: var(--cf-fg); }
 .cf-nv-country a[aria-current] { color: var(--cf-fg); background: rgb(255 255 255 / 0.13); }
-.cf-nv-country[data-long] { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 0; }
-.cf-nv-country[data-long] a { height: 44px; font-size: 15px; }
 @media (min-width: 1024px) and (max-width: 1199px) { .cf-nv-bar { gap: 10px; } .cf-nv-bar .cf-nv-signin { display: none; } }
 
 /* Counterfoil Rails: its own section inside the Platform panel, under the overview */
@@ -442,6 +375,12 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
   background: rgb(249 74 0 / 0.1);
 }
 
-/* the one thing to do, always beside the menu on a small screen */
-.cf-nv-bar > .cf-nv-start { height: 40px; margin: 0 -14px 0 auto; padding-inline: 16px; border-radius: 11px; box-shadow: none; transition: opacity var(--t-3) ease; }
-.cf-nv-bar[data-sheet="true"] > .cf-nv-start { opacity: 0; visibility: hidden; }
+/* Below 1024px: the logo and Sign in, at the top of the page and gone with it. The menu is the dock. */
+.cf-nv-in { display: flex; min-height: 44px; margin-left: auto; align-items: center; font-size: 15px; font-weight: 500; color: var(--cf-body); }
+@media (max-width: 1023px) {
+  .cf-nv { position: relative; }
+  .cf-nv .cf-nv-inner { transform: none; }
+  .cf-nv .cf-nv-bar { max-width: none; height: 64px; margin-top: 4px; padding: 0 20px; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  .cf-nv .cf-nv-prog { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .cf-nv .cf-nv-bar { padding: 0 32px; } }

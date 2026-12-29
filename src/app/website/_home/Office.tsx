@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { useMarket, useMoney, useSay } from "../_market/client";
 import { RATE } from "../_market/market";
 import { useInView } from "../_components/motion";
+import { Dots } from "../_components/Dots";
 import { Section, delay } from "../_components/ui";
 import { Head } from "./Head";
 import { reduced } from "./useScrollRaf";
@@ -288,6 +289,7 @@ export function Office() {
           </div>
         </Part>
 
+        <div className="cf-v2-os-more">
         <Part name="asks" label="Waiting for a manager" told={s.told.asks} wait={90}>
           <header>
             <h3>Waiting for you</h3>
@@ -400,6 +402,8 @@ export function Office() {
             })}
           </ul>
         </Part>
+        </div>
+        <Dots n={3} />
         <p role="status" className="sr-only">
           {say(s.said)}
         </p>

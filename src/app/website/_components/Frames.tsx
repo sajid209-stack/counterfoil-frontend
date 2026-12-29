@@ -1,5 +1,6 @@
 "use client";
 
+import { Dots } from "./Dots";
 import { cn } from "@/lib/cn";
 import { useSay } from "../_market/client";
 import { Shot, type ShotSpec } from "./page";
@@ -11,7 +12,8 @@ export type Frame = { title: string; body: string; points?: { title: string; bod
 export function Frames({ items }: { items: Frame[] }) {
   const say = useSay();
   return (
-    <ul className="cf-frames" data-n={items.length}>
+    <>
+    <ul className="cf-frames cf-swipe" data-n={items.length}>
       {items.map((f, i) => (
         <li key={f.title} data-reveal style={delay(i * 90)} className={cn(f.shot.kind === "browser" ? "cf-frame-wide" : "cf-frame-tall")}>
           <Shot shot={f.shot} />
@@ -20,5 +22,7 @@ export function Frames({ items }: { items: Frame[] }) {
         </li>
       ))}
     </ul>
+    <Dots n={items.length} />
+    </>
   );
 }

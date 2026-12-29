@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { useLocal, useMarket, useSay } from "../_market/client";
 import { Container, LinkButton, delay } from "../_components/ui";
+import { Dots } from "../_components/Dots";
 import { Still } from "../_components/media";
 import { scrollToTarget } from "../_components/motion";
 import { Head } from "./Head";
@@ -84,7 +85,7 @@ export function Rails() {
               ))}
             </div>
           </Container>
-          <ol ref={list} className="cf-v2-rails-line">
+          <ol ref={list} className="cf-v2-rails-line cf-swipe">
             {STOPS.map((s, i) => (
               <li key={s.nav} ref={(el) => void (stops.current[i] = el)}>
                 <div className="cf-v2-rails-view">{s.view}</div>
@@ -95,6 +96,7 @@ export function Rails() {
               </li>
             ))}
           </ol>
+          <Dots n={STOPS.length} />
           <p aria-hidden className="cf-v2-rails-car">
             <b>{say("Football, 6:00 PM")}</b>
             <span>

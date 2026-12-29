@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { view, watchScroll } from "./frame";
-import { ArrowRight, ChevronDown, Menu, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { LinkButton } from "./ui";
 import { Still } from "./media";
@@ -16,16 +16,17 @@ import "../_styles/nav.css";
 
 /* v15 nav. Behaviour from v9 (transparent at the top, a floating glass pill once
    the page moves, an ember progress hairline, steps away on a fast scroll down)
-   plus ONE shared mega-menu panel that morphs between triggers and a phone sheet.
+   plus ONE shared mega-menu panel that morphs between triggers. Below 1024px the
+   way round is the dock (Dock.tsx) and this is only the logo and Sign in.
    The panel's size and position are written straight to CSS variables from refs
    (no state per frame). Spec: docs/website-v15.md "Nav (A)". */
 
 /** The same page for the other country. The choice is kept, so an address without a country in it opens on it next time. */
-export function Country({ long = false }: { long?: boolean }) {
+export function Country() {
   const path = usePathname();
   const market = useMarket();
   return (
-    <div role="group" aria-label="Country" className="cf-nv-country" data-long={long || undefined}>
+    <div role="group" aria-label="Country" className="cf-nv-country">
       {MARKETS.map((m) => {
         const next = swap(path, m);
         return (
@@ -41,7 +42,7 @@ export function Country({ long = false }: { long?: boolean }) {
               document.cookie = `${MARKET_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`;
             }}
           >
-            {long ? MARKET_NAME[m] : m.toUpperCase()}
+            {m.toUpperCase()}
           </Link>
         );
       })}
@@ -88,7 +89,7 @@ const LISTS: Record<"resources" | "compare" | "company", LinkItem[]> = { resourc
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** One link, whatever it points at: an anchor on this page, a page in this app, or the company's site. */
-function MenuLink({ href, className, onGo, children, style }: { href: string; className?: string; onGo: () => void; children: ReactNode; style?: CSSProperties }) {
+export function MenuLink({ href, className, onGo, children, style, current }: { href: string; className?: string; onGo: () => void; children: ReactNode; style?: CSSProperties; current?: boolean }) {
   const market = useMarket();
   if (href.startsWith("#")) {
     return (
@@ -111,6 +112,7 @@ function MenuLink({ href, className, onGo, children, style }: { href: string; cl
     return (
       <Link
         href={at}
+        aria-current={current ? "page" : undefined}
         className={className}
         style={style}
         onClick={(e) => {
@@ -271,62 +273,11 @@ function ListPanel({ items, onGo }: { items: LinkItem[]; onGo: () => void }) {
   );
 }
 
-/** Phone sheet: one accordion per menu. */
-function Accordion({ id, label, open, onToggle, index, children }: { id: string; label: string; open: boolean; onToggle: () => void; index: number; children: ReactNode }) {
-  return (
-    <div className="cf-nv-acc cf-nv-s-item border-b border-[var(--cf-line)]" data-open={open} style={{ ["--i" as string]: index } as CSSProperties}>
-      <button type="button" aria-expanded={open} aria-controls={`cf-nv-acc-${id}`} onClick={onToggle} className="flex min-h-14 w-full items-center justify-between text-left text-[22px] font-medium tracking-[-0.025em] text-[var(--cf-fg)]">
-        {label}
-        <ChevronDown aria-hidden size={20} strokeWidth={1.7} className="cf-nv-chev opacity-70" />
-      </button>
-      <div id={`cf-nv-acc-${id}`} className="cf-nv-accbody" role="region" aria-label={label}>
-        <div inert={!open}>
-          <div className="pb-4">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const sheetRow = "cf-nv-s-link flex min-h-11 items-start gap-3 rounded-lg py-2.5";
-
-function SheetEntry({ item, icon: Icon, j, onGo }: { item: LinkItem; icon?: LucideIcon; j: number; onGo: () => void }) {
-  const style = { ["--j" as string]: j } as CSSProperties;
-  const body = (
-    <>
-      {Icon && <Icon aria-hidden size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-[var(--cf-body)]" />}
-      <span className="min-w-0">
-        <span className="flex flex-wrap items-center gap-2 text-[16px] font-medium text-[var(--cf-fg)]">
-          {item.title}
-          <StatusPill status={item.status} />
-        </span>
-        {item.desc && <span className="mt-0.5 block text-[14px] leading-snug text-[var(--cf-body)]">{item.desc}</span>}
-      </span>
-    </>
-  );
-  if (!item.href) {
-    return (
-      <div className={cn(sheetRow, "opacity-60")} style={style}>
-        {body}
-      </div>
-    );
-  }
-  return (
-    <MenuLink href={item.href} className={sheetRow} style={style} onGo={onGo}>
-      {body}
-    </MenuLink>
-  );
-}
-
 export function Nav() {
   const market = useMarket();
-  const cases = useCases(market);
-  const platform = useLocal(PLATFORM);
   const lists = useLocal(LISTS);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [sheet, setSheet] = useState(false);
-  const [acc, setAcc] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [last, setLast] = useState(0);
 
@@ -336,7 +287,6 @@ export function Nav() {
   const contentRefs = useRef<(HTMLDivElement | null)[]>([]);
   const trigRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const pricingRef = useRef<HTMLAnchorElement>(null);
-  const burgerRef = useRef<HTMLButtonElement>(null);
   const openRef = useRef<number | null>(null);
   const pinned = useRef(false);
   const openTimer = useRef(0);
@@ -528,39 +478,13 @@ export function Nav() {
     if (to && !navRef.current?.contains(to)) close();
   };
 
-  /* ── phone sheet ───────────────────────────────────────────────────────── */
-  const closeSheet = useCallback(() => {
-    setSheet(false);
-    setAcc(null);
-  }, []);
-
-  useEffect(() => {
-    if (!sheet) return;
-    const esc = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeSheet();
-        burgerRef.current?.focus();
-      }
-    };
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const grow = () => mq.matches && closeSheet();
-    window.addEventListener("keydown", esc);
-    mq.addEventListener("change", grow);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", esc);
-      mq.removeEventListener("change", grow);
-      document.documentElement.style.overflow = "";
-    };
-  }, [sheet, closeSheet]);
-
-  const pill = scrolled && !sheet;
+  const pill = scrolled;
 
   return (
-    <header data-site-nav className="cf-nv sticky top-0 z-50 h-[72px]" data-hidden={hidden && !sheet && open === null}>
+    <header data-site-nav className="cf-nv sticky top-0 z-50 h-[72px]" data-hidden={hidden && open === null}>
       <div className="cf-nv-inner">
-        <nav ref={navRef} aria-label="Website" onBlur={onNavBlur} data-pill={pill} data-sheet={sheet} className={cn("cf-nv-bar mx-auto flex items-center gap-6", pill && "backdrop-blur-xl backdrop-saturate-150")}>
-          <Link href={`/website/${market}`} aria-label="Counterfoil home" onClick={closeSheet} className="flex min-h-11 shrink-0 items-center">
+        <nav ref={navRef} aria-label="Website" onBlur={onNavBlur} data-pill={pill} className={cn("cf-nv-bar mx-auto flex items-center gap-6", pill && "backdrop-blur-xl backdrop-saturate-150")}>
+          <Link href={`/website/${market}`} aria-label="Counterfoil home" className="flex min-h-11 shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-counterfoil-dark.png" alt="Counterfoil" className="h-5 w-auto" />
           </Link>
@@ -623,20 +547,10 @@ export function Nav() {
             </LinkButton>
           </div>
 
-          <LinkButton href="/sign-up" size="sm" className="cf-nv-start lg:hidden!">
-            Start free
-          </LinkButton>
-          <button
-            ref={burgerRef}
-            type="button"
-            aria-expanded={sheet}
-            aria-controls="cf-nv-sheet"
-            aria-label={sheet ? "Close menu" : "Open menu"}
-            onClick={() => (sheet ? closeSheet() : setSheet(true))}
-            className="grid h-11 w-11 place-items-center rounded-lg text-[var(--cf-fg)] lg:hidden"
-          >
-            {sheet ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
-          </button>
+          {/* Below 1024px this bar is the page's letterhead: the menu itself is the dock at the foot (Dock.tsx). */}
+          <Link href="/sign-in" className="cf-nv-in lg:hidden">
+            Sign in
+          </Link>
 
           <span aria-hidden className="cf-nv-prog">
             <span />
@@ -668,73 +582,6 @@ export function Nav() {
         </nav>
       </div>
 
-      {/* phone sheet */}
-      <div id="cf-nv-sheet" hidden={!sheet} className="cf-nv-sheet lg:hidden">
-        <div className="cf-nv-sheet-scroll">
-          {MENUS.map((m, i) => (
-            <Accordion key={m.id} id={m.id} label={m.label} index={i} open={acc === m.id} onToggle={() => setAcc(acc === m.id ? null : m.id)}>
-              {m.id === "platform" &&
-                [...platform.slice(0, 3), { ...railsFor(market), title: "Counterfoil Rails" }, ...platform.slice(3)].map((g, gi) => (
-                  <div key={g.title} className={cn(gi > 0 && "mt-3")}>
-                    <p className="cf-nv-s-link pb-1 text-[13px] font-medium text-[var(--cf-faint)]" style={{ ["--j" as string]: gi * 3 } as CSSProperties}>
-                      {g.title}
-                    </p>
-                    {g.items.map((it, k) => (
-                      <SheetEntry key={it.title} item={it} icon={it.icon} j={gi * 3 + k + 1} onGo={closeSheet} />
-                    ))}
-                  </div>
-                ))}
-              {m.id === "solutions" &&
-                cases.map((u, k) => (
-                  <MarketLink
-                    key={u.id}
-                    href={solutionHref(u.id)}
-                    className={sheetRow}
-                    style={{ ["--j" as string]: k } as CSSProperties}
-                    onClick={closeSheet}
-                  >
-                    <u.icon aria-hidden size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-[var(--cf-body)]" />
-                    <span className="min-w-0">
-                      <span className="block text-[16px] font-medium text-[var(--cf-fg)]">{u.name}</span>
-                      <span className="mt-0.5 block text-[14px] leading-snug text-[var(--cf-body)]">{u.line}</span>
-                    </span>
-                  </MarketLink>
-                ))}
-              {(m.id === "resources" || m.id === "compare" || m.id === "company") && lists[m.id].map((it, k) => <SheetEntry key={it.title} item={it} j={k} onGo={closeSheet} />)}
-            </Accordion>
-          ))}
-          <div className="cf-nv-s-item border-b border-[var(--cf-line)]" style={{ ["--i" as string]: MENUS.length } as CSSProperties}>
-            <Link
-              href={`/website/${market}/pricing`}
-              onClick={closeSheet}
-              className="flex min-h-14 items-center text-[22px] font-medium tracking-[-0.025em] text-[var(--cf-fg)]"
-            >
-              Pricing
-            </Link>
-          </div>
-        </div>
-        <div className="cf-nv-sheet-foot cf-nv-s-item" style={{ ["--i" as string]: MENUS.length + 1 } as CSSProperties}>
-          <LinkButton href="/sign-up" className="w-full">
-            Start free
-          </LinkButton>
-          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              className="cf-btn cf-btn-ghost w-full"
-              onClick={() => {
-                closeSheet();
-                bookDemo();
-              }}
-            >
-              Book a demo
-            </button>
-            <LinkButton href="/sign-in" variant="ghost" className="w-full">
-              Sign in
-            </LinkButton>
-          </div>
-          <Country long />
-        </div>
-      </div>
     </header>
   );
 }

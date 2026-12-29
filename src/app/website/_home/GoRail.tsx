@@ -1,5 +1,6 @@
 "use client";
 
+import { Dots } from "../_components/Dots";
 import { useRef } from "react";
 import { useLocal, useMarket } from "../_market/client";
 import { Section } from "../_components/ui";
@@ -167,6 +168,7 @@ export function GoRail() {
             </li>
           ))}
         </ol>
+        <Dots n={STEPS.length} />
       </div>
     </Section>
   );

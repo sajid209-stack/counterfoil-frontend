@@ -7,6 +7,7 @@ import { Foot } from "../_home/Foot";
 import { MarketLink, useSay } from "../_market/client";
 import { Browser, Phone, Still } from "./media";
 import { RevealRoot, SmoothScroll } from "./motion";
+import { Here } from "./Here";
 import { Nav } from "./Nav";
 import { Arrow, Container, delay } from "./ui";
 import "../_styles/v2.css";
@@ -26,6 +27,7 @@ export function SitePage({ form = "rush", hero, children }: { form?: Shape; hero
       <SmoothScroll rootId="cf-root" />
       <Crowd page={form} />
       <Nav />
+      <Here />
       <main>
         {hero}
         {children && <div id="body">{children}</div>}

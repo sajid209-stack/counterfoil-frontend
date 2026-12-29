@@ -1,0 +1,27 @@
+# Website v24: the phone, reorganised
+
+Asked for: the way round at the foot of the screen, a menu that opens and closes like Counterfoil OS's phone menu, and every page organised to one phone standard. Desktop (1024px and up) is unchanged.
+
+## The dock (`_components/Dock.tsx`, `_styles/dock.css`, below 1024px)
+- Mounted once in `[market]/layout.tsx`, so it stays while pages change and the ember mark glides to the new tab.
+- Home, Platform, Solutions, Pricing, Menu. A page that belongs to no tab lights Menu.
+- First screen: icons with names, because a visitor does not know the icons. After 70% of a screen: names fold away and "Start free" comes in. Under 350px wide the names stay and "Start free" does not.
+- Menu open: the capsule parts into the sheet's foot, "Start free" and a round close. The button that opens is the button that closes.
+- Pressing the tab you are on goes to its top. It leaves while a text field has focus.
+- The top bar is only the logo and Sign in, and scrolls away with the page.
+
+## The menu
+- OS anatomy: drag handle, light tile with the name, a Country row that opens in place (the OS's Venue row), rows with a separate chevron, one open at a time.
+- Platform opens to icon tiles (only what is live or in beta), Solutions to a strip of venue photos, the rest to names.
+- In 460ms `cubic-bezier(0.32, 0.72, 0, 1)`, out 300ms. Rows follow 26ms apart.
+- Closes by: the same button, the backdrop, Escape, the phone's Back where the browser has `CloseWatcher`, a drag past 28% of its height, or a flick over 0.45px/ms. A drag may start in the list when the list is at its top.
+- The page lock and the crowd's rest wait until the sheet has arrived; both cost a frame. Nothing is rendered before the first press.
+
+## Three shapes for every page (`_styles/phone.css`, below 768px)
+- **Group**: a card of rows with hairlines. Every list, fact sheet, set of questions, role, step and comparison.
+- **Row**: cards you swipe, with dots (`Dots.tsx`). Office parts, Rails stops, the small things, plans, screens of a venue.
+- **Step**: words on top, the screen coming up from the card's foot. Product pages.
+- Section bar (`Here.tsx`): the page's own h2s under the clock, once the title has gone. Three or more headings, and no contents list of its own.
+- Footer: one line per column until opened, with room under it for the dock.
+
+Home went from 16,726 to about 12,200px at 390 wide; Payments 7,812 to 6,077; Solutions 3,391 to 2,117.
