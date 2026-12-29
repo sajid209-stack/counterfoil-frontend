@@ -5,10 +5,11 @@ Asked for: the way round at the foot of the screen, a menu that opens and closes
 ## The dock (`_components/Dock.tsx`, `_styles/dock.css`, below 1024px)
 - Mounted once in `[market]/layout.tsx`, so it stays while pages change and the ember mark glides to the new tab.
 - Home, Platform, Solutions, Pricing, Menu. A page that belongs to no tab lights Menu.
-- First screen: icons with names, because a visitor does not know the icons. After 70% of a screen: names fold away and "Start free" comes in. Under 350px wide the names stay and "Start free" does not.
+- First screen: icons with names, because a visitor does not know the icons. On the way down it draws in to five circles (46px, 8px apart, 6px to the edge); on the way up it opens out again. Five equal slots at every width.
+- The bar holds places to go, never an action. "Start free" shared it at first and left 41px slots for 46px circles on a 360px phone. It is in the top row and in the menu.
 - Menu open: the capsule parts into the sheet's foot, "Start free" and a round close. The button that opens is the button that closes.
 - Pressing the tab you are on goes to its top. It leaves while a text field has focus.
-- The top bar is only the logo and Sign in, and scrolls away with the page.
+- The top bar is the logo, Sign in and Start free, and scrolls away with the page.
 
 ## The menu
 - OS anatomy: drag handle, light tile with the name, a Country row that opens in place (the OS's Venue row), rows with a separate chevron, one open at a time.

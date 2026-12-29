@@ -20495,3 +20495,4 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 
 - Below 1024px the menu is a dock at the bottom (`_components/Dock.tsx`, `_styles/dock.css`) and a sheet after Counterfoil OS's phone menu. The top bar there is only the logo and Sign in. The old burger, its sheet and the Start free button beside it are gone from `Nav.tsx`.
 - Every phone page is built from three shapes: a group (card of rows), a row (cards you swipe, with dots) and a step (words, then the screen). Long pages get a bar of their own headings (`Here.tsx`). The footer folds. Desktop is unchanged. Spec: `docs/website-v24.md`.
+- The dock is five equal slots now, at every width; "Start free" left it for the top row (it squeezed the tabs under their own mark on 360px phones). It folds to circles on the way down and opens on the way up.

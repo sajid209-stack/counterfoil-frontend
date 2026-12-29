@@ -14,7 +14,7 @@ import "../_styles/dock.css";
 
 /* The way round the website below 1024px, after Counterfoil OS's own phone menu (docs/mobile.md section 8): a floating capsule
    at the thumb, and a sheet that rises behind it. The capsule is one object that changes shape. On the first screen it names
-   its tabs; further down the names fold away and "Start free" comes in; with the menu open it parts into the sheet's foot, a
+   its tabs; further down the names fold away and it draws in to five circles, and scrolling back up opens it out; with the menu open it parts into the sheet's foot, a
    pill and a round close, so the button that opened the menu is the button that closes it. It lives in the market's layout,
    so it stays put while pages change and the ember mark glides to the new tab. Spec: docs/website-v24.md */
 
@@ -44,7 +44,17 @@ export function Dock() {
   const root = useRef<HTMLDivElement>(null);
   const free = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => watchScroll(() => setDeep(view.y > view.H * 0.7)), []);
+  /* Down folds it, up opens it, and only after a deliberate move: `turn` is where the present direction began. */
+  useEffect(() => {
+    let last = view.y, turn = view.y, down = false;
+    return watchScroll(() => {
+      const y = view.y;
+      if (y !== last && y > last !== down) { down = y > last; turn = last; }
+      last = y;
+      if (y < 120) setDeep(false);
+      else if (Math.abs(y - turn) > (down ? 24 : 56)) setDeep(down);
+    });
+  }, []);
 
   const show = useCallback(() => {
     setBody(true);
@@ -177,7 +187,7 @@ export function Dock() {
               </Link>
             ))}
           </div>
-          <Link href="/sign-up" className="cf-dock-go" inert={!deep && !open}>
+          <Link href="/sign-up" className="cf-dock-go" inert={!open}>
             Start free
           </Link>
           <button

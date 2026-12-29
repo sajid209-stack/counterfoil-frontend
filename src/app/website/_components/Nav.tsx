@@ -551,6 +551,9 @@ export function Nav() {
           <Link href="/sign-in" className="cf-nv-in lg:hidden">
             Sign in
           </Link>
+          <LinkButton href="/sign-up" size="sm" className="lg:hidden!">
+            Start free
+          </LinkButton>
 
           <span aria-hidden className="cf-nv-prog">
             <span />

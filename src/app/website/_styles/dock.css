@@ -6,8 +6,8 @@
 .cf-dock-root :is(a, button) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .cf-dock-root :is(a, button):focus-visible { outline: 2px solid var(--cf-accent-text); outline-offset: -2px; }
 
-/* ── the capsule ── */
-.cf-dock { position: fixed; z-index: 62; left: 50%; bottom: var(--foot); display: flex; width: min(100% - 32px, 400px); height: 62px; align-items: stretch; padding: 5px; border-radius: 31px; background: #181715; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -12px rgb(0 0 0 / 0.75); transform: translate3d(-50%, 0, 0); transition: width var(--t-4) var(--sheet), height var(--t-4) var(--sheet), transform var(--t-4) var(--sheet), background-color var(--t-3) ease, box-shadow var(--t-3) ease; }
+/* ── the capsule: five equal slots at every width, and nothing else in it. Start free is at the top of the page and in the menu. ── */
+.cf-dock { position: fixed; z-index: 62; left: 50%; bottom: var(--foot); display: flex; width: min(100% - 32px, 400px); height: 62px; align-items: stretch; padding: 5px 6px; border-radius: 31px; background: #181715; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -12px rgb(0 0 0 / 0.75); transform: translate3d(-50%, 0, 0); transition: width var(--t-4) var(--sheet), height var(--t-4) var(--sheet), transform var(--t-4) var(--sheet), background-color var(--t-3) ease, box-shadow var(--t-3) ease; }
 .cf-dock-tabs { position: relative; display: grid; flex: 4 1 0; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: clip; transition: flex-grow var(--t-4) var(--sheet), opacity var(--t-2) ease; }
 .cf-dock-tabs > a, .cf-dock-more { position: relative; display: grid; grid-template-rows: 30px 1fr; justify-items: center; align-items: center; color: var(--cf-body); transition: color var(--t-3) ease; }
 .cf-dock-tabs > a > span, .cf-dock-more > span { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0; transition: opacity var(--t-3) ease, transform var(--t-4) var(--sheet); }
@@ -31,16 +31,12 @@
 .cf-dock-go { display: grid; flex: 0 0 auto; width: 0; place-items: center; overflow: hidden; border-radius: 26px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #11100f; background: #f3f1ec; opacity: 0; transition: width var(--t-4) var(--sheet), margin var(--t-4) var(--sheet), opacity var(--t-3) ease, transform var(--t-2) ease; }
 .cf-dock-go:active { transform: scale(0.96); }
 
-/* further down: names away, "Start free" in. The narrowest phones have no room for both and keep the names. */
-@media (min-width: 350px) {
-  [data-deep] .cf-dock { height: 56px; }
-  [data-deep] .cf-dock-go { width: 98px; margin-inline: 6px 2px; opacity: 1; }
-  [data-deep] .cf-dock-more { flex: 0 0 46px; }
-  [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) > span { opacity: 0; transform: translateY(8px); }
-  [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) svg { transform: translateY(8px); }
-  [data-deep] .cf-dock-more svg:nth-of-type(2) { transform: translateY(8px) rotate(-90deg) scale(0.6); }
-  [data-deep] .cf-dock-on > i, [data-deep] .cf-dock-more::before { width: 46px; height: 46px; margin-left: -23px; }
-}
+/* on the way down: five circles, 8px between them and 6px to the edge all round. One slot size, so nothing can drift. */
+[data-deep] .cf-dock { width: 274px; height: 58px; padding: 6px 2px; }
+[data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) > span { opacity: 0; transform: translateY(8px); }
+[data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) svg { transform: translateY(8px); }
+[data-deep] .cf-dock-more svg:nth-of-type(2) { transform: translateY(8px) rotate(-90deg) scale(0.6); }
+[data-deep] .cf-dock-on > i, [data-deep] .cf-dock-more::before { width: 46px; height: 46px; margin-left: -23px; }
 
 /* open: the capsule parts into the sheet's foot */
 .cf-dock-root[data-open] .cf-dock { width: 246px; height: 52px; padding: 0; background: rgb(24 23 21 / 0); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0), 0 0 0 0 rgb(0 0 0 / 0); }
