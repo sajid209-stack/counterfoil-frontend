@@ -18,6 +18,14 @@ Asked for: the way round at the foot of the screen, a menu that opens and closes
 - Closes by: the same button, the backdrop, Escape, the phone's Back where the browser has `CloseWatcher`, a drag past 28% of its height, or a flick over 0.45px/ms. A drag may start in the list when the list is at its top.
 - The page lock and the crowd's rest wait until the sheet has arrived; both cost a frame. Nothing is rendered before the first press.
 
+The last group is the app: Counterfoil Go, its App Store and Google Play badges (44px high, 40px below 340px), then Book a demo
+and Sign in as two equal buttons.
+
+## The first screen
+
+Words, the product screens, then Start free and See the live demo under them. Start free is also in the top row, so there is
+always one in view. No small print under the buttons.
+
 ## Three shapes for every page (`_styles/phone.css`, below 768px)
 - **Group**: a card of rows with hairlines. Every list, fact sheet, set of questions, role, step and comparison.
 - **Row**: cards you swipe, with dots (`Dots.tsx`). Office parts, Rails stops, the small things, plans, screens of a venue.

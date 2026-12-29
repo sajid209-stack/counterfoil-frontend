@@ -7,7 +7,6 @@ import { RATE, money } from "./market";
 /** Sentences that need more than a swapped word. */
 const SENTENCES: Record<string, string> = {
   // home
-  "Free to start. No cut of your tickets on a monthly plan.": "Free for 30 days. Flat plans, no per-booking surcharge.",
   "Cash, bKash, Bangla QR or card, in full or in part. It works out the change.": "Cash, card or Cash App Pay, in full or in part. It works out the change.",
   "Cash, cards, bKash and Bangla QR, part payments tracked.": "Cards through Stripe, cash and Cash App Pay, part payments tracked.",
   "Cards through Stripe, a card terminal, cash, and the local wallets where you operate, such as bKash and Bangla QR in Bangladesh. Prices, tax and change are worked in your currency.":

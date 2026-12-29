@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { Container, LinkButton, delay } from "../_components/ui";
-import { useSay } from "../_market/client";
 import { Magnetic } from "../_components/motion";
 import { next, view, WRITE } from "../_components/frame";
 import { Scene } from "./Scene";
@@ -10,7 +9,6 @@ import { damp, reduced, useGlide } from "./useScrollRaf";
 
 /** The office and the gate, on the stage of the arena. Each guest let in on the phone sends a ripple up the seats. */
 export function Hero() {
-  const say = useSay();
   const scene = useRef<HTMLDivElement>(null);
   /* The screens lean with the mouse, easing after it at the same speed on any display. */
   const at = useRef([0, 0]), now = useRef([0, 0]);
@@ -33,13 +31,16 @@ export function Hero() {
       }}
     >
       <Container className="cf-v2-hero-in">
-        <div className="cf-v2-hero-copy">
-          <h1 data-reveal className="cf-display">
-            Run the places that sell time.
-          </h1>
-          <p data-reveal style={delay(140)} className="cf-lead">
-            Sell tickets, sessions, courts and tours at the counter and online. Check guests in at the gate. Close the books by night.
-          </p>
+        {/* On a phone this box dissolves: words, then the screens, then the buttons. */}
+        <div className="cf-v2-hero-side">
+          <div className="cf-v2-hero-copy">
+            <h1 data-reveal className="cf-display">
+              Run the places that sell time.
+            </h1>
+            <p data-reveal style={delay(140)} className="cf-lead">
+              Sell tickets, sessions, courts and tours at the counter and online. Check guests in at the gate. Close the books by night.
+            </p>
+          </div>
           <div data-reveal style={delay(240)} className="cf-v2-hero-cta">
             <Magnetic>
               <LinkButton href="/sign-up">Start free</LinkButton>
@@ -48,9 +49,6 @@ export function Hero() {
               See the live demo
             </LinkButton>
           </div>
-          <p data-reveal style={delay(320)} className="cf-v2-hero-note">
-            {say("Free to start. No cut of your tickets on a monthly plan.")}
-          </p>
         </div>
         <div ref={scene} data-reveal style={delay(300)} className="cf-v2-scene">
           <Scene />

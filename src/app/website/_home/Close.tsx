@@ -68,7 +68,6 @@ export function Close() {
                   </button>
                 </div>
               </form>
-              <p className="cf-v2-close-note">{us ? "Free for 30 days." : "Free until you're ready."}</p>
             </div>
           </div>
 

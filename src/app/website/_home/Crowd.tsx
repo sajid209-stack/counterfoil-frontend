@@ -52,7 +52,7 @@ const above = (c: Box, fade: number): Shade => [0, c.y + 20, 0, c.y - fade];
 
 const STOPS: Stop[] = [
   {
-    sel: "#top", copy: ".cf-v2-hero-copy", dip: 0.9,
+    sel: "#top", copy: ".cf-v2-hero-side", dip: 0.9,
     hold: (y, h, H) => [y - H, y + H * 0.62],
     // The screens stand on the stage. Below 1024px they sit under the copy, and so does the arena.
     at: (b, { W, H }, c) => W < 1024
@@ -507,7 +507,9 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
     const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = stops.map(empty), copies = stops.map(empty);
     const measure = (el: HTMLElement | null, b: Box) => {
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      // `display: contents` has no box of its own (the hero on a phone): the words in it do.
+      if (!r.width && el.firstElementChild) r = el.firstElementChild.getBoundingClientRect();
       b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
     };
     const S = new Float32Array(8), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);

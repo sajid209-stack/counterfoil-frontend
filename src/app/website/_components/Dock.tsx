@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { BookOpen, Building2, CalendarPlus, Check, ChevronDown, Globe, House, Layers, LogIn, Scale, Store, Tag, type LucideIcon } from "lucide-react";
-import { MarketLink, useLocal, useMarket } from "../_market/client";
+import { BookOpen, Building2, Check, ChevronDown, Globe, House, Layers, Scale, Store, Tag, type LucideIcon } from "lucide-react";
+import { GetGo } from "../_home/GetGo";
+import { MarketLink, useLocal, useMarket, useSay } from "../_market/client";
 import { MARKETS, MARKET_COOKIE, MARKET_NAME, swap, type Market } from "../_market/market";
 import { view, watchScroll } from "./frame";
 import { scrollToTarget } from "./motion";
@@ -264,6 +265,7 @@ type Fold = "country" | "platform" | "solutions" | "resources" | "compare" | "co
 
 function Menu({ market, path, at, open, onGo }: { market: Market; path: string; at: string; open: boolean; onGo: () => void }) {
   const [fold, setFold] = useState<Fold | null>(null);
+  const say = useSay();
   const cases = useCases(market);
   const groups = useLocal(PLATFORM);
   const lists = useLocal({ RESOURCES, COMPARE, COMPANY });
@@ -356,17 +358,25 @@ function Menu({ market, path, at, open, onGo }: { market: Market; path: string; 
           </Item>
         </ul>
 
+        {/* The app, then the two ways to a person or an account. */}
         <ul className="cf-mn-set">
-          <li style={{ "--n": 7 } as CSSProperties}>
-            <button type="button" className="cf-mn-row" onClick={() => { onGo(); setTimeout(bookDemo, 60); }}>
-              <CalendarPlus aria-hidden size={21} strokeWidth={1.7} />
-              <span>Book a demo</span>
-            </button>
+          <li style={{ "--n": 7 } as CSSProperties} className="cf-mn-app">
+            <p>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon */}
+              <img src="/brand/icon/counterfoil-go-app-icon.svg" alt="" width={44} height={44} />
+              <span>
+                <b>Counterfoil Go</b>
+                <small>{say("Your till, on any device")}</small>
+              </span>
+            </p>
+            <GetGo still />
           </li>
-          <li style={{ "--n": 8 } as CSSProperties}>
-            <Link href="/sign-in" className="cf-mn-row" onClick={onGo}>
-              <LogIn aria-hidden size={21} strokeWidth={1.7} />
-              <span>Sign in</span>
+          <li style={{ "--n": 8 } as CSSProperties} className="cf-mn-two">
+            <button type="button" onClick={() => { onGo(); setTimeout(bookDemo, 60); }}>
+              Book a demo
+            </button>
+            <Link href="/sign-in" onClick={onGo}>
+              Sign in
             </Link>
           </li>
         </ul>

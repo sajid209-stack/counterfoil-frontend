@@ -27,12 +27,13 @@
   :root .cf-v2 main .cf-btn { height: 48px; border-radius: 12px; font-size: 16px; }
   :root .cf-v2 main .cf-btn-sm { height: 44px; font-size: 15px; }
   :root .cf-v2 :is(.cf-v2-hero-cta, .cf-end-head > div, .cf-end-on .cf-box > div) { display: flex; flex-wrap: wrap; gap: 10px; }
-  :root .cf-v2 :is(.cf-v2-hero-cta, .cf-end-head > div, .cf-end-on .cf-box > div, .cf-end-ask) > .cf-btn { flex: 1 1 auto; padding-inline: 14px; }
   :root .cf-v2 .cf-v2-hero-cta { margin-top: 28px; }
+  :root .cf-v2 .cf-v2-hero-note { max-width: none; margin-top: 16px; }
+  :root .cf-v2 :is(.cf-v2-hero-cta, .cf-end-head > div, .cf-end-on .cf-box > div, .cf-end-ask) > .cf-btn { flex: 1 1 auto; padding-inline: 14px; }
+  :root .cf-v2 .cf-v2-hero-cta:has(> :nth-child(4)) > .cf-btn { flex-basis: calc(50% - 5px); }
   :root .cf-v2 .cf-end-ask { gap: 10px; }
   :root .cf-v2 .cf-end-ask > span { width: 100%; margin: 0 0 6px; }
   :root .cf-v2 .cf-end-moves p .cf-btn { width: 100%; }
-  :root .cf-v2 .cf-v2-hero-note { max-width: none; margin-top: 16px; }
 
   /* ── choices: up to four in one tray, more in one row to swipe ── */
   :root .cf-v2 .cf-v2-kinds { flex-wrap: nowrap; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 14px; background: rgb(255 255 255 / 0.06); scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -224,7 +225,28 @@
   /* ── home ── */
   :root .cf-v2 .cf-v2-meter-seg { display: grid; width: 100%; }
   :root .cf-v2 .cf-v2-meter-seg button { min-width: 0; padding: 0; }
-  :root .cf-v2 .cf-v2-hero-in { padding-top: 124px; }
+  /* words, screens, then the two buttons under them: Start free is already in the top row, so the first screen shows the
+     product. The gate's phone hangs 64px below the screens, and the buttons clear it. */
+  /* the pause button and the plus read as one odd mark side by side */
+  :root .cf-v2 .cf-v2-trust-you svg { display: none; }
+  /* the ember page is one screen shorter, so its words come before a thumb wonders */
+  :root .cf-v2 .cf-v2-stub { height: 165vh; }
+  /* a photo credit is small print, but still a link */
+  :root .cf-v2 .cf-v2-venue-by { font-size: 12px; }
+  :root .cf-v2 .cf-v2-venue-by::after { content: ""; position: absolute; inset: -14px -16px; }
+  /* a route and its button: the words get the whole width */
+  :root .cf-v2 .cf-in-row:has(> :is(.cf-btn, button)) { grid-template-columns: minmax(0, 1fr); }
+  :root .cf-v2 .cf-in-row > :is(.cf-btn, button) { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 10px; }
+  /* the next page: its arrow sits by the label */
+  :root .cf-v2 .cf-end-next .cf-arrow { position: absolute; top: 39px; right: 20px; width: 26px; height: 26px; margin: 0; }
+  :root .cf-v2 .cf-end-next a:has(b) { gap: 28px; }
+  :root .cf-v2 .cf-try-bill ol { min-height: 98px; }
+  :root .cf-v2 .cf-in-pay .cf-v2-kinds:has(> :nth-child(4)) button { padding: 0 4px; font-size: clamp(13px, 3.7vw, 14px); letter-spacing: -0.02em; }
+  :root .cf-v2 .cf-v2-hero-in { gap: 0; padding-top: 112px; padding-bottom: 0; }
+  :root .cf-v2 .cf-v2-hero-side { display: contents; }
+  :root .cf-v2 .cf-v2-hero-copy { position: relative; z-index: 2; }
+  :root .cf-v2 .cf-v2-scene { margin-top: 40px; }
+  :root .cf-v2 .cf-v2-hero-side .cf-v2-hero-cta { position: relative; z-index: 2; order: 3; margin-top: 96px; }
   :root .cf-v2 .cf-v2-name .cf-btn { height: 48px; }
 
   /* the office: the day whole, the rest beside each other */
@@ -277,7 +299,7 @@
 
 /* the smallest phones: the hero's two buttons clear the dock */
 @media (max-width: 349px) {
-  :root .cf-v2 .cf-v2-hero-in { padding-top: 88px; }
+  :root .cf-v2 .cf-v2-hero-in { padding-top: 96px; }
   :root .cf-v2 .cf-v2-hero-in :is(h1, .cf-display) { font-size: 34px; }
   :root .cf-v2 .cf-v2-hero-cta > * { flex: 1 1 auto; }
   :root .cf-v2 .cf-v2-hero-cta .cf-btn { width: 100%; }

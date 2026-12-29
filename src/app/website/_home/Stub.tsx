@@ -32,9 +32,10 @@ export function Stub() {
     const s = s0 * Math.pow(s1 / s0, smooth(0, 0.46, p));
     path.current.setAttribute("transform", `translate(${vw / 2} ${vh / 2}) scale(${s.toFixed(4)}) translate(${-CX} ${-CY})`);
     const n = words.current.length;
+    const from = vw < 768 ? 0.27 : 0.36;   // the panel is shorter on a phone, and full sooner
     words.current.forEach((w, i) => {
       if (!w) return;
-      const k = smooth(0.36 + (i / n) * 0.32, 0.54 + (i / n) * 0.32, p);
+      const k = smooth(from + (i / n) * 0.32, from + 0.18 + (i / n) * 0.32, p);
       w.style.opacity = k.toFixed(3);
       w.style.transform = `translate3d(0, ${((1 - k) * 0.35).toFixed(3)}em, 0)`;
     });

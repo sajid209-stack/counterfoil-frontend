@@ -20498,3 +20498,6 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - The dock is five equal slots now, at every width; "Start free" left it for the top row (it squeezed the tabs under their own mark on 360px phones). It folds to circles on the way down and opens on the way up.
 
 - Website menus: one icon per meaning everywhere, matching Counterfoil OS where it has one, and a filled icon on the current dock tab. The Menu button is three lines that turn into the close cross. Map in `docs/website-v24.md`, "Icons"; the icons live in `siteMap.ts` and `Dock.tsx`.
+
+- Home hero: the small print under the buttons is gone in both countries (and under the closing form). On phones the order is words, screens, buttons; `.cf-v2-hero-side` dissolves there, and `Crowd.tsx` measures the words inside it. The phone menu carries Counterfoil Go with both store badges (`GetGo still`); the App Store one explains that Go runs in the browser until `APP_STORE` in `GetGo.tsx` has an address.
+- Phone fixes found in the same review: shorter ember page, full-width contact routes, larger tap area on photo credits, all four plan choices visible on 342px, less empty space in the payment example.

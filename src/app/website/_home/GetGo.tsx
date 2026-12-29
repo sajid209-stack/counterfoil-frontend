@@ -14,8 +14,9 @@ const apple = (
   <img src="/website/app-store-badge.svg" alt="" width={132} height={44} />
 );
 
-/** Get Counterfoil Go. Android goes to Google Play; on iPhone and iPad it runs in the browser until it is on the App Store. */
-export function GetGo() {
+/** Get Counterfoil Go. Android goes to Google Play; on iPhone and iPad it runs in the browser until it is on the App Store.
+ *  `still` is for the menu, which brings its own motion. */
+export function GetGo({ still = false }: { still?: boolean }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -38,7 +39,7 @@ export function GetGo() {
   }, [open]);
 
   return (
-    <div ref={box} data-reveal style={delay(180)} className="cf-v2-get">
+    <div ref={box} data-reveal={still ? undefined : ""} style={delay(180)} className="cf-v2-get">
       {APP_STORE ? (
         <a href={APP_STORE} target="_blank" rel="noopener noreferrer" aria-label="Download Counterfoil Go on the App Store">
           {apple}
