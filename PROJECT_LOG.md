@@ -20484,3 +20484,5 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - One shared frame clock replaces eleven separate scroll loops. Restyling per frame while scrolling fell from 35 ms to under 1 ms.
 - The particle background adapts to the device. Keyboard scrolling is smooth too. The cream strip at the page edge is gone.
 - All sections share one rhythm, spacing sits on a 4px scale, and transitions use six lengths. Spec: `docs/website-v22.md`.
+
+- Rails section: the marketplace card and the travelling label are dark, and 6 PM carries one ember outline through every step.

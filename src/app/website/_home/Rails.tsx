@@ -138,11 +138,11 @@ function Listing() {
   );
 }
 
-/** Someone else's site, so it is light: the one bright panel on the line. */
+/** Someone else's site: the browser bar says so. */
 function Buying() {
   const say = useSay();
   return (
-    <div className="cf-v2-rv cf-v2-rv-site" role="img" aria-label={say("A marketplace's own website: a buyer picks football at 6 PM and pays ৳1,500 while the slot is held")}>
+    <div className="cf-v2-rv" role="img" aria-label={say("A marketplace's own website: a buyer picks football at 6 PM and pays ৳1,500 while the slot is held")}>
       <p className="cf-v2-rv-bar">
         <i /> <i /> <i />
         <span>A marketplace&apos;s own site</span>
