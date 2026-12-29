@@ -35,6 +35,14 @@
 .cf-v2-crowd[data-on] { opacity: 0.999; }
 .cf-v2 > main, .cf-v2 > footer { position: relative; z-index: 1; opacity: 0.999; }
 
+/* an outline button on the moving background: smoked glass. The blur is a pane under `main` (Frost.tsx); the tint is here
+   and is dark enough to read on its own, wherever blur is missing. */
+.cf-v2-frost { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: 0; pointer-events: none; }
+.cf-v2-frost > i { position: absolute; overflow: hidden; opacity: 0; transition: opacity var(--t-5) ease; }
+.cf-v2-frost > i[data-on] { opacity: 1; }
+.cf-v2 main :is(.cf-v2-hero-cta, .cf-end-head, .cf-end-ask) .cf-btn-ghost { background: linear-gradient(rgb(62 59 55 / 0.5), rgb(36 34 31 / 0.5)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 10px 28px -12px rgb(0 0 0 / 0.7); }
+@media (hover: hover) { .cf-v2 main :is(.cf-v2-hero-cta, .cf-end-head, .cf-end-ask) .cf-btn-ghost:hover { background: linear-gradient(rgb(84 80 74 / 0.55), rgb(54 51 47 / 0.55)); } }
+
 /* shared sections (FAQ, demo) take v2's quieter heading: no label, no shimmer */
 .cf-v2 .cf-shine { background: none; color: inherit; animation: none; }
 .cf-v2 main .cf-eyebrow { display: none; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Frost } from "./Frost";
 import { ART } from "../_brand/_lib/art.mjs";
 import { DRAW, drop, next, READ, view as screen, watchScroll } from "../_components/frame";
 import { clamp, damp, reduced } from "./useScrollRaf";
@@ -595,5 +596,10 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
     };
   }, [page]);
 
-  return <canvas ref={ref} aria-hidden className="cf-v2-crowd" />;
+  return (
+    <>
+      <canvas ref={ref} aria-hidden className="cf-v2-crowd" />
+      <Frost />
+    </>
+  );
 }
