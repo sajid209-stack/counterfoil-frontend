@@ -20486,3 +20486,5 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - All sections share one rhythm, spacing sits on a 4px scale, and transitions use six lengths. Spec: `docs/website-v22.md`.
 
 - Rails section: the marketplace card and the travelling label are dark, and 6 PM carries one ember outline through every step.
+
+- Customer names are one line now: `_home/Trust.tsx` turns them round a wide drum, one at the front at a time, on the frame clock. Customers and examples share the line, so every example says "Example venue" under its name. Evenly spaced on screen (gaps checked from 360 to 2200), draggable, pausable, and Tab brings each customer to the front. The two rows and the gate are gone.

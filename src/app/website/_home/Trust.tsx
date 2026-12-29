@@ -2,22 +2,22 @@
 
 import { Pause, Play, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useMarket } from "../_market/client";
-import { Container, delay } from "../_components/ui";
+import { useMarket, useSay } from "../_market/client";
+import { Container } from "../_components/ui";
 import { drop, next, view, WRITE } from "../_components/frame";
-import { damp, reduced } from "./useScrollRaf";
+import { damp, reduced, smooth } from "./useScrollRaf";
 
 /* Real companies only: a name here tells visitors that company uses Counterfoil. `logo` is its own artwork in white, from
    /public/website/trust, with the size it is shown at. `beside` sets the name next to a logo that is only a symbol. `localTo`: known there only, so not shown elsewhere. */
-type Company = { name: string; href: string; logo?: { file: string; w: number; h: number }; beside?: true; localTo?: "bd" };
+type Company = { name: string; does: string; href: string; logo?: { file: string; w: number; h: number }; beside?: true; localTo?: "bd" };
 const COMPANIES: readonly Company[] = [
-  { name: "bKash", href: "https://www.bkash.com/", logo: { file: "bkash.svg", w: 122, h: 56 }, localTo: "bd" },
-  { name: "RYZE", href: "https://ryze.live/", logo: { file: "ryze.png", w: 65, h: 44 }, beside: true },
-  { name: "Turfly", href: "https://turfly.app/", logo: { file: "turfly.svg", w: 97, h: 45 } },
-  { name: "ArtPix", href: "https://artpix.limited/", logo: { file: "artpix.png", w: 50, h: 46 }, beside: true },
+  { name: "bKash", does: "Mobile payments", href: "https://www.bkash.com/", logo: { file: "bkash.svg", w: 122, h: 56 }, localTo: "bd" },
+  { name: "RYZE", does: "Mobile network", href: "https://ryze.live/", logo: { file: "ryze.png", w: 65, h: 44 }, beside: true },
+  { name: "Turfly", does: "Turf booking", href: "https://turfly.app/", logo: { file: "turfly.svg", w: 97, h: 45 } },
+  { name: "ArtPix", does: "3D art gallery", href: "https://artpix.limited/", logo: { file: "artpix.png", w: 50, h: 46 }, beside: true },
 ];
 
-/* Made up, to show the range. They keep their own row, and the row says so: never move one up among the customers. */
+/* Made up, to show the range. Each one says "Example venue" under its name for as long as it is on screen: never drop that. */
 const EXAMPLES: readonly { name: string; look: CSSProperties; mark: ReactNode }[] = [
   { name: "Dighi Lanes", look: { fontWeight: 700, letterSpacing: "-0.04em" }, mark: <><circle cx="12" cy="12" r="10" /><path d="M9 7.5v.01M13.5 6.5v.01M12.5 11v.01" strokeWidth="3" /></> },
   { name: "Shimul Courts", look: { fontWeight: 500 }, mark: <path d="M2 5h20v14H2zM12 5v14M2 9.5h4v5H2M22 9.5h-4v5h4" /> },
@@ -32,20 +32,32 @@ const EXAMPLES: readonly { name: string; look: CSSProperties; mark: ReactNode }[
 /** The same marks with American names. */
 const US_NAME = ["Tenpin Row", "Baseline Courts", "NORTH STAR", "Harborlight Boats", "blue shell pools", "Old Gate Walks", "Fretwork Studio", "QUILT HOUSE"];
 
-/** Where the gate stands along the rows. The same share is in `.cf-v2-trust` as `--gate`. */
-const GATE = 0.4;
-/** Pixels a second, at rest. */
-const SPEEDS = [38, 25];
+/** Names a second, at rest. */
+const PACE = 0.5;
+/** The same as `perspective` on the list in v2.css. */
+const DEPTH = 1500;
+/** A real name, then two examples, so a customer is always in view. */
+const order = <A, B>(real: readonly A[], eg: readonly B[]) => {
+  const out: ({ real: A } | { eg: B; i: number })[] = [];
+  let e = 0;
+  real.forEach((r, k) => {
+    out.push({ real: r });
+    for (const end = Math.round(((k + 1) * eg.length) / real.length); e < end; e++) out.push({ eg: eg[e], i: e });
+  });
+  return out;
+};
+const wrap = (v: number, n: number) => ((v % n) + n) % n;
+/** How far `a` is from `b` round the ring, the short way. */
+const apart = (a: number, b: number, n: number) => wrap(a - b + n / 2, n) - n / 2;
 
-type Row = { el: HTMLElement; track: HTMLElement; x: number; w: number; mids: number[]; push: number; wide: number };
-const wrap = (v: number, w: number) => (w ? ((v % w) + w) % w : 0);
-
-/** Who uses it. Names queue on the right, pass the gate and light up, the way guests are let in. Scrolling hurries the
- *  queue, and it can be dragged, paused or walked through with Tab. */
+/** Who uses it: one line of names round a wide drum that turns slowly towards you. Each name rests at the front, full size and
+ *  lit, and the turn never quite stops, so nothing starts or lands with a jerk. It can be spun by hand, paused, or walked
+ *  through with Tab. Scrolling turns it a little faster. */
 export function Trust() {
   const us = useMarket() === "us";
-  const box = useRef<HTMLDivElement>(null);
-  const gate = useRef<HTMLSpanElement>(null);
+  const say = useSay();
+  const stage = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLSpanElement>(null);
   const [paused, setPaused] = useState(false);
   const stop = useRef(false);
   useEffect(() => {
@@ -53,166 +65,152 @@ export function Trust() {
   }, [paused]);
 
   useEffect(() => {
-    const root = box.current;
-    if (!root || reduced()) return;
-    const rows: Row[] = [...root.querySelectorAll<HTMLElement>(".cf-v2-rail")].map((el) => ({ el, track: el.firstElementChild as HTMLElement, x: 0, w: 0, mids: [], push: 0, wide: 0 }));
-    const measure = () => {
-      for (const r of rows) {
-        const group = r.track.firstElementChild as HTMLElement;
-        r.w = group.offsetWidth;
-        r.wide = r.el.clientWidth;
-        r.mids = [...group.children].map((li) => (li as HTMLElement).offsetLeft + (li as HTMLElement).offsetWidth / 2);
-      }
-    };
-    measure();
-    const size = new ResizeObserver(measure);
-    rows.forEach((r) => size.observe(r.track.firstElementChild as HTMLElement));
+    const box = stage.current;
+    if (!box || reduced()) return;
+    const items = [...box.querySelectorAll<HTMLElement>("li")], n = items.length;
+    let R = 1, pitch = 1, edge = 1;   // the drum's radius, the space between two names, and where a name is gone
+    let u = 0, push = 0, pace = 1, y = scrollY, on = false, over = false, aim: number | null = null;
+    let held: { id: number; from: number; at: number; moved: boolean } | null = null;
 
-    let pace = 1, hit = 0, y = scrollY, lit = "", on = false;
-    let held: { row: Row; id: number; from: number; at: number; moved: boolean } | null = null;
-    const run = (_: number, dt: number) => {
-      const hurry = Math.min(5, Math.abs(view.y - y) / dt / 420);
-      y = view.y;
-      const still = stop.current || !!root.querySelector(".cf-v2-rail:hover, .cf-v2-rail :focus-visible");
-      pace = damp(pace, still ? 0 : 1 + hurry, still ? 9 : 3.5, dt);
-      hit = damp(hit, 0, 3.2, dt);
-      rows.forEach((r, i) => {
-        if (held?.row === r && held.moved) return;
-        r.push = damp(r.push, 0, 3, dt);
-        const step = (SPEEDS[i] * pace + r.push) * dt;
-        const line = r.wide * GATE;
-        for (const m of r.mids) {
-          const d = wrap(m - r.x - line, r.w);
-          if (step > 0 && d < step) hit = 1;
+    const place = () => {
+      items.forEach((li, i) => {
+        const d = apart(i, u, n), x = d * pitch, far = Math.abs(x), a = x / R;
+        // Out of sight, not taken away: Tab and screen readers still find every name.
+        if (far > edge) {
+          if (li.style.opacity !== "0") li.style.cssText = "opacity: 0; pointer-events: none; transform: translate(-50%, -50%)";
+          return;
         }
-        r.x = wrap(r.x + step, r.w);
-        r.track.style.transform = `translate3d(${-r.x.toFixed(2)}px, 0, 0)`;
+        li.style.pointerEvents = "";
+        const near = smooth(0, 1, 1 - Math.abs(d));
+        const z = (Math.cos(a) - 1) * R;
+        // Evenly spaced as seen, whatever the depth, so two names never touch. Turned only half as far as the drum, so a name can be read for as long as it can be seen.
+        li.style.transform = `translate(-50%, -50%) translate3d(${(x * (1 - z / DEPTH)).toFixed(2)}px, ${((Math.cos(a) - 1) * 26).toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${(a * 0.55).toFixed(4)}rad)`;
+        li.style.opacity = ((0.64 + 0.36 * near) * (1 - smooth(edge - 110, edge, far))).toFixed(3);
       });
-      if (lit !== (lit = hit.toFixed(2))) gate.current?.style.setProperty("--hit", lit);
+      if (glow.current) glow.current.style.opacity = (0.35 + 0.65 * smooth(0.5, 1, 1 - Math.abs(u - Math.round(u)))).toFixed(3);
+    };
+    const fit = () => {
+      const w = box.clientWidth;
+      pitch = w < 640 ? 218 : w < 1024 ? 260 : 312;
+      R = Math.max(w * 0.8, 330);
+      edge = w / 2 + (w < 1024 ? 90 : -40);
+      next(WRITE, place);
+    };
+    const run = (_: number, dt: number) => {
+      const hurry = Math.min(2, Math.abs(view.y - y) / dt / 900);
+      y = view.y;
+      if (!held?.moved) {
+        pace = damp(pace, stop.current || over || aim !== null ? 0 : 1 + hurry, 4, dt);
+        push = damp(push, 0, 2.6, dt);
+        if (aim !== null) u += apart(aim, u, n) * (1 - Math.exp(-7 * dt));
+        // Slowest with a name at the front, quickest between two.
+        else u += (PACE * pace * (0.3 + 0.7 * (1 - Math.cos(u * Math.PI * 2))) + push) * dt;
+        u = wrap(u, n);
+      }
+      place();
       if (on) next(WRITE, run);
     };
 
-    const rowOf = (t: EventTarget | null) => rows.find((r) => r.el.contains(t as Node));
     const down = (e: PointerEvent) => {
-      const row = rowOf(e.target);
-      if (row && e.button === 0) held = { row, id: e.pointerId, from: e.clientX, at: e.timeStamp, moved: false };
+      if (e.button === 0) held = { id: e.pointerId, from: e.clientX, at: e.timeStamp, moved: false };
     };
     const move = (e: PointerEvent) => {
       if (!held || e.pointerId !== held.id) return;
       const dx = held.from - e.clientX;
       if (!held.moved && Math.abs(dx) < 6) return;
-      if (!held.moved) held.row.el.setPointerCapture(e.pointerId);
-      const dt = Math.max(1, e.timeStamp - held.at) / 1000;
-      const { row } = held;
-      row.push = Math.max(-1400, Math.min(1400, dx / dt));
-      row.x = wrap(row.x + dx, row.w);
-      row.track.style.transform = `translate3d(${-row.x.toFixed(2)}px, 0, 0)`;
+      if (!held.moved) box.setPointerCapture(e.pointerId);
+      const turn = dx / pitch, dt = Math.max(1, e.timeStamp - held.at) / 1000;
+      push = Math.max(-5, Math.min(5, push * 0.5 + (turn / dt) * 0.5));
+      u = wrap(u + turn, n);
+      aim = null;
       held = { ...held, from: e.clientX, at: e.timeStamp, moved: true };
     };
     let dragged = false;
     const up = (e: PointerEvent) => {
       if (!held || e.pointerId !== held.id) return;
       dragged = held.moved;
-      if (e.timeStamp - held.at > 90) held.row.push = 0;
+      if (e.timeStamp - held.at > 90) push = 0;
       held = null;
       setTimeout(() => (dragged = false));
     };
     const click = (e: MouseEvent) => dragged && e.preventDefault();
-    /* Tab brings the name you are on to just past the gate, where it is lit. */
+    const enter = (e: PointerEvent) => void (over = e.pointerType === "mouse");
+    const leave = () => void (over = false);
+    /* Tab brings the name you are on to the front. */
     const focus = (e: FocusEvent) => {
-      const t = e.target as HTMLElement, row = rowOf(t);
-      if (!row || !t.matches(":focus-visible")) return;
-      const li = t.closest("li")!;
-      row.x = wrap(li.offsetLeft - row.el.clientWidth * 0.12, row.w);
-      row.push = 0;
-      row.track.style.transform = `translate3d(${-row.x.toFixed(2)}px, 0, 0)`;
+      const t = e.target as HTMLElement;
+      if (t.matches(":focus-visible")) aim = items.indexOf(t.closest("li")!);
     };
-    root.addEventListener("pointerdown", down);
-    root.addEventListener("pointermove", move);
-    root.addEventListener("pointerup", up);
-    root.addEventListener("pointercancel", up);
-    root.addEventListener("click", click, true);
-    root.addEventListener("focusin", focus);
+    const blur = () => void (aim = null);
+    const hear: [string, (e: never) => void][] = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up], ["pointerenter", enter], ["pointerleave", leave], ["focusin", focus], ["focusout", blur]];
+    hear.forEach(([type, f]) => box.addEventListener(type, f as EventListener));
+    box.addEventListener("click", click, true);
 
+    const size = new ResizeObserver(fit);
+    size.observe(box);
     const seen = new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       y = scrollY;
       if (on) next(WRITE, run);
     });
-    seen.observe(root);
+    seen.observe(box);
     return () => {
       on = false;
       drop(WRITE, run);
+      drop(WRITE, place);
       seen.disconnect();
       size.disconnect();
-      root.removeEventListener("pointerdown", down);
-      root.removeEventListener("pointermove", move);
-      root.removeEventListener("pointerup", up);
-      root.removeEventListener("pointercancel", up);
-      root.removeEventListener("click", click, true);
-      root.removeEventListener("focusin", focus);
+      hear.forEach(([type, f]) => box.removeEventListener(type, f as EventListener));
+      box.removeEventListener("click", click, true);
     };
   }, []);
-
-  const customers = (copy: boolean) =>
-    COMPANIES.filter((c) => !us || !c.localTo).map((c) => (
-      <li key={c.name}>
-        <a href={c.href} target="_blank" rel="noopener noreferrer" draggable={false} tabIndex={copy ? -1 : undefined}>
-          {c.logo && (
-            // eslint-disable-next-line @next/next/no-img-element -- small one-colour files
-            <img src={`/website/trust/${c.logo.file}`} alt={c.beside ? "" : c.name} width={c.logo.w} height={c.logo.h} draggable={false} />
-          )}
-          {(!c.logo || c.beside) && c.name}
-        </a>
-      </li>
-    ));
-  const examples = () =>
-    EXAMPLES.map((v, i) => (
-      <li key={v.name}>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          {v.mark}
-        </svg>
-        <span style={v.look}>{us ? US_NAME[i] : v.name}</span>
-      </li>
-    ));
 
   return (
     <section aria-labelledby="v2-trust" className="cf-v2-trust">
       <Container>
-        <div ref={box} className="cf-v2-trust-in">
-          <div data-reveal className="cf-v2-trust-say">
-            <h2 id="v2-trust">They run on Counterfoil.</h2>
-            <button type="button" className="cf-v2-trust-stop" aria-label={paused ? "Play the moving names" : "Pause the moving names"} onClick={() => setPaused(!paused)}>
-              {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-            </button>
-          </div>
-          <Rail>{customers}</Rail>
-          <div data-reveal style={delay(80)} className="cf-v2-trust-say">
-            <p id="v2-trust-eg">Example venues</p>
-            <a href="#start" className="cf-v2-trust-you">
-              <Plus size={16} aria-hidden /> Add yours
-            </a>
-          </div>
-          <Rail small label="v2-trust-eg">
-            {examples}
-          </Rail>
-          <span aria-hidden className="cf-v2-trust-gate">
-            <span ref={gate} />
-          </span>
+        <div data-reveal className="cf-v2-trust-say">
+          <h2 id="v2-trust">They run on Counterfoil.</h2>
+          <button type="button" className="cf-v2-trust-stop" aria-label={paused ? "Play the moving names" : "Pause the moving names"} onClick={() => setPaused(!paused)}>
+            {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+          </button>
+          <a href="#start" className="cf-v2-trust-you">
+            <Plus size={16} aria-hidden /> Add yours
+          </a>
         </div>
       </Container>
-    </section>
-  );
-}
-
-/** One row, twice over so it never runs out. The second copy is only for the eye. */
-function Rail({ children, small, label = "v2-trust" }: { children: (copy: boolean) => ReactNode; small?: boolean; label?: string }) {
-  return (
-    <div className="cf-v2-rail" data-small={small || undefined}>
-      <div>
-        <ul aria-labelledby={label}>{children(false)}</ul>
-        <ul aria-hidden>{children(true)}</ul>
+      <div ref={stage} className="cf-v2-drum">
+        <span aria-hidden className="cf-v2-drum-edge">
+          <span ref={glow} />
+        </span>
+        <ul aria-labelledby="v2-trust">
+          {order(COMPANIES.filter((c) => !us || !c.localTo), EXAMPLES).map((x, i) => (
+            <li key={"real" in x ? x.real.name : x.eg.name} style={{ ["--i" as string]: i }}>
+              {"real" in x ? (
+                <a href={x.real.href} target="_blank" rel="noopener noreferrer" draggable={false}>
+                  <span>
+                    {x.real.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element -- small one-colour files
+                      <img src={`/website/trust/${x.real.logo.file}`} alt={x.real.beside ? "" : x.real.name} width={x.real.logo.w} height={x.real.logo.h} draggable={false} />
+                    )}
+                    {(!x.real.logo || x.real.beside) && x.real.name}
+                  </span>
+                  <small>{say(x.real.does)}</small>
+                </a>
+              ) : (
+                <>
+                  <span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      {x.eg.mark}
+                    </svg>
+                    <span style={x.eg.look}>{us ? US_NAME[x.i] : x.eg.name}</span>
+                  </span>
+                  <small>Example venue</small>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </section>
   );
 }

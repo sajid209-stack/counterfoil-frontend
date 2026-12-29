@@ -123,44 +123,34 @@
 
 /* ── venues: a strip of photos, one open at a time ── */
 /* ── who uses it ── */
-.cf-v2-trust { --gate: 40%; position: relative; padding: var(--s-sec) 0 0; }
-.cf-v2-trust-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
-.cf-v2-trust-say { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; font-size: 15px; color: var(--cf-body); }
+.cf-v2-trust { position: relative; padding: var(--s-sec) 0 0; overflow-x: clip; }
+.cf-v2-trust-say { display: flex; align-items: center; min-height: 44px; font-size: 16px; white-space: nowrap; }
 .cf-v2-trust-say h2 { font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; color: var(--cf-fg); }
-.cf-v2-trust-stop { display: grid; width: 44px; height: 44px; margin-right: -14px; place-items: center; border-radius: 50%; color: var(--cf-faint); transition: color var(--t-3) var(--cf-ease); }
+.cf-v2-trust-stop { display: grid; width: 44px; height: 44px; margin-left: 4px; place-items: center; border-radius: 50%; color: var(--cf-faint); transition: color var(--t-3) var(--cf-ease); }
 .cf-v2-trust-stop svg { fill: currentColor; stroke-width: 1; }
 .cf-v2-trust-stop:hover { color: var(--cf-fg); }
-.cf-v2-trust-you { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-weight: 500; color: var(--cf-fg); }
+.cf-v2-trust-you { display: inline-flex; min-height: 44px; margin-left: auto; align-items: center; gap: 8px; font-weight: 500; color: var(--cf-fg); }
 .cf-v2-trust-you svg { color: var(--cf-accent); transition: transform var(--t-3) var(--cf-ease); }
 .cf-v2-trust-you:hover svg { transform: rotate(90deg); }
-/* Names wait dim on the right, flare at the gate and stay lit past it. The light is a mask that never moves; the row does. */
-.cf-v2-rail { container-type: inline-size; height: 104px; overflow: clip; touch-action: pan-y; cursor: grab; user-select: none; color: var(--cf-fg); -webkit-mask-image: var(--lit); mask-image: var(--lit); --lit: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.86) 12%, #000 calc(var(--gate) - 1px), rgb(0 0 0 / 0.44) calc(var(--gate) + 1px), rgb(0 0 0 / 0.44) 84%, transparent); }
-.cf-v2-rail:active { cursor: grabbing; }
-.cf-v2-rail > div { display: flex; width: max-content; height: 100%; }
-.cf-v2-rail ul { position: relative; display: flex; flex-shrink: 0; min-width: 100cqw; align-items: center; justify-content: space-around; }
-.cf-v2-rail li { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 0 32px; font-size: 36px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
-.cf-v2-rail li a { display: inline-flex; min-height: 64px; align-items: center; gap: 12px; }
-.cf-v2-rail li img { flex-shrink: 0; }
-.cf-v2-rail[data-small] { height: 72px; }
-.cf-v2-rail[data-small] li { gap: 10px; padding: 0 28px; font-size: 21px; font-weight: 500; }
-.cf-v2-trust-gate { position: absolute; z-index: 1; left: var(--gate); top: 44px; bottom: 0; width: 0; pointer-events: none; }
-.cf-v2-trust-gate > span { --hit: 0; position: absolute; inset: 0 -1px; width: 2px; background: linear-gradient(transparent, var(--cf-accent) 18%, var(--cf-accent) 82%, transparent); opacity: calc(0.55 + var(--hit) * 0.45); }
-.cf-v2-trust-gate > span::before { content: ""; position: absolute; inset: 0 -46px; background: radial-gradient(closest-side, rgb(249 74 0 / 0.5), transparent); opacity: calc(0.3 + var(--hit) * 0.7); }
-/* The words sit over the words' columns and the queue over the screen's, as in every other section. */
-@media (min-width: 1024px) {
-  .cf-v2-trust-in { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; column-gap: var(--grid-gap); }
-  .cf-v2-trust-say { grid-column: 1 / span 4; justify-content: flex-start; }
-  .cf-v2-rail { grid-column: 5 / -1; }
-  .cf-v2-trust-gate { grid-column: 5 / -1; left: var(--gate); top: 0; }
-}
-@media (max-width: 1023px) {
-  .cf-v2-rail { height: 84px; margin-bottom: 12px; }
-  .cf-v2-rail[data-small] { height: 60px; margin: 0; }
-}
-@media (max-width: 639px) {
-  .cf-v2-rail li { padding: 0 26px; font-size: 28px; }
-  .cf-v2-rail[data-small] li { padding: 0 20px; font-size: 19px; }
-}
+/* The drum. Trust.tsx turns it; until then the names stand in a straight line from the middle. */
+.cf-v2-drum { position: relative; width: var(--grid-w); height: 200px; margin: 0 auto; touch-action: pan-y; cursor: grab; user-select: none; color: var(--cf-fg); }
+.cf-v2-drum ul { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 46%; }
+.cf-v2-drum:active { cursor: grabbing; }
+.cf-v2-drum li { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) translateX(calc(var(--i) * 312px)); will-change: transform, opacity; backface-visibility: hidden; text-align: center; white-space: nowrap; font-size: 38px; font-weight: 600; letter-spacing: -0.03em; }
+.cf-v2-drum li > a { display: block; border-radius: 12px; }
+.cf-v2-drum li > span, .cf-v2-drum li > a > span { display: flex; height: 64px; align-items: center; justify-content: center; gap: 12px; }
+.cf-v2-drum li > span { font-size: 30px; font-weight: 500; }
+.cf-v2-drum li :is(img, svg) { flex-shrink: 0; }
+.cf-v2-drum li svg { width: 1.15em; height: 1.15em; }
+.cf-v2-drum li small { display: block; font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0; color: #b5b1a8; }
+/* The near edge of the drum: a hairline curve, warm where a name comes to rest. */
+.cf-v2-drum-edge { position: absolute; inset: 0 0 -48px; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); }
+.cf-v2-drum-edge::before, .cf-v2-drum-edge > span::before { content: ""; position: absolute; left: -4%; right: -4%; bottom: 64px; height: 96px; border-radius: 50%; border-bottom: 1px solid rgb(255 255 255 / 0.2); }
+.cf-v2-drum-edge > span { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 36%, #000 50%, transparent 64%); mask-image: linear-gradient(90deg, transparent 36%, #000 50%, transparent 64%); }
+.cf-v2-drum-edge > span::before { border-bottom: 2px solid var(--cf-accent); }
+.cf-v2-drum-edge > span::after { content: ""; position: absolute; left: 50%; bottom: 25px; width: 420px; height: 80px; translate: -50% 0; background: radial-gradient(closest-side, rgb(249 74 0 / 0.34), transparent); }
+@media (max-width: 1023px) { .cf-v2-drum { width: 100%; height: 176px; } .cf-v2-drum li { font-size: 32px; transform: translate(-50%, -50%) translateX(calc(var(--i) * 260px)); } .cf-v2-drum li > span { font-size: 26px; } }
+@media (max-width: 639px) { .cf-v2-trust-say h2 { font-size: 18px; } .cf-v2-trust-say { font-size: 15px; } .cf-v2-drum li { font-size: 28px; transform: translate(-50%, -50%) translateX(calc(var(--i) * 218px)); } .cf-v2-drum li > span { font-size: 23px; } .cf-v2-drum li img { scale: 0.86; } }
 
 .cf-v2-venues { position: relative; padding: var(--s-sec) 0; scroll-margin-top: 80px; }
 .cf-v2-venues ul { display: flex; gap: 12px; margin: 40px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; scrollbar-width: none; }
@@ -591,11 +581,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-v2.cf-ready [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
   .cf-v2-venues ul[data-playing] li[data-on] .cf-v2-venue-item::before { transition: none; }
-  .cf-v2-rail, .cf-v2-rail[data-small] { height: auto; padding: 12px 0; mask-image: none; -webkit-mask-image: none; cursor: auto; }
-  .cf-v2-rail > div { width: 100cqw; }
-  .cf-v2-rail ul { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-start; gap: 12px 0; }
-  .cf-v2-rail li, .cf-v2-rail[data-small] li { padding: 0 48px 0 0; }
-  .cf-v2-rail ul[aria-hidden], .cf-v2-trust-gate, .cf-v2-trust-stop { display: none; }
+  .cf-v2-drum { height: auto; padding-top: 24px; cursor: auto; }
+  .cf-v2-drum ul { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 48px; padding-inline: 20px; }
+  .cf-v2-drum li { position: static; transform: none; }
+  .cf-v2-drum-edge, .cf-v2-trust-stop { display: none; }
   .cf-v2-os-told { display: none; }
   .cf-v2-os-row p[data-fresh], .cf-v2-os-ask, .cf-v2-os-pill, .cf-v2-os-list li[data-fresh] { animation: none; }
   .cf-v2-os-bars span i { transition: none; }
