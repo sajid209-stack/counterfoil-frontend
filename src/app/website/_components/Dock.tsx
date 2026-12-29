@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { BookOpen, Building2, CalendarPlus, Check, ChevronDown, Ellipsis, Globe, House, LayoutGrid, LogIn, MapPin, Scale, Tag, X, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, CalendarPlus, Check, ChevronDown, Globe, House, Layers, LogIn, Scale, Store, Tag, type LucideIcon } from "lucide-react";
 import { MarketLink, useLocal, useMarket } from "../_market/client";
 import { MARKETS, MARKET_COOKIE, MARKET_NAME, swap, type Market } from "../_market/market";
 import { view, watchScroll } from "./frame";
@@ -18,11 +18,48 @@ import "../_styles/dock.css";
    pill and a round close, so the button that opened the menu is the button that closes it. It lives in the market's layout,
    so it stays put while pages change and the ember mark glides to the new tab. Spec: docs/website-v24.md */
 
-const TABS: { label: string; path: string; icon: LucideIcon }[] = [
-  { label: "Home", path: "", icon: House },
-  { label: "Platform", path: "/platform", icon: LayoutGrid },
-  { label: "Solutions", path: "/solutions", icon: MapPin },
-  { label: "Pricing", path: "/pricing", icon: Tag },
+/* The tab you are on wears its icon filled in. The icon set has outlines only, so these four are filled on its own shapes and
+   grid; `cut` is drawn in the mark's ember, as the hole in the fill. */
+const TABS: { label: string; path: string; icon: LucideIcon; solid: ReactNode }[] = [
+  {
+    label: "Home", path: "", icon: House,
+    solid: (
+      <>
+        <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <path className="cut" d="M10 20.4V15a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5.4z" />
+      </>
+    ),
+  },
+  {
+    label: "Platform", path: "/platform", icon: Layers,
+    solid: (
+      <>
+        <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+        <path fill="none" d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+        <path fill="none" d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+      </>
+    ),
+  },
+  {
+    label: "Solutions", path: "/solutions", icon: Store,
+    solid: (
+      <>
+        <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05z" />
+        <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" />
+        <path className="cut" fill="none" d="M20.2 12.4a4 4 0 0 1-3.2-.6 4.4 4.4 0 0 1-5 0 4.4 4.4 0 0 1-5 0 4 4 0 0 1-3.2.6" />
+        <path className="cut" d="M10 20.6v-3.4a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8v3.4z" />
+      </>
+    ),
+  },
+  {
+    label: "Pricing", path: "/pricing", icon: Tag,
+    solid: (
+      <>
+        <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+        <circle className="cut" cx="7.6" cy="7.6" r=".9" />
+      </>
+    ),
+  },
 ];
 const MORE = TABS.length;
 const MOVE = 440;
@@ -182,7 +219,12 @@ export function Dock() {
                   } else setPress({ from: path, tab: i });
                 }}
               >
-                <t.icon aria-hidden size={22} strokeWidth={1.8} />
+                <i aria-hidden>
+                  <t.icon size={22} strokeWidth={1.8} />
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    {t.solid}
+                  </svg>
+                </i>
                 <span>{t.label}</span>
               </Link>
             ))}
@@ -202,8 +244,12 @@ export function Dock() {
             onPointerDown={() => setBody(true)}
             onClick={() => (open ? close() : show())}
           >
-            <Ellipsis aria-hidden size={24} strokeWidth={2} />
-            <X aria-hidden size={22} strokeWidth={1.9} />
+            {/* Three lines, which the open menu turns into the close cross. */}
+            <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 5h16" />
+              <path d="M4 12h16" />
+              <path d="M4 19h16" />
+            </svg>
             <span aria-hidden>Menu</span>
           </button>
         </nav>
@@ -273,7 +319,7 @@ function Menu({ market, path, at, open, onGo }: { market: Market; path: string; 
         </ul>
 
         <ul className="cf-mn-set">
-          <Item n={1} icon={LayoutGrid} label="Platform" href="/website/platform" on={at === "/platform"} within={at.startsWith("/platform/")} onGo={onGo} {...fp("platform")}>
+          <Item n={1} icon={Layers} label="Platform" href="/website/platform" on={at === "/platform"} within={at.startsWith("/platform/")} onGo={onGo} {...fp("platform")}>
             <ul className="cf-mn-tiles">
               {[...groups, rails].flatMap((g) => g.items.filter((i) => i.href)).map((i) => (
                 <li key={i.title}>
@@ -285,7 +331,7 @@ function Menu({ market, path, at, open, onGo }: { market: Market; path: string; 
               ))}
             </ul>
           </Item>
-          <Item n={2} icon={MapPin} label="Solutions" href="/website/solutions" on={at === "/solutions"} within={at.startsWith("/solutions/")} onGo={onGo} {...fp("solutions")}>
+          <Item n={2} icon={Store} label="Solutions" href="/website/solutions" on={at === "/solutions"} within={at.startsWith("/solutions/")} onGo={onGo} {...fp("solutions")}>
             <ul className="cf-mn-venues">
               {cases.map((u) => (
                 <li key={u.id}>
@@ -382,6 +428,7 @@ function Names({ items, at, onGo }: { items: LinkItem[]; at: string; onGo: () =>
       {items.filter((i) => i.href).map((i) => (
         <li key={i.title}>
           <MenuLink href={i.href!} current={`/website${at}` === i.href} onGo={onGo}>
+            {i.icon && <i.icon aria-hidden size={19} strokeWidth={1.7} />}
             {i.title}
           </MenuLink>
         </li>

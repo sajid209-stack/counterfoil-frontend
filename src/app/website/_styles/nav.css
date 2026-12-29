@@ -376,8 +376,9 @@ a.cf-nv-row:focus-visible .cf-nv-ico {
 }
 
 /* Below 1024px: the logo, Sign in and Start free, at the top of the page and gone with it. The menu is the dock. */
-.cf-nv-in { display: flex; min-height: 44px; margin-left: auto; align-items: center; font-size: 15px; font-weight: 500; color: var(--cf-body); }
+.cf-nv-in { display: none; min-height: 44px; margin-left: auto; align-items: center; font-size: 15px; font-weight: 500; color: var(--cf-body); }
 @media (max-width: 1023px) {
+  .cf-nv-in { display: flex; }
   .cf-nv { position: relative; }
   .cf-nv .cf-nv-inner { transform: none; }
   .cf-nv .cf-nv-bar { max-width: none; height: 64px; margin-top: 4px; padding: 0 20px; gap: 16px; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }

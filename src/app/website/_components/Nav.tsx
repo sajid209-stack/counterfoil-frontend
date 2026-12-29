@@ -266,7 +266,7 @@ function ListPanel({ items, onGo }: { items: LinkItem[]; onGo: () => void }) {
     <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5">
       {items.map((it) => (
         <li key={it.title}>
-          <Entry item={it} onGo={onGo} />
+          <Entry item={it} icon={it.icon} onGo={onGo} />
         </li>
       ))}
     </ul>

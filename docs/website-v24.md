@@ -26,3 +26,11 @@ Asked for: the way round at the foot of the screen, a menu that opens and closes
 - Footer: one line per column until opened, with room under it for the dock.
 
 Home went from 16,726 to about 12,200px at 390 wide; Payments 7,812 to 6,077; Solutions 3,391 to 2,117.
+
+## Icons
+One set (lucide, the one Counterfoil OS uses), one meaning each, on every menu.
+- **Dock**: Home house, Platform layers (parts on one base; four squares read as "apps"), Solutions storefront (a kind of business; a pin reads as "location"), Pricing tag, Menu three lines (three dots mean "more options"). The three lines turn into the close cross.
+- The tab you are on is filled in, drawn on the outline's own shape.
+- **Same as the OS**: Memberships badge, Analytics columns, Sequences workflow, Rails waypoints, Pricing tag, Calendar.
+- **Changed because it was used twice or said something else**: online sales (globe is Country), register, check-in (a QR code), access control (a person and a lock, it is roles), discounts (a coupon), integrations (plug), play zones (gamepad, was sparkles), courts (ball, was a trophy).
+- Resources and Company rows have icons; Compare rows do not, because they are other companies' names.

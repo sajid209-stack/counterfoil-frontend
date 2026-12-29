@@ -12,6 +12,13 @@
 .cf-dock-tabs > a, .cf-dock-more { position: relative; display: grid; grid-template-rows: 30px 1fr; justify-items: center; align-items: center; color: var(--cf-body); transition: color var(--t-3) ease; }
 .cf-dock-tabs > a > span, .cf-dock-more > span { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0; transition: opacity var(--t-3) ease, transform var(--t-4) var(--sheet); }
 .cf-dock svg { transition: transform var(--t-4) var(--sheet), opacity var(--t-3) ease; }
+.cf-dock-tabs > a > i { display: grid; }
+.cf-dock-tabs > a > i > svg { grid-area: 1 / 1; }
+/* outline to filled, as the mark arrives */
+.cf-dock-tabs > a svg + svg, .cf-dock-tabs > a[data-on] svg:first-child { opacity: 0; }
+.cf-dock-tabs > a[data-on] svg + svg { opacity: 1; }
+.cf-dock-tabs .cut { stroke: var(--cf-accent); }
+.cf-dock-tabs .cut:not([fill]) { fill: var(--cf-accent); }
 .cf-dock-tabs > a:active svg { transform: scale(0.88); transition-duration: var(--t-1); }
 .cf-dock [data-on] { color: #fff; }
 /* the ember mark: where you are */
@@ -25,8 +32,7 @@
 .cf-dock-more::before { z-index: -1; opacity: 0; transform: scale(0.6); }
 .cf-dock-more[data-on]::before { opacity: 1; transform: none; }
 .cf-dock-more { isolation: isolate; }
-.cf-dock-more svg { grid-area: 1 / 1; }
-.cf-dock-more svg:nth-of-type(2) { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.cf-dock-more path { transform-origin: 12px 12px; transition: transform var(--t-4) var(--sheet), opacity var(--t-2) ease; }
 
 .cf-dock-go { display: grid; flex: 0 0 auto; width: 0; place-items: center; overflow: hidden; border-radius: 26px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #11100f; background: #f3f1ec; opacity: 0; transition: width var(--t-4) var(--sheet), margin var(--t-4) var(--sheet), opacity var(--t-3) ease, transform var(--t-2) ease; }
 .cf-dock-go:active { transform: scale(0.96); }
@@ -35,7 +41,6 @@
 [data-deep] .cf-dock { width: 274px; height: 58px; padding: 6px 2px; }
 [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) > span { opacity: 0; transform: translateY(8px); }
 [data-deep] :is(.cf-dock-tabs > a, .cf-dock-more) svg { transform: translateY(8px); }
-[data-deep] .cf-dock-more svg:nth-of-type(2) { transform: translateY(8px) rotate(-90deg) scale(0.6); }
 [data-deep] .cf-dock-on > i, [data-deep] .cf-dock-more::before { width: 46px; height: 46px; margin-left: -23px; }
 
 /* open: the capsule parts into the sheet's foot */
@@ -45,8 +50,10 @@
 .cf-dock-root[data-open] .cf-dock-more { flex: 0 0 52px; height: 52px; grid-template-rows: 52px; border-radius: 50%; color: var(--cf-fg); }
 .cf-dock-root[data-open] .cf-dock-more::before { inset: 0; width: 52px; height: 52px; margin: 0; border-radius: 50%; background: #23211e; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); opacity: 1; transform: none; }
 .cf-dock-root[data-open] .cf-dock-more > span { position: absolute; opacity: 0; }
-.cf-dock-root[data-open] .cf-dock-more svg:nth-of-type(1) { opacity: 0; transform: rotate(90deg) scale(0.6); }
-.cf-dock-root[data-open] .cf-dock-more svg:nth-of-type(2) { opacity: 1; transform: none; }
+.cf-dock-root[data-open] .cf-dock-more svg { transform: none; }
+.cf-dock-root[data-open] .cf-dock-more path:nth-child(1) { transform: rotate(45deg) translateY(7px); }
+.cf-dock-root[data-open] .cf-dock-more path:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+.cf-dock-root[data-open] .cf-dock-more path:nth-child(3) { transform: rotate(-45deg) translateY(-7px); }
 
 /* typing needs the room more than the way round does */
 :root:has(#cf-root :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea):focus) .cf-dock-root:not([data-open]) .cf-dock { transform: translate3d(-50%, 160%, 0); }
@@ -93,7 +100,9 @@ button.cf-mn-row { padding-right: 16px; }
 [data-open] > .cf-mn-fold > div > ul { transform: none; }
 
 .cf-mn-names { padding: 2px 0 8px 47px; }
-.cf-mn-names a { display: flex; min-height: 44px; align-items: center; font-size: 16px; color: var(--cf-body); }
+.cf-mn-names a { display: flex; min-height: 44px; align-items: center; gap: 13px; font-size: 16px; color: var(--cf-body); }
+.cf-mn-names svg { flex: none; color: var(--cf-faint); }
+.cf-mn-names a[aria-current="page"] svg { color: var(--cf-accent-text); }
 .cf-mn-names a:active { color: #fff; }
 .cf-mn-names a[aria-current="page"] { font-weight: 600; color: #fff; }
 
