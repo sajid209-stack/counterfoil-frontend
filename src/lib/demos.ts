@@ -15,6 +15,15 @@ export interface DemoBusiness {
 // prospect sees Counterfoil as *their* kind of business.
 export const DEMOS: DemoBusiness[] = [
   {
+    id: "wonderland",
+    name: "Wonderland Amusement Park",
+    currency: "BDT",
+    tagline: "22 rides, a water park and a weekend snowfall show",
+    types: "Entry · rides on one QR · family package · timed show · water park",
+    productIds: [],
+    bundle: true,
+  },
+  {
     id: "dreamworld",
     name: "Dream World Park",
     currency: "BDT",

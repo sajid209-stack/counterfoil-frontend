@@ -14,6 +14,7 @@ import { generateSales as generateAsWritten } from "@/lib/mock/generate";
 import * as doersAsWritten from "@/lib/mock/doers";
 import * as bcdAsWritten from "@/lib/mock/bcd";
 import * as dreamworld from "@/lib/mock/dreamworld";
+import * as wonderland from "@/lib/mock/wonderland";
 import * as hudson from "@/lib/mock/hudson";
 import * as trustherAsWritten from "@/lib/mock/trusther";
 import * as turfsAsWritten from "@/lib/mock/turfs";
@@ -33,6 +34,11 @@ import type {
   Operator,
   Product,
   TaxConfig,
+  Counter,
+  Coupon,
+  Location,
+  Promotion,
+  Storefront,
 } from "./types";
 
 // ── latency + result helpers ───────────────────────────────────────────────
@@ -441,6 +447,32 @@ function applyTurfBusiness(id: TurfDemoId): void {
   S.bookings = [...kept, ...today];
 }
 const turfBundle = (id: TurfDemoId) => ({ slug: turfs.TURF_DEMOS[id].slug, apply: () => applyTurfBusiness(id) });
+/** An amusement park: its own shelf, gates and page, no resources, and a day of sales so far. */
+interface ParkDemo { logo: string; operator: Partial<typeof operatorState>; products: Product[]; locations: Location[]; counters: Counter[]; storefronts: Storefront[]; promotions?: Promotion[]; coupons?: Coupon[] }
+function applyPark(d: ParkDemo): void {
+  leaveUsBusiness();
+  setRegionCurrency("BDT");
+  operatorState = { ...structuredClone(seed.operator), logo: d.logo, ...d.operator };
+  const S = store as Record<string, unknown[]>;
+  S.products = structuredClone(d.products);
+  S.locations = structuredClone(d.locations);
+  S.counters = structuredClone(d.counters);
+  S.devices = structuredClone(seed.devices).filter((d) => d.counterId === "cnt_fort_main").map((d) => ({ ...d, name: "Main gate tablet" }));
+  S.storefronts = structuredClone(d.storefronts);
+  S.promotions = structuredClone(d.promotions ?? []);
+  S.coupons = structuredClone(d.coupons ?? []);
+  for (const k of ["inventoryItems", "stockMovements", "resources", "holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "spotGrants", "spotGrantChanges"]) S[k] = [];
+  const sales = generateSales({ products: d.products, locations: d.locations, counters: d.counters, staff: seed.staff, taxRatePct: 0, reducedRatePct: 0, count: 240 });
+  // A park sells all day: move every eighth sale into today, spread back from now.
+  sales.orders.filter((_, i) => i % 8 === 0).forEach((o, i) => {
+    const at = new Date(Date.now() - (i + 1) * 2 * 60000).toISOString();
+    o.createdAt = at;
+    for (const p of o.payments) p.createdAt = at;
+  });
+  S.orders = sales.orders;
+  S.tickets = sales.tickets;
+  S.bookings = sales.bookings;
+}
 const BUNDLES: Record<string, { slug: string; apply: () => void }> = {
   doers: {
     slug: "thedoersclub",
@@ -487,30 +519,17 @@ const BUNDLES: Record<string, { slug: string; apply: () => void }> = {
   },
   dreamworld: {
     slug: "dreamworldpark",
-    apply: () => {
-      leaveUsBusiness();
-      setRegionCurrency("BDT");
-      operatorState = { ...structuredClone(seed.operator), logo: dreamworld.DREAMWORLD_LOGO, ...dreamworld.dreamworldOperator };
-      const S = store as Record<string, unknown[]>;
-      S.products = structuredClone(dreamworld.dreamworldProducts);
-      S.locations = structuredClone(dreamworld.dreamworldLocations);
-      S.counters = structuredClone(dreamworld.dreamworldCounters);
-      S.devices = structuredClone(seed.devices).filter((d) => d.counterId === "cnt_fort_main").map((d) => ({ ...d, name: "Main gate tablet" }));
-      S.storefronts = structuredClone(dreamworld.dreamworldStorefronts);
-      S.promotions = structuredClone(dreamworld.dreamworldPromotions);
-      S.coupons = structuredClone(dreamworld.dreamworldCoupons);
-      for (const k of ["inventoryItems", "stockMovements", "resources", "holds", "marketplaceConnections", "marketplaceListings", "ticketCredentials", "ticketScans", "refundRequests", "rescheduleRequests", "writeOffRequests", "spotGrants", "spotGrantChanges"]) S[k] = [];
-      const sales = generateSales({ products: dreamworld.dreamworldProducts, locations: dreamworld.dreamworldLocations, counters: dreamworld.dreamworldCounters, staff: seed.staff, taxRatePct: 0, reducedRatePct: 0, count: 240 });
-      // A park sells all day: move every eighth sale into today, spread back from now.
-      sales.orders.filter((_, i) => i % 8 === 0).forEach((o, i) => {
-        const at = new Date(Date.now() - (i + 1) * 2 * 60000).toISOString();
-        o.createdAt = at;
-        for (const p of o.payments) p.createdAt = at;
-      });
-      S.orders = sales.orders;
-      S.tickets = sales.tickets;
-      S.bookings = sales.bookings;
-    },
+    apply: () => applyPark({
+      logo: dreamworld.DREAMWORLD_LOGO, operator: dreamworld.dreamworldOperator, products: dreamworld.dreamworldProducts, locations: dreamworld.dreamworldLocations,
+      counters: dreamworld.dreamworldCounters, storefronts: dreamworld.dreamworldStorefronts, promotions: dreamworld.dreamworldPromotions, coupons: dreamworld.dreamworldCoupons,
+    }),
+  },
+  wonderland: {
+    slug: "wonderland",
+    apply: () => applyPark({
+      logo: wonderland.WONDERLAND_LOGO, operator: wonderland.wonderlandOperator, products: wonderland.wonderlandProducts, locations: wonderland.wonderlandLocations,
+      counters: wonderland.wonderlandCounters, storefronts: wonderland.wonderlandStorefronts,
+    }),
   },
   hudson: { slug: hudson.HUDSON_SLUG, apply: applyHudson },
   kinks: usBundle("kinks"),
@@ -527,6 +546,7 @@ const BUNDLE_ITEMS: Record<string, () => Product[]> = {
   doers: () => doers.doersProducts,
   bcd: () => bcd.bcdProducts,
   dreamworld: () => dreamworld.dreamworldProducts,
+  wonderland: () => wonderland.wonderlandProducts,
   hudson: () => hudson.american(structuredClone(seed.products)),
   kinks: () => trusther.TRUSTHER_DEMOS.kinks.products,
   sweat: () => trusther.TRUSTHER_DEMOS.sweat.products,
@@ -725,7 +745,7 @@ if (typeof window !== "undefined") {
 export const isBundleDemo = (id: string) => id in BUNDLES;
 /** The catalogues of the whole-business demos, so a server that only holds the default seed can
  *  still tell a demo's item link from a made-up one (see `demoItemAtSlug`). */
-export const bundleProductLists = (): Product[][] => [doers.doersProducts, bcd.bcdProducts, dreamworld.dreamworldProducts, hudson.american(structuredClone(seed.products)), ...Object.values(trusther.TRUSTHER_DEMOS).map((d) => d.products), ...Object.values(turfs.TURF_DEMOS).map((d) => d.products)];
+export const bundleProductLists = (): Product[][] => [doers.doersProducts, bcd.bcdProducts, dreamworld.dreamworldProducts, wonderland.wonderlandProducts, hudson.american(structuredClone(seed.products)), ...Object.values(trusther.TRUSTHER_DEMOS).map((d) => d.products), ...Object.values(turfs.TURF_DEMOS).map((d) => d.products)];
 /** Load a whole-business demo and remember it for this browser. */
 export function loadBundleDemo(id: string): void {
   clearFreshAccount();
