@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Dock } from "../_components/Dock";
+import { Passage } from "../_components/Passage";
 import { MarketProvider } from "../_market/client";
 import { MARKETS, isMarket } from "../_market/market";
 
@@ -14,6 +15,7 @@ export default async function MarketLayout({ children, params }: { children: Rea
     <MarketProvider market={market}>
       {children}
       <Dock />
+      <Passage />
     </MarketProvider>
   );
 }

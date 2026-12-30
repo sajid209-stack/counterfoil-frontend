@@ -30,7 +30,7 @@ export default async function PressPage({ params }: InMarket) {
       <section aria-label="News" className="cf-in-part">
         <Container>
           <div data-reveal className="cf-card-lead" data-flip>
-            <Card big href={`/website/press/${first.slug}`} pic={<Pic name={first.art} market={market} />} kind={first.kind} meta={<time dateTime={first.iso}>{first.date}</time>} title={first.title} lead={first.lead} more="Read the announcement" />
+            <Card big href={`/website/press/${first.slug}`} pic={<Pic name={first.art} market={market} sizes="(min-width: 1024px) 60vw, 100vw" />} kind={first.kind} meta={<time dateTime={first.iso}>{first.date}</time>} title={first.title} lead={first.lead} more="Read the announcement" />
           </div>
           <ul className="cf-cards" data-list data-n={rest.length}>
             {rest.map((r) => (

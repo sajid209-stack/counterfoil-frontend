@@ -7,6 +7,7 @@ import { Dots } from "./Dots";
 import { Shot, type ShotSpec } from "./page";
 import { Arrow, Container, LinkButton, delay } from "./ui";
 import { MarketLink, useLocal, useMarket, useSay } from "../_market/client";
+import { picture } from "./picture";
 
 /* How the inner pages end. Each kind of page has its own: the next part, the venues next door, a list of what to move. None is
    the home page's booking card. Spec: docs/website-v21.md */
@@ -60,7 +61,7 @@ export function OtherVenues({ id }: { id: string }) {
             <li key={u.id} data-on={on === i || undefined} onPointerEnter={() => setOn(i)}>
               <MarketLink href={solutionHref(u.id)} onFocus={() => setOn(i)}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
-                <img src={u.photo} alt="" loading="lazy" decoding="async" />
+                <img {...picture(u.photo, "(min-width: 1024px) 60vw, 100vw")} alt="" loading="lazy" decoding="async" />
                 <span>
                   <b>{u.name}</b>
                   <em>{u.line}</em>

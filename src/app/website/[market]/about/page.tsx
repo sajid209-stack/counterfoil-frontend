@@ -45,7 +45,7 @@ export default function AboutPage() {
         <Container>
           <ScrubText className="cf-in-big" text="Venues have been duct-taping tools together for a decade. We replace them with one platform, from the first ticket sold to the last guest out." />
           <div data-reveal className="cf-in-shot">
-            <Shot shot={{ kind: "browser", name: "os-dashboard", alt: "The Counterfoil OS dashboard: today's revenue, capacity sold, arrivals and sessions." }} />
+            <Shot sizes="(min-width: 768px) 94vw, 150vw" shot={{ kind: "browser", name: "os-dashboard", alt: "The Counterfoil OS dashboard: today's revenue, capacity sold, arrivals and sessions." }} />
           </div>
         </Container>
       </section>

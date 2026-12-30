@@ -1,0 +1,675 @@
+{
+ "/demo/hudson/bowling.jpg": [
+  480,
+  960
+ ],
+ "/demo/hudson/field.jpg": [
+  480,
+  960
+ ],
+ "/demo/hudson/fort-1.jpg": [
+  480,
+  960
+ ],
+ "/demo/hudson/gallery-1.jpg": [
+  480,
+  960
+ ],
+ "/demo/hudson/harbor-2.jpg": [
+  480,
+  960
+ ],
+ "/demo/hudson/house.jpg": [
+  480,
+  960
+ ],
+ "/demo/pages/admission-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/admission-2.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/concert-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/concert-5.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/film-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/gardentour-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/massage-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/sundarbans-3.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/swim-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/textile-3.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/turf-1.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/demo/pages/turf-2.jpg": [
+  480,
+  960,
+  1600
+ ],
+ "/seed/bowling.jpg": [
+  480,
+  800
+ ],
+ "/website/dark-us/go-cart.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-checkin.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-course.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-exhibit.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-lane.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-scan.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-schedule-select.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-schedule.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-sell.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-show.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-spa.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-ticket.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-tiers.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/go-tour.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-analytics.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-calendar-panel.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-calendar.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-catalog.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-customer.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-dashboard.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-devices.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-emails.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-exhibit.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-hall.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-m-analytics.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-m-calendar.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-m-catalog.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-m-orders.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-m-refund.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-m-refunds.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/os-memberships.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-orders.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-promotions.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-receipt-crop.jpg": [
+  480
+ ],
+ "/website/dark-us/os-refund-spot-crop.jpg": [
+  480,
+  960,
+  1680
+ ],
+ "/website/dark-us/os-refund-spot.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-tickets.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-tour.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/os-writeoff.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-1.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-2.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-3.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-4.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-5.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-6.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-7.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/till-gate.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/web-m-storefront-dark.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/web-m-storefront.jpg": [
+  480,
+  960
+ ],
+ "/website/dark-us/web-storefront-dark.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark-us/web-storefront.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/go-cart.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-checkin.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-course.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-exhibit.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-lane.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-scan.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-schedule-select.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-schedule.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-sell.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-show.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-spa.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-ticket.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-tiers.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/go-tour.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-analytics.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-calendar-panel.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-calendar.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-catalog.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-customer.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-dashboard.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-devices.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-emails.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-exhibit.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-hall.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-m-analytics.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-m-calendar.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-m-catalog.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-m-orders.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-m-refund.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-m-refunds.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/os-memberships.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-orders.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-promotions.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-receipt-crop.jpg": [
+  480
+ ],
+ "/website/dark/os-refund-spot-crop.jpg": [
+  480,
+  960,
+  1680
+ ],
+ "/website/dark/os-refund-spot.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-tickets.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-tour.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/os-writeoff.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/rails-overview.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-1.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-2.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-3.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-4.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-5.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-6.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-7.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/till-gate.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/web-m-storefront-dark.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/web-m-storefront.jpg": [
+  480,
+  960
+ ],
+ "/website/dark/web-storefront-dark.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/dark/web-storefront.jpg": [
+  480,
+  960,
+  1800
+ ],
+ "/website/posts/concert.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/deposit.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/empty.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/evening.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/gallery.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/gate.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/packs.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/playzone.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/slots.jpg": [
+  480,
+  960
+ ],
+ "/website/posts/switching.jpg": [
+  480,
+  960
+ ],
+ "/website/venues-us/attractions.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/cinemas.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/courts.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/museums.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/pools.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/spas.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/studios.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues-us/tours.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/attractions.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/cinemas.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/courts.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/museums.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/pools.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/spas.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/studios.jpg": [
+  480,
+  960,
+  1240
+ ],
+ "/website/venues/tours.jpg": [
+  480,
+  960,
+  1240
+ ]
+}

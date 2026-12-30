@@ -5,13 +5,14 @@ import { cn } from "@/lib/cn";
 import { useMarket } from "../_market/client";
 import { US_ALT } from "../_market/alt";
 import { useInView, useReducedMotion } from "./motion";
+import { picture } from "./picture";
 
 /* Recordings of the REAL product — Counterfoil Go at phone size and Counterfoil
    OS on a desktop — filmed from the running app (public/website/<name>.webm,
    poster <name>.jpg). The website shows the product itself, not a drawing of it. */
 
 /* Captures live in public/website/dark (Bangladesh) and dark-us (United States). Recordings exist for Bangladesh only. */
-const clip = (name: string) => ({ src: `/website/dark/${name}.webm`, poster: `/website/dark/${name}.jpg` });
+const clip = (name: string) => ({ src: `/website/dark/${name}.webm`, poster: picture(`/website/dark/${name}.jpg`, "").src });
 
 /** A recording, or in the United States the same screen as a still. */
 export function Clip(props: ComponentProps<typeof Recording>) {
@@ -171,10 +172,10 @@ export function Browser({ children, className }: { children: ReactNode; classNam
 }
 
 /** A capture of the real app, from this country's demo venue. */
-export function Still({ name, alt, className, eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
+export function Still({ name, alt, className, eager = false, sizes }: { name: string; alt: string; className?: string; eager?: boolean; sizes?: string }) {
   const us = useMarket() === "us";
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- static captures; next/image adds nothing here
-    <img src={`/website/dark${us ? "-us" : ""}/${name}.jpg`} alt={us && alt ? US_ALT[name] ?? "" : alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-full w-full object-cover object-top", className)} />
+    // eslint-disable-next-line @next/next/no-img-element -- sized by picture()
+    <img {...picture(`/website/dark${us ? "-us" : ""}/${name}.jpg`, sizes ?? (name.startsWith("go-") ? "360px" : "(min-width: 1024px) 60vw, (min-width: 768px) 94vw, 150vw"))} alt={us && alt ? US_ALT[name] ?? "" : alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-full w-full object-cover object-top", className)} />
   );
 }

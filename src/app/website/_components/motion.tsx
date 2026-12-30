@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import React, { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { drop, moved, next, READ, SCROLL, view, watchScroll, WRITE } from "./frame";
 
 /* The website's motion kit. Three rules hold everywhere:
@@ -38,6 +38,9 @@ export function usePhone(): boolean {
   return useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
 }
 
+/** Whether a page of the website has opened in this tab. */
+let opened = false;
+
 /**
  * Mounted once at the top of the page. Marks the root ready and reveals every
  * `[data-reveal]` element the first time it scrolls into view. A section opts in
@@ -45,10 +48,23 @@ export function usePhone(): boolean {
  * server components can use it too.
  */
 export function RevealRoot({ rootId }: { rootId: string }) {
-  useEffect(() => {
+  // Before the browser paints, so a page reached from another one never shows its hidden parts for a frame.
+  useLayoutEffect(() => {
     const root = document.getElementById(rootId);
     if (!root) return;
+    const still = window.matchMedia(REDUCE).matches;
+    // What can be seen at once is shown at once: on the first page it was on screen before any script ran, and hiding it to
+    // bring it in again is a blink. On every later page it all comes up together, out of the dark the last one left (Passage).
+    root.querySelectorAll("[data-reveal]").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.setAttribute("data-shown", ""); });
+    if (opened && !still) root.querySelector("main")?.animate([{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(0.19, 1, 0.22, 1)" });
+    opened = true;
     root.classList.add("cf-ready");
+    // A picture comes up out of the dark instead of popping in. `load` does not bubble, so it is caught on the way down.
+    const bright = (e: Event) => {
+      const img = e.target;
+      if (!still && img instanceof HTMLImageElement && img.width > 80 && !img.closest(".cf-nv-bar")) img.animate([{ opacity: 0 }, {}], { duration: 520, easing: "ease-out" });
+    };
+    root.addEventListener("load", bright, true);
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -67,6 +83,7 @@ export function RevealRoot({ rootId }: { rootId: string }) {
     const mo = new MutationObserver(() => next(READ, watch));
     mo.observe(root, { childList: true, subtree: true });
     return () => {
+      root.removeEventListener("load", bright, true);
       io.disconnect();
       mo.disconnect();
       drop(READ, watch);

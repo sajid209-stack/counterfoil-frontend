@@ -177,8 +177,8 @@ export function SiteLink({ href, className, children }: { href: string; classNam
 export type ShotSpec = { kind: "browser" | "phone" | "paper"; name: string; alt: string };
 
 /** A real capture: a desktop screen in a window, a phone in its case, a receipt as it prints. */
-export function Shot({ shot, eager = false }: { shot: ShotSpec; eager?: boolean }) {
-  const img = <Still name={shot.name} alt={shot.alt} eager={eager} />;
+export function Shot({ shot, eager = false, sizes }: { shot: ShotSpec; eager?: boolean; sizes?: string }) {
+  const img = <Still name={shot.name} alt={shot.alt} eager={eager} sizes={sizes} />;
   if (shot.kind === "phone") return <Phone className="cf-in-phone">{img}</Phone>;
   if (shot.kind === "paper") return <div className="cf-in-paper">{img}</div>;
   return <Browser>{img}</Browser>;

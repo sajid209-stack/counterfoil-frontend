@@ -10,6 +10,7 @@ import { GetGo } from "./GetGo";
 import { Head } from "./Head";
 import { view as screen } from "../_components/frame";
 import { clamp, lerp, reduced, smooth, stickyProgress, useGlide } from "./useScrollRaf";
+import { picture } from "../_components/picture";
 
 /* One real sale on the demo till, start to finish. `at` is where each part begins, as a share of the pinned scroll. */
 const STEPS_BD = [
@@ -140,7 +141,7 @@ export function GoRail() {
                 <div ref={view} className="cf-v2-tab-view">
                   {SCREENS.map((s, i) => (
                     // eslint-disable-next-line @next/next/no-img-element -- static captures; next/image adds nothing here
-                    <img key={s.at} ref={(el) => void (shots.current[i] = el)} src={`/website/dark${us ? "-us" : ""}/till-${i + 1}.jpg`} alt="" loading="lazy" decoding="async" style={i ? { opacity: 0 } : undefined} />
+                    <img key={s.at} ref={(el) => void (shots.current[i] = el)} {...picture(`/website/dark${us ? "-us" : ""}/till-${i + 1}.jpg`, "(min-width: 1024px) 56vw, 90vw")} alt="" loading="lazy" decoding="async" style={i ? { opacity: 0 } : undefined} />
                   ))}
                   <span ref={finger} aria-hidden className="cf-v2-tab-finger" />
                 </div>

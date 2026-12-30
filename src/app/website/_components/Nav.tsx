@@ -13,6 +13,7 @@ import { COMPANY, COMPARE, PLATFORM, RESOURCES, railsFor, solutionHref, useCases
 import { MarketLink, useLocal, useMarket } from "../_market/client";
 import { MARKETS, MARKET_COOKIE, MARKET_NAME, isMarket, swap, to } from "../_market/market";
 import "../_styles/nav.css";
+import { picture } from "./picture";
 
 /* v15 nav. Behaviour from v9 (transparent at the top, a floating glass pill once
    the page moves, an ember progress hairline, steps away on a fast scroll down)
@@ -179,7 +180,7 @@ function PlatformPanel({ onGo }: { onGo: () => void }) {
       <div className="self-start">
       <MenuLink href="/website/platform" className="cf-nv-feature" onGo={onGo}>
         <span className="cf-nv-feature-img h-[132px] flex-none">
-          <Still name="os-dashboard" alt="" className="absolute left-0 top-0 h-auto! w-[185%]! max-w-none" />
+          <Still name="os-dashboard" alt="" sizes="500px" className="absolute left-0 top-0 h-auto! w-[185%]! max-w-none" />
         </span>
         <span className="relative block p-4 pt-3">
           <span className="flex items-center justify-between text-[15px] font-medium text-[var(--cf-fg)]">
@@ -234,7 +235,7 @@ function SolutionsPanel({ onGo }: { onGo: () => void }) {
       <MenuLink href="/website/solutions" className="cf-nv-feature" onGo={onGo}>
         <span className="cf-nv-feature-img">
           {/* eslint-disable-next-line @next/next/no-img-element -- the repo's own demo photograph */}
-          <img src={cases.find((u) => u.id === "play")!.photo} alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" />
+          <img {...picture(cases.find((u) => u.id === "play")!.photo, "260px")} alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" />
         </span>
         <span className="relative block p-4 pt-3">
           <span className="flex items-center justify-between text-[15px] font-medium text-[var(--cf-fg)]">

@@ -29,6 +29,7 @@ const dmMono = DM_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
 });
 
 // Bangla UI face. Latin glyphs stay on Inter via the --font-sans stack;
@@ -38,6 +39,8 @@ const hindSiliguri = Hind_Siliguri({
   subsets: ["latin", "bengali"],
   weight: ["300", "400", "500", "600", "700"],
   display: "swap",
+  // Fetched when there is Bangla on the page, not on every page.
+  preload: false,
 });
 
 export const metadata: Metadata = {

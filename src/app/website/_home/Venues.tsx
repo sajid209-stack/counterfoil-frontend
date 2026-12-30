@@ -6,6 +6,7 @@ import { useInView } from "../_components/motion";
 import { Container, delay } from "../_components/ui";
 import { drop, next, view, WRITE } from "../_components/frame";
 import { damp, reduced } from "./useScrollRaf";
+import { picture } from "../_components/picture";
 
 /* What each one sells is a real product from the demo till, with its price there. Photos: public/demo/pages/CREDITS.md. */
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
@@ -129,7 +130,7 @@ export function Venues() {
           {VENUES.map((v, i) => (
             <li key={v.id} ref={(el) => void (items.current[i] = el)} data-on={open === i ? "" : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed photo, already the right size */}
-              <img src={`/website/venues${us ? "-us" : ""}/${v.id}.jpg`} alt="" loading="lazy" decoding="async" />
+              <img {...picture(`/website/venues${us ? "-us" : ""}/${v.id}.jpg`, "(min-width: 1024px) 50vw, 540px")} alt="" loading="lazy" decoding="async" />
               <button
                 type="button"
                 aria-pressed={open === i}

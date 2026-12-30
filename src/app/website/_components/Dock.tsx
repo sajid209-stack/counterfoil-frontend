@@ -12,6 +12,7 @@ import { scrollToTarget } from "./motion";
 import { MenuLink, bookDemo } from "./Nav";
 import { COMPANY, COMPARE, PLATFORM, RESOURCES, railsFor, solutionHref, useCases, type LinkItem } from "./siteMap";
 import "../_styles/dock.css";
+import { picture } from "./picture";
 
 /* The way round the website below 1024px, after Counterfoil OS's own phone menu (docs/mobile.md section 8): a floating capsule
    at the thumb, and a sheet that rises behind it. The capsule is one object that changes shape. On the first screen it names
@@ -339,7 +340,7 @@ function Menu({ market, path, at, open, onGo }: { market: Market; path: string; 
                 <li key={u.id}>
                   <MarketLink href={solutionHref(u.id)} onClick={onGo}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, credited on the page it opens */}
-                    <img src={u.photo} alt="" loading="lazy" decoding="async" />
+                    <img {...picture(u.photo, "(min-width: 768px) 260px, 50vw")} alt="" loading="lazy" decoding="async" />
                     <span>{u.name}</span>
                   </MarketLink>
                 </li>

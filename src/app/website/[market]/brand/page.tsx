@@ -20,6 +20,7 @@ import { Stage } from "@/app/website/_brand/_parts/Stage";
 import "@/app/website/_styles/v2.css";
 import "@/app/website/_styles/v2-brand.css";
 import "@/app/website/_styles/phone.css";
+import { picture } from "../../_components/picture";
 
 export const generateMetadata = pageMeta("/brand", "Brand guidelines", "Download the Counterfoil and Counterfoil Go logos, marks, app icons and colours, and see how to use them.");
 
@@ -143,7 +144,7 @@ export default function BrandPage() {
                   <li>
                     <div className="cf-bk-ground cf-bk-photo">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/demo/pages/concert-5.jpg" alt="" loading="lazy" decoding="async" />
+                      <img {...picture("/demo/pages/concert-5.jpg", "(min-width: 1024px) 68vw, 100vw")} alt="" loading="lazy" decoding="async" />
                       <Art kind="logo" label="White on a dark photo" />
                     </div>
                     <p>White on a photo, over its darkest part. Photo: Leonhard Lenz, CC0</p>

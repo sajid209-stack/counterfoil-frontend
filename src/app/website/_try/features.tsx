@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useMarket, useSay } from "../_market/client";
 import { Choose, Do, Out, Slide, Try, clock, usePrice, vars } from "./kit";
+import { picture } from "../_components/picture";
 
 /* One working example for each Platform page. */
 
@@ -26,7 +27,7 @@ function Storefront() {
             {STOCK.map((s, i) => (
               <li key={s.name} data-off={!on[i] || undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
-                <img src={s.photo[us ? 1 : 0]} alt="" loading="lazy" />
+                <img {...picture(s.photo[us ? 1 : 0], "(min-width: 1024px) 420px, 60vw")} alt="" loading="lazy" />
                 <p>{say(s.name)}</p>
                 <span>{price(s.taka)}</span>
               </li>

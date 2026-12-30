@@ -8,6 +8,7 @@ import { RELEASES } from "@/app/website/_content/press";
 import { STORIES } from "@/app/website/_content/stories";
 import { pageMeta, type InMarket } from "@/app/website/_market/meta";
 import { local } from "@/app/website/_market/words";
+import { picture } from "../../_components/picture";
 
 export const generateMetadata = pageMeta("/stories", "Stories", "A holiday, a Saturday and an opening night, hour by hour, and news from venues running on Counterfoil.");
 
@@ -25,7 +26,7 @@ export default async function StoriesPage({ params }: InMarket) {
               return (
                 <li key={s.slug} data-reveal style={delay(i * 90)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
-                  <Card href={`/website/stories/${s.slug}`} pic={<img src={u.photo} alt="" decoding="async" />} kind={s.kind} meta="Example venue" title={s.title} lead={s.lead} more="Follow the day" />
+                  <Card href={`/website/stories/${s.slug}`} pic={<img {...picture(u.photo, "(min-width: 1024px) 34vw, 100vw")} alt="" decoding="async" />} kind={s.kind} meta="Example venue" title={s.title} lead={s.lead} more="Follow the day" />
                 </li>
               );
             })}

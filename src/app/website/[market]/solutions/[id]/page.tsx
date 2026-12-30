@@ -12,6 +12,7 @@ import type { Shape } from "@/app/website/_home/Crowd";
 import { metaFor } from "@/app/website/_market/meta";
 import type { Market } from "@/app/website/_market/market";
 import { local } from "@/app/website/_market/words";
+import { picture } from "../../../_components/picture";
 
 type Params = { params: Promise<{ market: Market; id: string }> };
 
@@ -72,7 +73,7 @@ export default async function SolutionPage({ params }: Params) {
           media={
             <div className="cf-in-photo">
               {/* eslint-disable-next-line @next/next/no-img-element -- licensed photograph, sized by its frame */}
-              <img src={u.photo} alt="" decoding="async" />
+              <img {...picture(u.photo, "(min-width: 1024px) 60vw, 100vw")} alt="" decoding="async" />
               <small>Photo: {u.credit}</small>
             </div>
           }

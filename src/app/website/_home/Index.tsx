@@ -117,12 +117,12 @@ export function Index() {
               <div key={r.title} ref={(el) => { cards.current[i] = el; }} className="cf-v2-deck-card" data-phone={r.phone ? "" : undefined}>
                 {r.phone ? (
                   <Phone>
-                    <Still name={r.still} alt={r.alt} />
+                    <Still sizes="(min-width: 768px) 105vw, 150vw" name={r.still} alt={r.alt} />
                   </Phone>
                 ) : (
                   <div className="cf-v2-deck-window">
                     <div ref={(el) => { shots.current[i] = el; }} style={{ width: `${r.zoom * 100}%`, height: `${r.zoom * 100}%`, transform: `scale(${1 / r.zoom})` }}>
-                      <Still name={r.still} alt={r.alt} />
+                      <Still sizes="(min-width: 768px) 105vw, 150vw" name={r.still} alt={r.alt} />
                     </div>
                   </div>
                 )}
@@ -139,7 +139,7 @@ export function Index() {
             <h3>{r.title}</h3>
             <p>{r.body}</p>
             <div>
-              <Still name={r.small ?? r.still} alt={r.alt} className={r.right ? "origin-top-right scale-[1.24] !object-right-top" : undefined} />
+              <Still sizes="(min-width: 768px) 105vw, 150vw" name={r.small ?? r.still} alt={r.alt} className={r.right ? "origin-top-right scale-[1.24] !object-right-top" : undefined} />
             </div>
           </li>
         ))}

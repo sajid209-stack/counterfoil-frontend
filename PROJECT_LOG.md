@@ -20505,3 +20505,11 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Outline buttons on the moving background are smoked glass: tint in `v2.css`, blur in `_home/Frost.tsx`. The blur is a pane under `main`, because `main` is kept at 0.999 opacity (the smearing fix) and a browser blurs nothing beyond such a layer. Do not move it onto the button.
 
 - The torn edge of the ember page is an SVG clip path (`_home/Stub.tsx`), not a conic-gradient mask, so its diagonals are smoothed at every screen scale and the teeth are whole at both sides. The hidden top bar no longer leaves its shadow on that page.
+
+## Website: pages change softly, pictures weigh a quarter (2026-12-30)
+
+- Page to page: `_components/Passage.tsx` dims the page when its link is pressed, `RevealRoot` brings the next one up out of the dark. Both bars stay lit. After 2.5 s without a new page the old one comes back.
+- What is on screen at once is shown at once: `RevealRoot` no longer hides and re-reveals the first screen.
+- Pictures: `node scripts/website-images.mjs` writes WebP in up to three widths to `public/website/w` and the list to `_components/pictures.json`; use `<img {...picture(src, sizes)} />`. **Run it after adding or changing a website picture.** The JPEGs stay as the originals.
+- The background: its program is built off the main thread and its seats are kept between pages. A shape can have a `floor`, below which its light is out (tablet: footer, contact). Light starts further from the copy on inner pages, the menu strip is darker, and the lights go down between the questions and the demo.
+- DM Mono and Hind Siliguri are no longer preloaded by the root layout; they are fetched when a page has text in them.

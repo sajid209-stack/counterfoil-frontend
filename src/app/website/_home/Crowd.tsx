@@ -25,6 +25,8 @@ type Pose = {
   light: number;
   /** Where the light falls off towards the copy: dark at the first point, full at the second. */
   shade: Shade;
+  /** Where the light has gone out again, further down the screen. */
+  floor?: number;
 };
 type Shade = [x0: number, y0: number, x1: number, y1: number];
 type Box = { x: number; y: number; w: number; h: number };
@@ -58,7 +60,7 @@ const STOPS: Stop[] = [
     // The screens stand on the stage. Below 1024px they sit under the copy, and so does the arena.
     at: (b, { W, H }, c) => W < 1024
       ? { shade: below(c, 190), form: FORM.arena, x: W * 0.56, y: b.y + H * 0.8, r: Math.max(W * 0.72, 300), pitch: 0.8, yaw: 0, roll: -0.1, fill: 0.62, light: 1 }
-      : { shade: beside(c, 0.7, 1.45), form: FORM.arena, x: W * 0.735, y: b.y + H * 0.56, r: Math.max(H * 0.7, W * 0.42), pitch: 0.8, yaw: 0, roll: -0.13, fill: 0.62, light: 1 },
+      : { shade: W < 1240 ? beside(c, 0.92, 1.6) : beside(c, 0.7, 1.45), form: FORM.arena, x: W * 0.735, y: b.y + H * 0.56, r: Math.max(H * 0.7, W * 0.42), pitch: 0.8, yaw: 0, roll: -0.13, fill: 0.62, light: 1 },
   },
   {
     sel: "#office", copy: ".cf-v2-headline",
@@ -104,14 +106,14 @@ const STOPS: Stop[] = [
       ? { shade: LIT, form: FORM.theatre, x: W * 0.62, y: c.y - 14, r: phone ? 190 : 300, pitch: 0.42, yaw: 0, roll: 0, fill: people, light: 0.8 }
       : { shade: beside(c, 0.78, 1.25), form: FORM.theatre, x: W / 2 + column(W) * 0.27, y: c.y + c.h + 44, r: Math.min(column(W) * 0.4, 470), pitch: 0.5, yaw: 0, roll: 0, fill: people, light: 1 },
   },
-  { sel: "#faq", copy: "h2", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }, c) => ({ shade: W < 1024 ? below(b, 60) : [0, c.y + c.h + 24, 0, c.y + c.h + 330], form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
+  { sel: "#faq", copy: "h2", dip: 0.8, hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H, phone }, c) => ({ shade: W < 1024 ? below(b, 60) : [0, c.y + c.h + 24, 0, c.y + c.h + 330], form: FORM.queue, x: phone ? 0 : W / 2 - column(W) * 0.36, y: b.y + b.h * 0.56, r: H * 0.4, pitch: 0.1, yaw: 0.2, roll: 0.16, fill: 0.55, light: phone ? 0.6 : 0.9 }) },
   { sel: "#demo", hold: (y, h, H) => [y + H * 0.3, y + h - H * 0.4], at: (b, { W, H }) => ({ shade: LIT, form: FORM.clock, x: W / 2, y: b.y + b.h * 0.5, r: Math.max(W * 0.33, Math.min(b.h * 0.5, H * 0.52)), pitch: 0, yaw: 0, roll: 0, fill: 0.7, light: 0.95 }) },
   {
     sel: "#start", copy: ".cf-v2-close-copy", dip: 0.88,
     hold: (y, h, H) => [y + H * 0.34, y + h - H * 0.3],
     // A full house round your own counter. Stacked below 1024px, so there it goes behind the lower half.
     at: (b, { W, H }, c) => W < 1024
-      ? { shade: below(c, 190), form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
+      ? { shade: below(c, 190), floor: b.y + b.h + 40, form: FORM.arena, x: W * 0.5, y: b.y + b.h * 0.76, r: Math.max(W * 0.62, 290), pitch: 0.95, yaw: 0, roll: 0.08, fill: 1, light: 1 }
       : { shade: beside(c, 0.92, 1.5), form: FORM.arena, x: W / 2 + 0.25 * column(W), y: b.y + b.h * 0.5, r: Math.max(H * 0.62, W * 0.34), pitch: 0.98, yaw: 0, roll: 0.1, fill: 1, light: 1 },
   },
   {
@@ -157,9 +159,9 @@ const inner = (shape: Shape): Stop[] => [
     hold: (y, h, H) => [y - H, y + Math.min(h, H) * 0.7],
     at: (b, { W, H }, c) => {
       const form = FORM[shape], h = Math.min(b.h, H);
-      if (W >= 1024) return { shade: beside(c, 0.85, 1.3), form, x: W / 2 + column(W) * 0.25, y: b.y + h * (shape === "theatre" ? 0.72 : h < 520 ? 0.44 : 0.55), light: 1, ...OPEN[shape](W, Math.max(h, 560)) };
+      if (W >= 1024) return { shade: beside(c, 0.98, 1.42), form, x: W / 2 + column(W) * 0.25, y: b.y + h * (shape === "theatre" ? 0.72 : h < 520 ? 0.44 : 0.55), light: 1, ...OPEN[shape](W, Math.max(h, 560)) };
       const o = OPEN[shape](W * 1.7, 560), under = c.y + c.h, room = b.y + b.h - under;
-      return { shade: [0, under + 6, 0, under + 96], form, x: W * 0.5, y: under + Math.min(room / 2, 190) + 10, light: 0.9, ...o, r: shape === "theatre" ? W * 0.5 : Math.min(o.r, 250) };
+      return { shade: [0, under + 6, 0, under + 96], floor: b.y + b.h + 24, form, x: W * 0.5, y: under + Math.min(room / 2, 190) + 10, light: 0.9, ...o, r: shape === "theatre" ? W * 0.5 : Math.min(o.r, 250) };
     },
   },
   { ...BRAND[1], sel: "#body" },
@@ -193,6 +195,12 @@ const nameWidth = column;
  * guest without a seat. Letters come first, so a slow machine that draws fewer points still spells the whole name.
  */
 function nameSeats(W: number, total: number, font: string) {
+  const key = [W, total, font, document.fonts?.status].join();
+  if (named?.key !== key) named = { key, seats: spell(W, total, font) };
+  return named.seats;
+}
+let named: { key: string; seats: Float32Array } | undefined;
+function spell(W: number, total: number, font: string) {
   const out = new Float32Array(total * 3);
   for (let i = 0; i < total; i++) out[i * 3 + 2] = -1;
   const width = nameWidth(W), pitch = width < 700 ? 2.9 : Math.max(4.4, width / 270);
@@ -222,7 +230,6 @@ function nameSeats(W: number, total: number, font: string) {
   return out;
 }
 
-
 const VERT = `#version 300 es
 precision highp float;
 #define TAU 6.28318531
@@ -231,7 +238,7 @@ layout(location=1) in vec3 n;            // seat in the name
 layout(location=2) in vec3 m;            // seat in the mark
 float faint, grow=1.;                    // below 1 for seats that must stay in the background; size of the dots in the name
 uniform int form[2]; uniform vec4 P[2], Q[2];   // x y r fill / pitch yaw roll light
-uniform vec4 S[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born, hand;
+uniform vec4 S[2]; uniform float F[2]; uniform vec2 res, mouse, beat; uniform float u, t, dpr, born, hand;
 out vec4 tint; out float soft;
 mat2 rot(float x){float c=cos(x),s=sin(x);return mat2(c,s,-s,c);}
 
@@ -371,6 +378,8 @@ float shade(int i,vec2 s){
   vec2 d=S[i].zw-S[i].xy; float q=clamp(dot(s-S[i].xy,d)/dot(d,d),0.,1.);
   return q*q*q*(q*(q*6.-15.)+10.);
 }
+// Below its floor the light is out: there is text under some of the shapes.
+float ends(int i,vec2 s){ return 1.-smoothstep(F[i]-150.,F[i],s.y); }
 // Into page pixels.
 vec4 stand(int i){
   vec4 p=place(form[i],P[i].w); vec3 q=p.xyz;
@@ -402,8 +411,8 @@ void main(){
   vec2 d=s-(mouse*.5+.5)*res; float push=hand*exp(-dot(d,d)/11000.);
   s+=normalize(d+1e-3)*push*26.;
 
-  float hush=mix(shade(0,s),u>0.?shade(1,s):0.,e);
-  hush*=.25+.75*smoothstep(0.,190.,s.y);   // the menu
+  float hush=mix(shade(0,s)*ends(0,s),u>0.?shade(1,s)*ends(1,s):0.,e);
+  hush*=.08+.92*smoothstep(52.,216.,s.y);   // the menu
 
   float lit=max(p.w,0.), hot=smoothstep(1.,2.1,lit);
   // Close and far points fall out of focus: larger, softer, no brighter.
@@ -442,6 +451,21 @@ const QUALITY = [
   { sharp: 0.5, crowd: 0.4, every: 2 },
 ] as const;
 
+/** The seats of the crowd, x y z w each. Kept from page to page: making them takes a phone longer than a frame. */
+let kept: Float32Array | undefined;
+function crowd(total: number) {
+  if (kept?.length === total * 4) return kept;
+  const seats = new Float32Array(total * 4);
+  // Ranked and spread by the golden angle, so rows fill evenly instead of clumping.
+  for (let i = 0; i < total; i++) seats.set([(i + 0.5) / total, (i * 0.6180339887) % 1, Math.random(), Math.random()], i * 4);
+  // Shuffled, so a slow machine can draw fewer of them and still get every shape whole.
+  for (let i = total - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    for (let c = 0; c < 4; c++) { const s = seats[i * 4 + c]; seats[i * 4 + c] = seats[j * 4 + c]; seats[j * 4 + c] = s; }
+  }
+  return (kept = seats);
+}
+
 export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -454,146 +478,150 @@ export function Crowd({ page = "home" }: { page?: "home" | "brand" | Shape }) {
     for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return void console.error(gl.getShaderInfoLog(s));
       gl.attachShader(prog, s);
     }
-    gl.linkProgram(prog); gl.useProgram(prog);
-    const at = (n: string) => gl.getUniformLocation(prog, n);
-    const U = { form: at("form"), P: at("P"), Q: at("Q"), S: at("S"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born"), hand: at("hand") };
+    gl.linkProgram(prog);
+    /** Runs once the program is ready, and returns how to stop it. */
+    const begin = () => {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return void console.error(gl.getProgramInfoLog(prog), ...(gl.getAttachedShaders(prog) ?? []).map((x) => gl.getShaderInfoLog(x)));
+      gl.useProgram(prog);
+      const at = (n: string) => gl.getUniformLocation(prog, n);
+      const U = { form: at("form"), P: at("P"), Q: at("Q"), S: at("S"), F: at("F"), res: at("res"), mouse: at("mouse"), beat: at("beat"), u: at("u"), t: at("t"), dpr: at("dpr"), born: at("born"), hand: at("hand") };
 
-    const total = innerWidth < 768 ? 20000 : 46000;
-    const seats = new Float32Array(total * 4);
-    // Ranked and spread by the golden angle, so rows fill evenly instead of clumping.
-    for (let i = 0; i < total; i++) seats.set([(i + 0.5) / total, (i * 0.6180339887) % 1, Math.random(), Math.random()], i * 4);
-    // Shuffled, so a slow machine can draw fewer of them and still get every shape whole.
-    for (let i = total - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      for (let c = 0; c < 4; c++) { const s = seats[i * 4 + c]; seats[i * 4 + c] = seats[j * 4 + c]; seats[j * 4 + c] = s; }
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, seats, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-    const names = gl.createBuffer(), family = getComputedStyle(canvas).fontFamily;
-    let namedAt = 0;
-    const seatName = () => {
-      if (namedAt === W) return;
-      namedAt = W;
-      gl.bindBuffer(gl.ARRAY_BUFFER, names); gl.bufferData(gl.ARRAY_BUFFER, nameSeats(W, total, family), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-    };
-    if (page === "brand") {
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, markSeats(total), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
-    }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.clearColor(0.039, 0.039, 0.035, 1);
-
-    const device = navigator as Navigator & { deviceMemory?: number };
-    let level = (device.deviceMemory ?? 8) <= 4 || (device.hardwareConcurrency || 8) <= 4 ? 1 : 0;
-    let W = 0, H = 0, dpr = 1, count = total;
-    /** A phone's address bar sliding away is a resize too. Setting a canvas's size wipes it, so only when it has changed. */
-    const size = (force = false) => {
-      const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.max(Math.min(devicePixelRatio || 1, 2) * QUALITY[level].sharp, 0.75);
-      if (!force && w === W && h === H && ratio === dpr) return;
-      W = w; H = h; dpr = ratio;
-      count = Math.round(total * QUALITY[level].crowd);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, dpr);
-    };
-
-    const els = stops.map((s) => document.querySelector<HTMLElement>(s.sel));
-    const travelEl = document.querySelector<HTMLElement>("[data-travel]");
-    const peopleEl = document.querySelector<HTMLElement>("[data-people]");
-    const copyEls = stops.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
-    const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = stops.map(empty), copies = stops.map(empty);
-    const measure = (el: HTMLElement | null, b: Box) => {
-      if (!el) return;
-      let r = el.getBoundingClientRect();
-      // `display: contents` has no box of its own (the hero on a phone): the words in it do.
-      if (!r.width && el.firstElementChild) r = el.firstElementChild.getBoundingClientRect();
-      b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
-    };
-    const S = new Float32Array(8), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0, hand: 0, on: 0 };   // on: there is a mouse, and it has moved
-    let clock = 20, born = still ? 1 : 0, mid = -1, people = 8, beat = 9, k = 0, u = 0;
-    let seen = 0, late = -60, tick = 0, at0 = 0;   // `late` starts below zero: the page is still loading in its first second
-
-    /** Too many frames out of the last forty came late: draw less. */
-    const pace = (now: number) => {
-      const gap = now - at0;
-      at0 = now;
-      if (gap > 1000) return;   // the tab was away
-      if (late < 0) { late++; return; }
-      seen++;
-      if (gap > 22) late++;
-      if (seen < 40) return;
-      if (late > 12 && level < QUALITY.length - 1) { level++; size(true); late = -20; } else late = 0;
-      seen = 0;
-    };
-
-    /** READ: where everything is. */
-    const look = (now: number, dt: number) => {
-      if (!still) pace(now);
-      clock += dt; beat += dt * 0.6; born = Math.min(1, born + dt / 2.6);
-      const vh = screen.H, y0 = screen.y, want = y0 + vh / 2;
-      mid = mid < 0 || still || Math.abs(want - mid) > vh * 4 ? want : damp(mid, want, 5, dt);
-      const p = Number(peopleEl?.dataset.people ?? 8);
-      people = still ? p : damp(people, p, 6, dt);
-      mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt); mouse.hand = damp(mouse.hand, mouse.on, 3, dt);
-
-      els.forEach((el, i) => measure(el, boxes[i]));
-      k = 0; u = 0;
-      for (let j = 0; j < stops.length; j++) {
-        const [from, to] = stops[j].hold(boxes[j].y + y0, boxes[j].h, vh);
-        if (mid < from) break;
-        k = j; u = 0;
-        if (mid > to && j < stops.length - 1) {
-          const after = stops[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
-          u = clamp((mid - to) / Math.max(1, after - to));
-        }
+      const total = innerWidth < 768 ? 20000 : 46000;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, crowd(total), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      const names = gl.createBuffer(), family = getComputedStyle(canvas).fontFamily;
+      let namedAt = 0;
+      const seatName = () => {
+        if (namedAt === W) return;
+        namedAt = W;
+        gl.bindBuffer(gl.ARRAY_BUFFER, names); gl.bufferData(gl.ARRAY_BUFFER, nameSeats(W, total, family), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      };
+      if (page === "brand") {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, markSeats(total), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
       }
-      measure(copyEls[k], copies[k]);
-      if (k < stops.length - 1) measure(copyEls[k + 1], copies[k + 1]);
-      // Behind the open menu nobody sees it, and the menu gets the whole frame.
-      if ((++tick % QUALITY[level].every === 0 || still) && !("menu" in document.documentElement.dataset)) next(DRAW, draw);
-      if (!still) next(READ, look);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.clearColor(0.039, 0.039, 0.035, 1);
+
+      const device = navigator as Navigator & { deviceMemory?: number };
+      let level = (device.deviceMemory ?? 8) <= 4 || (device.hardwareConcurrency || 8) <= 4 ? 1 : 0;
+      let W = 0, H = 0, dpr = 1, count = total;
+      /** A phone's address bar sliding away is a resize too. Setting a canvas's size wipes it, so only when it has changed. */
+      const size = (force = false) => {
+        const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.max(Math.min(devicePixelRatio || 1, 2) * QUALITY[level].sharp, 0.75);
+        if (!force && w === W && h === H && ratio === dpr) return;
+        W = w; H = h; dpr = ratio;
+        count = Math.round(total * QUALITY[level].crowd);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, dpr);
+      };
+
+      const els = stops.map((s) => document.querySelector<HTMLElement>(s.sel));
+      const travelEl = document.querySelector<HTMLElement>("[data-travel]");
+      const peopleEl = document.querySelector<HTMLElement>("[data-people]");
+      const copyEls = stops.map((s, k) => (s.copy ? els[k]?.querySelector<HTMLElement>(s.copy) ?? null : null));
+      const empty = (): Box => ({ x: 0, y: 0, w: 0, h: 0 }), boxes = stops.map(empty), copies = stops.map(empty);
+      const measure = (el: HTMLElement | null, b: Box) => {
+        if (!el) return;
+        let r = el.getBoundingClientRect();
+        // `display: contents` has no box of its own (the hero on a phone): the words in it do.
+        if (!r.width && el.firstElementChild) r = el.firstElementChild.getBoundingClientRect();
+        b.x = r.left; b.y = r.top; b.w = r.width; b.h = r.height;
+      };
+      const S = new Float32Array(8), F = new Float32Array(2), P = new Float32Array(8), Q = new Float32Array(8), forms = new Int32Array(2);
+      const mouse = { x: 0, y: 0, tx: 0, ty: 0, hand: 0, on: 0 };   // on: there is a mouse, and it has moved
+      let clock = 20, born = still ? 1 : 0, mid = -1, people = 8, beat = 9, k = 0, u = 0;
+      let seen = 0, late = -60, tick = 0, at0 = 0;   // `late` starts below zero: the page is still loading in its first second
+
+      /** Too many frames out of the last forty came late: draw less. */
+      const pace = (now: number) => {
+        const gap = now - at0;
+        at0 = now;
+        if (gap > 1000) return;   // the tab was away
+        if (late < 0) { late++; return; }
+        seen++;
+        if (gap > 22) late++;
+        if (seen < 40) return;
+        if (late > 12 && level < QUALITY.length - 1) { level++; size(true); late = -20; } else late = 0;
+        seen = 0;
+      };
+
+      /** READ: where everything is. */
+      const look = (now: number, dt: number) => {
+        if (!still) pace(now);
+        clock += dt; beat += dt * 0.6; born = Math.min(1, born + dt / 2.6);
+        const vh = screen.H, y0 = screen.y, want = y0 + vh / 2;
+        mid = mid < 0 || still || Math.abs(want - mid) > vh * 4 ? want : damp(mid, want, 5, dt);
+        const p = Number(peopleEl?.dataset.people ?? 8);
+        people = still ? p : damp(people, p, 6, dt);
+        mouse.x = damp(mouse.x, mouse.tx, 5, dt); mouse.y = damp(mouse.y, mouse.ty, 5, dt); mouse.hand = damp(mouse.hand, mouse.on, 3, dt);
+
+        els.forEach((el, i) => measure(el, boxes[i]));
+        k = 0; u = 0;
+        for (let j = 0; j < stops.length; j++) {
+          const [from, to] = stops[j].hold(boxes[j].y + y0, boxes[j].h, vh);
+          if (mid < from) break;
+          k = j; u = 0;
+          if (mid > to && j < stops.length - 1) {
+            const after = stops[j + 1].hold(boxes[j + 1].y + y0, boxes[j + 1].h, vh)[0];
+            u = clamp((mid - to) / Math.max(1, after - to));
+          }
+        }
+        measure(copyEls[k], copies[k]);
+        if (k < stops.length - 1) measure(copyEls[k + 1], copies[k + 1]);
+        // Behind the open menu nobody sees it, and the menu gets the whole frame.
+        if ((++tick % QUALITY[level].every === 0 || still) && !("menu" in document.documentElement.dataset)) next(DRAW, draw);
+        if (!still) next(READ, look);
+      };
+
+      const draw = () => {
+        const view = { W, H: screen.H, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
+        const dim = 1 - (stops[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
+        [k, Math.min(k + 1, stops.length - 1)].forEach((s, i) => {
+          const o = stops[s].at(boxes[s], view, copies[s]);
+          forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light * dim], i * 4); S.set(o.shade, i * 4); F[i] = o.floor ?? 1e6;
+        });
+
+        gl.uniform1iv(U.form, forms); gl.uniform4fv(U.P, P); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.S, S); gl.uniform1fv(U.F, F);
+        gl.uniform2f(U.mouse, mouse.x, mouse.y); gl.uniform2f(U.beat, beat, clamp(1.2 - beat));
+        gl.uniform1f(U.u, u); gl.uniform1f(U.t, clock); gl.uniform1f(U.born, born); gl.uniform1f(U.hand, mouse.hand);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.POINTS, 0, count);
+      };
+
+      const go = () => next(READ, look);
+      const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.on = 1; mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
+      const onSize = () => { size(); seatName(); go(); };
+      const onGuest = () => { beat = 0; };
+      size(); seatName();
+      // Once more in the real typeface, if it was still on its way.
+      document.fonts?.ready.then(() => { namedAt = 0; seatName(); if (still) go(); });
+      addEventListener("resize", onSize);
+      addEventListener("cf-guest", onGuest);
+      const off = watchScroll(look);
+      if (!still) addEventListener("pointermove", onMove, { passive: true });
+      canvas.dataset.on = "";
+      return () => {
+        off();
+        drop(READ, look);
+        drop(DRAW, draw);
+        removeEventListener("resize", onSize);
+        removeEventListener("cf-guest", onGuest);
+        removeEventListener("pointermove", onMove);
+      };
     };
 
-    const draw = () => {
-      const view = { W, H: screen.H, phone: W < 768, people, travel: Number(travelEl?.dataset.travel ?? 0), still };
-      const dim = 1 - (stops[k].dip ?? 0) * Math.min(1, 5.5 * u * (1 - u)) ** 2;
-      [k, Math.min(k + 1, stops.length - 1)].forEach((s, i) => {
-        const o = stops[s].at(boxes[s], view, copies[s]);
-        forms[i] = o.form; P.set([o.x, o.y, o.r, o.fill], i * 4); Q.set([o.pitch, o.yaw, o.roll, o.light * dim], i * 4); S.set(o.shade, i * 4);
-      });
-
-      gl.uniform1iv(U.form, forms); gl.uniform4fv(U.P, P); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.S, S);
-      gl.uniform2f(U.mouse, mouse.x, mouse.y); gl.uniform2f(U.beat, beat, clamp(1.2 - beat));
-      gl.uniform1f(U.u, u); gl.uniform1f(U.t, clock); gl.uniform1f(U.born, born); gl.uniform1f(U.hand, mouse.hand);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.POINTS, 0, count);
-    };
-
-    const go = () => next(READ, look);
-    const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.on = 1; mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; } };
-    const onSize = () => { size(); seatName(); go(); };
-    const onGuest = () => { beat = 0; };
-    size(); seatName();
-    // Once more in the real typeface, if it was still on its way.
-    document.fonts?.ready.then(() => { namedAt = 0; seatName(); if (still) go(); });
-    addEventListener("resize", onSize);
-    addEventListener("cf-guest", onGuest);
-    const off = watchScroll(look);
-    if (!still) addEventListener("pointermove", onMove, { passive: true });
-    canvas.dataset.on = "";
-    return () => {
-      off();
-      drop(READ, look);
-      drop(DRAW, draw);
-      removeEventListener("resize", onSize);
-      removeEventListener("cf-guest", onGuest);
-      removeEventListener("pointermove", onMove);
-    };
+    // The graphics driver builds the program on its own thread. Asking for the result too early makes the page wait for it,
+    // so ask only whether it is done, a frame at a time, and let the page come in meanwhile.
+    const wait = gl.getExtension("KHR_parallel_shader_compile");
+    let stop: (() => void) | void, frame = 0;
+    const poll = () => { if (!wait || gl.getProgramParameter(prog, wait.COMPLETION_STATUS_KHR)) stop = begin(); else frame = requestAnimationFrame(poll); };
+    frame = requestAnimationFrame(poll);
+    return () => { cancelAnimationFrame(frame); stop?.(); gl.deleteProgram(prog); };
   }, [page]);
 
   return (
