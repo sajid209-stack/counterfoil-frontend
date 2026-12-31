@@ -23,34 +23,30 @@ import s from "./GoSplash.module.css";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
+/* Places are in the mark's own units; `far` is how far past its place each goes. */
 const FINGERS = [
-  { x: 21, y: 13, at: "690ms", far: "28%" },
-  { x: 18, y: 23, at: "640ms", far: "40%" },
-  { x: 18, y: 43, at: "665ms", far: "36%" },
-  { x: 21, y: 53, at: "710ms", far: "24%" },
+  { x: 21, y: 13, at: "480ms", far: "13%" },
+  { x: 18, y: 23, at: "440ms", far: "24%" },
+  { x: 18, y: 43, at: "460ms", far: "20%" },
+  { x: 21, y: 53, at: "500ms", far: "10%" },
 ];
 const CUTS = [
-  { y: 18, at: "745ms" },
-  { y: 33, at: "715ms" },
-  { y: 48, at: "765ms" },
+  { y: 18, at: "620ms" },
+  { y: 33, at: "590ms" },
+  { y: 48, at: "640ms" },
 ];
 const SPARKS = [
-  { x: 20, y: 33, w: 11, at: "620ms" },
-  { x: 0, y: 33, w: 17, at: "680ms" },
-  { x: 12, y: 17, w: 8, at: "700ms" },
-  { x: 12, y: 49, w: 8, at: "740ms" },
+  { x: 20, y: 33, w: 11, at: "500ms", far: 16 },
+  { x: 0, y: 33, w: 17, at: "440ms", far: 26 },
+  { x: 12, y: 17, w: 8, at: "480ms", far: 20 },
+  { x: 12, y: 49, w: 8, at: "510ms", far: 14 },
 ];
-/* Nearer lines are thicker and faster. They keep off the band the mark runs in. */
+/* `y` is from the middle of the mark, which is 71 tall. */
 const LINES = [
-  { top: "14%", len: "34vw", h: 1.6, at: "640ms", for: "520ms" },
-  { top: "23%", len: "18vw", h: 2.6, at: "860ms", for: "400ms", hot: true },
-  { top: "31%", len: "52vw", h: 3.6, at: "620ms", for: "430ms" },
-  { top: "38%", len: "22vw", h: 1.6, at: "900ms", for: "440ms" },
-  { top: "62%", len: "26vw", h: 2.6, at: "660ms", for: "420ms", hot: true },
-  { top: "68%", len: "44vw", h: 1.6, at: "820ms", for: "480ms" },
-  { top: "76%", len: "60vw", h: 4.4, at: "720ms", for: "400ms" },
-  { top: "82%", len: "14vw", h: 2.6, at: "930ms", for: "380ms", hot: true },
-  { top: "87%", len: "28vw", h: 1.6, at: "900ms", for: "440ms" },
+  { y: -62, len: 46, max: 0.34, at: "420ms" },
+  { y: -49, len: 26, max: 0.9, at: "560ms", hot: true },
+  { y: 47, len: 58, max: 0.34, at: "500ms" },
+  { y: 60, len: 30, max: 0.34, at: "640ms" },
 ];
 
 /* <html data-splash> is the state; the server always draws the splash, hidden. */
@@ -96,7 +92,7 @@ export function GoSplash() {
     window.addEventListener("keydown", skip);
 
     (async () => {
-      const played = still ? wait(700) : Promise.all(moves().map((a) => a.finished)).then(() => wait(100));
+      const played = still ? wait(700) : Promise.all(moves().map((a) => a.finished)).then(() => wait(220));
       await Promise.race([played.catch(() => {}), skipping]);
       /* Sign-in may still be on its way on a slow line: the logo waits for it. */
       const until = performance.now() + 6000;
@@ -108,18 +104,24 @@ export function GoSplash() {
       if (!still) html.dataset.splash = "out";
       const from = stage.current?.getBoundingClientRect();
       const to = goal?.getBoundingClientRect();
-      const ease = "cubic-bezier(0.5, 0, 0.1, 1)";
+      const ease = "cubic-bezier(0.5, 0, 0.15, 1)";
       /* The logo goes first, over clean ground; sign-in comes up around it. */
       const leaving: (Animation | undefined)[] = [
-        ground.current?.animate({ opacity: [1, 0] }, { duration: still ? 200 : 300, delay: still ? 0 : 270, easing: "ease-out", fill: "both" }),
+        ground.current?.animate({ opacity: [1, 0] }, { duration: still ? 200 : 420, delay: still ? 0 : 380, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "both" }),
       ];
       if (from && to && to.width && !still) {
         const x = to.left + to.width / 2 - (from.left + from.width / 2);
         const y = to.top + to.height / 2 - (from.top + from.height / 2);
         leaving.push(stage.current?.animate(
           { transform: ["none", `translate3d(${x}px, ${y}px, 0) scale(${to.width / from.width})`] },
-          { duration: 520, easing: ease, fill: "both" },
+          { duration: 720, easing: ease, fill: "both" },
         ));
+        /* What is under the logo comes up a little as it is uncovered. */
+        const main = goal?.closest("main");
+        for (const el of [...(goal?.parentElement?.children ?? []), ...(main?.children ?? [])]) {
+          if (el.contains(goal) || el.classList.contains("sr-only")) continue;
+          leaving.push(el.animate({ transform: ["translate3d(0, 14px, 0)", "none"] }, { duration: 560, delay: 300, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" }));
+        }
       } else {
         leaving.push(stage.current?.animate({ opacity: [1, 0] }, { duration: 200, fill: "both" }));
       }
@@ -140,20 +142,21 @@ export function GoSplash() {
       <div ref={ground} className={s.ground} />
       <div className={s.lines}>
         {LINES.map((l) => (
-          <i key={l.top} className={l.hot ? `${s.line} ${s.hot}` : s.line} style={v({ "--top": l.top, "--len": l.len, "--h": l.h, "--at": l.at, "--for": l.for })} />
+          <i key={l.y} className={l.hot ? `${s.line} ${s.hot}` : s.line} style={v({ "--y": l.y, "--len": l.len, "--max": l.max, "--at": l.at })} />
         ))}
       </div>
       <div ref={stage} className={s.stage}>
         <div className={s.name}>
-          <div className={s.word}><svg viewBox="101 0 500 71"><path d={WORD} fill="currentColor" /></svg></div>
-          <div className={s.go}><svg viewBox="101 0 500 71"><path d={GO_WORD} fill={STREAK} /></svg></div>
+          <div className={s.word}>
+            <svg viewBox="97 0 470 71"><path d={WORD} fill="currentColor" /><path d={GO_WORD} fill={STREAK} /></svg>
+          </div>
         </div>
         <div className={s.place}>
           <div className={s.arrive}>
             <div className={s.run}>
               <div className={s.whole}><svg viewBox="0 0 79 80"><path d={MARK} fill="currentColor" /></svg></div>
               <div className={s.parts}>
-                {SPARKS.map((p) => <i key={`${p.x}-${p.y}`} className={s.spark} style={v({ "--x": p.x, "--y": p.y, "--w": p.w, "--at": p.at })} />)}
+                {SPARKS.map((p) => <i key={`${p.x}-${p.y}`} className={s.spark} style={v({ "--x": p.x, "--y": p.y, "--w": p.w, "--at": p.at, "--far": p.far })} />)}
                 <i className={s.back} />
                 {FINGERS.map((p) => <i key={p.y} className={s.finger} style={v({ "--x": p.x, "--y": p.y, "--at": p.at, "--far": p.far })} />)}
                 <div className={s.cuts}>{CUTS.map((p) => <i key={p.y} className={s.cut} style={v({ "--y": p.y, "--at": p.at })} />)}</div>
