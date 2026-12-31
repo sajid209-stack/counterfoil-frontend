@@ -1,0 +1,215 @@
+/*
+ * The opening of Counterfoil Go: the plain mark sets off at a run, its back edge
+ * tears into speed lines, and it pulls up as the Go logo. See GoSplash.tsx.
+ *
+ * Only transform and opacity move, on boxes rather than on SVG parts, so every
+ * frame is the compositor's and the till can load underneath without a stutter.
+ * Nothing here waits for a script: the boot script marks <html> before the first
+ * paint and the animations start with it.
+ *
+ *     0  the mark arrives        760  the run: lines, streaks, the torn back
+ *   380  it leans back          1240  it pulls up, already the Go mark
+ *   600  it sets off            1590  the name comes out from behind it
+ */
+
+.splash { display: none; }
+
+:global(html[data-splash]) .splash {
+  /* One unit of the logo's own drawing (561 wide), at the size it ends up. */
+  --u: calc(min(72vw, 420px) / 561);
+  /* The same unit while the mark is on its own, three times larger. */
+  --m: calc(var(--u) * 3);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+  overflow: hidden;
+  color: var(--color-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* If the script never arrives, the door still opens. */
+  animation: bail 1ms linear 9s forwards;
+}
+:global(html[data-splash="out"]) .splash { pointer-events: none; }
+:global(html[data-splash="play"]) { overflow: hidden; }
+/* One logo at a time: sign-in's own is not drawn until this one is standing on it. */
+:global(html:is([data-splash="play"], [data-splash="out"])) :global(main [data-go-logo]) { visibility: hidden; }
+
+@keyframes bail { to { visibility: hidden; } }
+
+.ground { position: absolute; inset: 0; background: var(--color-surface); }
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(561 * var(--u));
+  height: calc(71 * var(--u));
+  margin-left: calc(-280.5 * var(--u));
+  margin-top: calc(-35.5 * var(--u));
+}
+
+/* ── the mark: where it stands, how it leans ─────────────────────────────── */
+
+.place {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(95 * var(--m));
+  height: calc(71 * var(--m));
+  margin-top: calc(-35.5 * var(--m));
+  transform-origin: 0 50%;
+  will-change: transform;
+  animation: place 560ms cubic-bezier(0.5, 0, 0.1, 1) 1360ms both;
+}
+@keyframes place {
+  from { transform: translate3d(calc(100.5 * var(--u)), 0, 0) scale(1); }
+  to { transform: translate3d(0, 0, 0) scale(0.33333); }
+}
+
+.arrive { position: absolute; inset: 0; transform-origin: 63% 50%; animation: arrive 340ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: scale(0.82); } }
+
+.run { position: absolute; inset: 0; transform-origin: 60% 100%; will-change: transform; animation: run 1100ms linear 380ms both; }
+@keyframes run {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  /* leans back, weight on the heel */
+  20% { transform: translate3d(-9%, 0, 0) skewX(7deg) scaleX(0.92); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  /* and goes: stretched along the line of travel */
+  32% { transform: translate3d(13%, 0, 0) skewX(-15deg) scaleX(1.13); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  46% { transform: translate3d(8%, -1.5%, 0) skewX(-11deg) scaleX(1.05); animation-timing-function: ease-in-out; }
+  58% { transform: translate3d(10%, 1%, 0) skewX(-12deg) scaleX(1.06); animation-timing-function: ease-in-out; }
+  72% { transform: translate3d(9%, 0, 0) skewX(-11deg) scaleX(1.05); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  /* pulls up, rocks once */
+  86% { transform: translate3d(-1.5%, 0, 0) skewX(4deg) scaleX(0.98); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  100% { transform: none; }
+}
+
+/* ── its parts, in the Go mark's own 95 × 71 grid ────────────────────────── */
+
+.whole, .parts, .done { position: absolute; inset: 0; }
+.whole svg { position: absolute; left: calc(24.9 * var(--m)); top: 0; width: calc(70.1 * var(--m)); height: 100%; }
+.parts svg, .done svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Each hand-over happens on one frame, in mid-move. */
+.whole { animation: gone 1ms step-end 600ms both; }
+.parts { animation: shown 1ms step-end 600ms both, gone 1ms step-end 1420ms forwards; }
+.done { animation: shown 1ms step-end 1420ms both; }
+@keyframes gone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes shown { from { opacity: 0; } to { opacity: 1; } }
+
+.back {
+  position: absolute;
+  left: calc(31.7 * var(--m));
+  top: 0;
+  width: calc(44 * var(--m));
+  height: 100%;
+  border-radius: calc(14.4 * var(--m)) calc(4 * var(--m)) calc(4 * var(--m)) calc(14.4 * var(--m));
+  background: currentColor;
+  animation: back 120ms cubic-bezier(0.3, 0, 0.3, 1) 600ms both;
+}
+@keyframes back { from { transform: translate3d(-15.4%, 0, 0); } }
+
+/* Ink lines drawn out of the back. Long enough to stay rooted at full stretch,
+   short enough not to show through the torn side before they set off. */
+.finger {
+  position: absolute;
+  left: calc(var(--x) * var(--m));
+  top: calc(var(--y) * var(--m));
+  width: calc(46 * var(--m));
+  height: calc(5 * var(--m));
+  border-radius: 99px;
+  background: currentColor;
+  animation: finger 760ms linear var(--at) both;
+}
+@keyframes finger {
+  0% { transform: translate3d(24%, 0, 0); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  28% { transform: translate3d(calc(var(--far) * -1), 0, 0); animation-timing-function: ease-in-out; }
+  50% { transform: translate3d(calc(var(--far) * -0.55), 0, 0); animation-timing-function: ease-in-out; }
+  70% { transform: translate3d(calc(var(--far) * -0.8), 0, 0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  92% { transform: translate3d(3%, 0, 0); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+
+/* The gaps between them, cut in from behind and kept inside the body. */
+.cuts { position: absolute; left: calc(31.2 * var(--m)); top: 0; width: calc(30 * var(--m)); height: 100%; overflow: hidden; }
+.cut {
+  position: absolute;
+  left: calc(-21.6 * var(--m));
+  top: calc(var(--y) * var(--m));
+  width: calc(30.6 * var(--m));
+  height: calc(5 * var(--m));
+  border-radius: 99px;
+  background: var(--color-surface);
+  animation: cut 700ms linear var(--at) both;
+}
+@keyframes cut {
+  0% { transform: translate3d(-32%, 0, 0); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  35% { transform: translate3d(26%, 0, 0); animation-timing-function: ease-in-out; }
+  70% { transform: translate3d(16%, 0, 0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { transform: none; }
+}
+
+/* The orange: thrown out from behind the body, twice, then caught in its place. */
+.spark {
+  position: absolute;
+  left: calc(var(--x) * var(--m));
+  top: calc(var(--y) * var(--m));
+  width: calc(var(--w) * var(--m));
+  height: calc(5 * var(--m));
+  border-radius: 99px;
+  background: var(--color-brand-500);
+  animation: spark 790ms linear var(--at) both;
+}
+@keyframes spark {
+  0% { opacity: 1; transform: translate3d(calc((44 - var(--x)) * var(--m)), 0, 0); animation-timing-function: cubic-bezier(0.2, 0.5, 0.6, 1); }
+  30% { opacity: 1; }
+  38% { opacity: 0; transform: translate3d(calc(-78 * var(--m)), 0, 0); animation-timing-function: step-end; }
+  39% { opacity: 1; transform: translate3d(calc((44 - var(--x)) * var(--m)), 0, 0); animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  72% { opacity: 1; transform: translate3d(calc(-20 * var(--m)), 0, 0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  92% { transform: translate3d(calc(2 * var(--m)), 0, 0); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ── the ground going by ─────────────────────────────────────────────────── */
+
+.line {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--len);
+  height: calc(var(--h) * var(--m));
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.16;
+  animation: line var(--for) linear var(--at) both;
+}
+.hot { background: var(--color-brand-500); opacity: 1; }
+@keyframes line {
+  from { transform: translate3d(101vw, 0, 0); }
+  to { transform: translate3d(-101%, 0, 0); }
+}
+
+/* ── the name ────────────────────────────────────────────────────────────── */
+
+.name { position: absolute; left: calc(101 * var(--u)); top: 0; width: calc(500 * var(--u)); height: 100%; overflow: hidden; }
+.name svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.word, .go { position: absolute; inset: 0; }
+/* It waits until the mark is clear of it: its gaps are open, and letters would
+   show through them. */
+.word { animation: word 540ms cubic-bezier(0.16, 0.9, 0.2, 1) 1590ms both; }
+@keyframes word { from { transform: translate3d(-78%, 0, 0); } }
+.go { transform-origin: 90% 100%; animation: go 420ms linear 1800ms both; }
+@keyframes go {
+  0% { opacity: 0; transform: translate3d(-5%, 0, 0) skewX(-18deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  25% { opacity: 1; }
+  62% { opacity: 1; transform: translate3d(1.2%, 0, 0) skewX(5deg); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ── still: for people who asked for less motion ─────────────────────────── */
+
+:global(html[data-splash="still"]) .stage * { animation: none; }
+:global(html[data-splash="still"]) :is(.whole, .parts, .lines) { display: none; }
+:global(html[data-splash="still"]) .place { transform: scale(0.33333); }

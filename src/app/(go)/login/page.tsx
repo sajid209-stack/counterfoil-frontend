@@ -23,6 +23,7 @@ import {
   whoCanSignInOn,
   type Staff,
 } from "@/lib/api";
+import { GoLogo } from "../_components/GoLogo";
 import { Keypad } from "../_components/Keypad";
 
 // Mock session facts: Nadia's shift has been open since 09:14. Until somebody
@@ -162,6 +163,9 @@ export default function GoLoginPage() {
       <h1 className="sr-only">{t("signInTitle")}</h1>
       {/* Context bar — confirm you're at the right counter before signing in. */}
       <div className="w-full max-w-lg text-center">
+        {/* The door carries the app's own logo; past it the till is the venue's.
+            The opening animation lands here (GoSplash). */}
+        <GoLogo className="mx-auto mb-major h-5 w-auto text-fg rail:h-6" />
         {/* The business leads, at 16px semibold; where and who is on shift are
             quieter lines under it. */}
         <p className="text-md font-semibold text-fg rail:text-xl">{BUSINESS}</p>

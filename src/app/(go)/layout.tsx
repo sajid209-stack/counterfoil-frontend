@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 
 import { GoShell } from "./_components/GoShell";
+import { GoSplash } from "./_components/GoSplash";
 
 // Today is on these screens, so they are drawn when asked for: a page saved at build
 // time would carry the build's date and disagree with the browser the day after.
@@ -31,5 +32,10 @@ export const viewport: Viewport = {
 };
 
 export default function GoLayout({ children }: { children: React.ReactNode }) {
-  return <GoShell>{children}</GoShell>;
+  return (
+    <>
+      <GoSplash />
+      <GoShell>{children}</GoShell>
+    </>
+  );
 }

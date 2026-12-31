@@ -20513,3 +20513,9 @@ phone. The full spec, with the reasons behind each choice, is in `docs/rails.md`
 - Pictures: `node scripts/website-images.mjs` writes WebP in up to three widths to `public/website/w` and the list to `_components/pictures.json`; use `<img {...picture(src, sizes)} />`. **Run it after adding or changing a website picture.** The JPEGs stay as the originals.
 - The background: its program is built off the main thread and its seats are kept between pages. A shape can have a `floor`, below which its light is out (tablet: footer, contact). Light starts further from the copy on inner pages, the menu strip is darker, and the lights go down between the questions and the demo.
 - DM Mono and Hind Siliguri are no longer preloaded by the root layout; they are fetched when a page has text in them.
+
+## Opening Counterfoil Go (31 December 2026)
+
+- Opening `/pos` as an address plays the opening and then shows sign-in: the plain mark runs, its back edge tears into speed lines, it becomes the Go logo, and the logo travels to its place at the top of `/login`. About 3 s; a tap or any key skips it.
+- When it plays is decided in `lib/prefsBoot` (`SPLASH_BOOT`) before the first paint, as `<html data-splash>`. It does not play on a reload or Back of a till somebody is signed in to (`cf_go_in` in sessionStorage), when moving to `/pos` inside the app, or in a frame. "Less motion" gets the still logo.
+- `(go)/_components/GoSplash.tsx` + `.module.css`: transform and opacity only, on boxes. The timeline is at the top of the stylesheet. `GoLogo.tsx` holds the logo's paths.
