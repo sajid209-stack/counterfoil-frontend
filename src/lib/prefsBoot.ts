@@ -42,18 +42,16 @@ export const TILL_TEXT_PX: Record<string, number> = { normal: 16, large: 18, lar
 export const SPLASH_IN_KEY = "cf_go_in";
 
 /**
- * Opening `/pos` as an address launches Go: <html data-splash> shows the opening
- * (`(go)/_components/GoSplash`) from the first paint, and sign-in follows it.
- * Not on a reload, or Back, of a till somebody is signed in to, and not inside a
- * frame. "still" is the same without the movement.
+ * Every load of a Go page launches Go: <html data-splash> shows the opening
+ * (`(go)/_components/GoSplash`) from the first paint. A refresh counts, because a
+ * phone calls typing the same address again a refresh; where the opening leads
+ * (sign-in, or the page that was asked for) is GoSplash's to say. Not inside a frame.
+ * "still" is the same story told with fades only.
  */
 const SPLASH_BOOT =
-  'try{if(location.pathname==="/pos"&&window.top===window){' +
-  'var n=performance.getEntriesByType("navigation")[0],i=null;' +
-  'try{i=sessionStorage.getItem("' + SPLASH_IN_KEY + '")}catch(e){}' +
-  'if(!i||!n||n.type==="navigate"){var h=document.documentElement;' +
+  'try{if(window.top===window&&document.documentElement.dataset.product==="go"){var h=document.documentElement;' +
   'h.dataset.splash=h.dataset.motion==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches?"still":"play"}' +
-  "}}catch(e){}";
+  "}catch(e){}";
 
 export const PREFS_BOOT =
   'try{var p=JSON.parse(localStorage.getItem("cf_prefs")||"{}"),d=document.documentElement;' +

@@ -12,9 +12,9 @@
  *    desktop see the same movement at the same pace.
  * The boot script marks <html> before the first paint and it starts with that.
  *
- *     0  the mark appears         920  it eases up into its place, and the
+ *     0  the mark appears         880  it eases up into its place, and the
  *   320  it leans into the run         name comes out with it
- *   440  lines and streaks       1840  the logo stands
+ *   440  lines and streaks       1880  the logo stands
  */
 
 .splash { display: none; }
@@ -26,7 +26,7 @@
   --m: calc(var(--u) * 2);
   --sine: cubic-bezier(0.37, 0, 0.63, 1);
   --throw: cubic-bezier(0.3, 0, 0.15, 1);
-  --settle: 920ms cubic-bezier(0.5, 0, 0.15, 1) 920ms;
+  --settle: 1000ms cubic-bezier(0.45, 0, 0.15, 1) 880ms;
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -35,11 +35,11 @@
   color: var(--color-fg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  touch-action: none;
   /* If the script never arrives, the door still opens. */
   animation: bail 1ms linear 9s forwards;
 }
-:global(html[data-splash="out"]) .splash { pointer-events: none; }
+:global(html:is([data-splash="out"], [data-splash="landed"])) .splash { pointer-events: none; }
 :global(html[data-splash="play"]) { overflow: hidden; }
 /* One logo at a time: sign-in's own is not drawn until this one is standing on it. */
 :global(html:is([data-splash="play"], [data-splash="out"])) :global(main [data-go-logo]) { visibility: hidden; }
@@ -57,6 +57,9 @@
   margin-left: calc(-280.5 * var(--u));
   margin-top: calc(-35.5 * var(--u));
 }
+/* Kept as layers from first to last: a layer that is let go when it stops is
+   drawn again at that moment, and the eye catches the change. */
+.stage, .ground, .place, .run, .name, .word { will-change: transform, opacity; }
 
 /* ── the mark: where it stands, how it leans ─────────────────────────────── */
 
@@ -75,13 +78,13 @@
   to { transform: translate3d(0, 0, 0) scale(0.5); }
 }
 
-.arrive { position: absolute; inset: 0; transform-origin: 63% 50%; animation: arrive 480ms cubic-bezier(0.2, 0, 0, 1) both; }
-@keyframes arrive { from { opacity: 0; transform: scale(0.92); } }
+.arrive { position: absolute; inset: 0; transform-origin: 63% 50%; animation: arrive 560ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: scale(0.95); } }
 
-.run { position: absolute; inset: 0; transform-origin: 60% 100%; animation: run 1160ms var(--sine) 320ms both; }
+.run { position: absolute; inset: 0; transform-origin: 60% 100%; animation: run 1240ms var(--sine) 320ms both; }
 @keyframes run {
   0%, 100% { transform: none; }
-  42% { transform: translate3d(5%, 0, 0) skewX(-10deg); }
+  44% { transform: translate3d(5%, 0, 0) skewX(-9deg); }
 }
 
 /* ── its parts, in the Go mark's own 95 × 71 grid ────────────────────────── */
@@ -92,8 +95,8 @@
 
 /* Each hand-over is between two identical pictures, so it cannot be seen. */
 .whole { animation: gone 1ms step-end 400ms both; }
-.parts { animation: shown 1ms step-end 400ms both, gone 1ms step-end 1600ms forwards; }
-.done { animation: shown 1ms step-end 1600ms both; }
+.parts { animation: shown 1ms step-end 400ms both, gone 1ms step-end 1720ms forwards; }
+.done { animation: shown 1ms step-end 1720ms both; }
 @keyframes gone { from { opacity: 1; } to { opacity: 0; } }
 @keyframes shown { from { opacity: 0; } to { opacity: 1; } }
 
@@ -119,7 +122,7 @@
   height: calc(5 * var(--m));
   border-radius: 99px;
   background: currentColor;
-  animation: finger 1040ms var(--sine) var(--at) both;
+  animation: finger 1120ms var(--sine) var(--at) both;
 }
 @keyframes finger {
   0% { transform: translate3d(24%, 0, 0); animation-timing-function: var(--throw); }
@@ -150,7 +153,7 @@
   height: calc(5 * var(--m));
   border-radius: 99px;
   background: var(--color-brand-500);
-  animation: spark 1080ms var(--sine) var(--at) both;
+  animation: spark 1160ms var(--sine) var(--at) both;
 }
 @keyframes spark {
   0% { transform: translate3d(calc((44 - var(--x)) * var(--m)), 0, 0); animation-timing-function: var(--throw); }
@@ -191,6 +194,12 @@
 
 /* ── still: for people who asked for less motion ─────────────────────────── */
 
+/* The same story with nothing travelling: the plain mark, then the Go logo in its
+   place. The app-wide rule cuts every animation to nothing; a fade is not motion,
+   so these take their time back. */
 :global(html[data-splash="still"]) .stage * { animation: none; }
-:global(html[data-splash="still"]) :is(.whole, .parts, .lines) { display: none; }
+:global(html[data-splash="still"]) :is(.parts, .lines) { display: none; }
 :global(html[data-splash="still"]) .place { transform: scale(0.5); }
+:global(html[data-splash="still"]) .stage .arrive { animation: shown 420ms ease-out both; animation-duration: 420ms !important; }
+:global(html[data-splash="still"]) .stage .whole { animation: gone 520ms ease-in-out 620ms both; animation-duration: 520ms !important; }
+:global(html[data-splash="still"]) .stage :is(.done, .name) { animation: shown 520ms ease-in-out 620ms both; animation-duration: 520ms !important; }

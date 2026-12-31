@@ -9,16 +9,16 @@ import s from "./GoSplash.module.css";
 /**
  * Opening Counterfoil Go.
  *
- * `/pos` opened as an address (typed, linked from the website, tapped on a home
- * screen) is the app being launched: the mark runs, becomes the Go logo, and the
- * logo travels to its place on the sign-in screen, which is what is underneath.
- * Moving to `/pos` inside the app is not a launch and shows nothing, and
- * reloading a till you are signed in to puts you straight back on it, so nobody
- * is signed out in the middle of a sale.
+ * Every load of a Go page plays it: an address typed, a link from the website, a
+ * refresh. The mark runs, becomes the Go logo, and opens onto what was asked for.
+ * `/pos` opened fresh leads to sign-in, and the logo travels to its place there; a
+ * refresh of a till you are signed in to opens onto the till again, so nobody is
+ * signed out in the middle of a sale. Moving about inside the app shows nothing.
  *
  * Whether to play is decided by the boot script (`lib/prefsBoot`), before the
  * first paint, by marking <html data-splash>. This only ends it: when the
- * animation is over AND sign-in is on the page, or at once on a tap or a key.
+ * animation is over AND sign-in is on the page, or at once on a tap or a key. A
+ * tap, not a touch: a finger resting on the glass or scrolling does not end it.
  */
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -48,6 +48,14 @@ const LINES = [
   { y: 47, len: 58, max: 0.34, at: "500ms" },
   { y: 60, len: 30, max: 0.34, at: "640ms" },
 ];
+
+/* Signed in to the till in this tab, and this load is a refresh or Back. */
+const signedIn = () => {
+  try {
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    return !!sessionStorage.getItem(SPLASH_IN_KEY) && !!nav && nav.type !== "navigate";
+  } catch { return false; }
+};
 
 /* <html data-splash> is the state; the server always draws the splash, hidden. */
 const listeners = new Set<() => void>();
@@ -82,56 +90,70 @@ export function GoSplash() {
     const still = html.dataset.splash === "still";
     let live = true;
     let skipped = false;
-    router.replace("/login");
+    const path = window.location.pathname;
+    const toSignIn = path === "/pos" && !signedIn();
+    if (toSignIn) router.replace("/login");
+    const hasLogo = toSignIn || path === "/login";
 
     const moves = () => stage.current?.getAnimations({ subtree: true }) ?? [];
     const lines = () => root.current?.getAnimations({ subtree: true }) ?? [];
     let skip = () => {};
     const skipping = new Promise<void>((r) => { skip = () => { skipped = true; r(); }; });
-    window.addEventListener("pointerdown", skip);
+    window.addEventListener("click", skip);
     window.addEventListener("keydown", skip);
 
     (async () => {
-      const played = still ? wait(700) : Promise.all(moves().map((a) => a.finished)).then(() => wait(220));
+      const played = Promise.all(moves().map((a) => a.finished)).then(() => wait(90));
       await Promise.race([played.catch(() => {}), skipping]);
       /* Sign-in may still be on its way on a slow line: the logo waits for it. */
       const until = performance.now() + 6000;
       let goal: Element | null = null;
-      while (live && !(goal = document.querySelector("main [data-go-logo]")) && performance.now() < until) await frame();
+      while (live && hasLogo && !(goal = document.querySelector("main [data-go-logo]")) && performance.now() < until) await frame();
       if (!live) return;
       if (skipped) for (const a of lines()) if (a.playState !== "finished" && a.effect?.getTiming().delay !== 9000) a.finish();
 
       if (!still) html.dataset.splash = "out";
       const from = stage.current?.getBoundingClientRect();
       const to = goal?.getBoundingClientRect();
-      const ease = "cubic-bezier(0.5, 0, 0.15, 1)";
-      /* The logo goes first, over clean ground; sign-in comes up around it. */
-      const leaving: (Animation | undefined)[] = [
-        ground.current?.animate({ opacity: [1, 0] }, { duration: still ? 200 : 420, delay: still ? 0 : 380, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "both" }),
-      ];
-      if (from && to && to.width && !still) {
+      const travel = !still && !!from && !!to?.width;
+      const leaving: (Animation | undefined)[] = [];
+      const page = document.querySelector("main") ?? undefined;
+      const rise = (el: Element, delay: number) => leaving.push(el.animate(
+        { transform: ["translate3d(0, 14px, 0)", "none"] },
+        { duration: 640, delay, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" },
+      ));
+      leaving.push(ground.current?.animate({ opacity: [1, 0] }, { duration: 440, delay: travel ? 360 : still ? 0 : 100, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "both" }));
+      if (travel && from && to) {
+        /* The logo goes first, over clean ground; sign-in comes up around it. */
         const x = to.left + to.width / 2 - (from.left + from.width / 2);
         const y = to.top + to.height / 2 - (from.top + from.height / 2);
         leaving.push(stage.current?.animate(
           { transform: ["none", `translate3d(${x}px, ${y}px, 0) scale(${to.width / from.width})`] },
-          { duration: 720, easing: ease, fill: "both" },
+          { duration: 800, easing: "cubic-bezier(0.45, 0, 0.15, 1)", fill: "both" },
         ));
-        /* What is under the logo comes up a little as it is uncovered. */
-        const main = goal?.closest("main");
-        for (const el of [...(goal?.parentElement?.children ?? []), ...(main?.children ?? [])]) {
-          if (el.contains(goal) || el.classList.contains("sr-only")) continue;
-          leaving.push(el.animate({ transform: ["translate3d(0, 14px, 0)", "none"] }, { duration: 560, delay: 300, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" }));
+        for (const el of [...(goal?.parentElement?.children ?? []), ...(page?.children ?? [])]) {
+          if (!el.contains(goal) && !el.classList.contains("sr-only")) rise(el, 320);
         }
       } else {
-        leaving.push(stage.current?.animate({ opacity: [1, 0] }, { duration: 200, fill: "both" }));
+        /* No logo to travel to: it lifts away and the page is there. */
+        leaving.push(stage.current?.animate(
+          { opacity: [1, 0], transform: ["none", still ? "none" : "translate3d(0, -10px, 0) scale(0.97)"] },
+          { duration: 360, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "both" },
+        ));
       }
       await Promise.all(leaving.map((a) => a?.finished)).catch(() => {});
+      if (!live) return;
+      if (travel) {
+        /* Sign-in's own logo appears underneath, and this one dissolves into it. */
+        html.dataset.splash = "landed";
+        await stage.current?.animate({ opacity: [1, 0] }, { duration: 140, fill: "both" }).finished.catch(() => {});
+      }
       if (live) end();
     })();
 
     return () => {
       live = false;
-      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("click", skip);
       window.removeEventListener("keydown", skip);
     };
   }, [router]);
